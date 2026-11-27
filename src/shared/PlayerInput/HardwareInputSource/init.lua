@@ -85,10 +85,13 @@ function HardwareInputSource.IsActionHeld(self: HardwareInputSource, actionName:
 end
 
 function HardwareInputSource._handleInputBegan(self: HardwareInputSource, input: InputObject, gameProcessed: boolean): ()
-    if gameProcessed then return end
+    if gameProcessed then
+        return
+    end
 
     local binding, actionName = self:_findMappedBinding(input)
-    if not binding or not actionName then
+    local isButtonBoundToAction = binding and actionName
+    if isButtonBoundToAction then
         return
     end
 
