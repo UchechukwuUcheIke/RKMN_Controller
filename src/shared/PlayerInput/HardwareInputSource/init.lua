@@ -91,7 +91,7 @@ function HardwareInputSource._handleInputBegan(self: HardwareInputSource, input:
 
     local binding, actionName = self:_findMappedBinding(input)
     local isButtonBoundToAction = binding and actionName
-    if isButtonBoundToAction then
+    if not isButtonBoundToAction then
         return
     end
 
