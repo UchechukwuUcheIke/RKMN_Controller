@@ -172,7 +172,6 @@ function PlayerInputFacade.SetEnabled(self: PlayerInputFacade, isEnabled: boolea
     end
 end
 
--- For the menu: gameplay input stays off until Resume, whatever SetEnabled is told in the meantime.
 function PlayerInputFacade.SuspendGameplayInput(self: PlayerInputFacade): ()
     self._isSuspended = true
     self:_clearGameplayState()
