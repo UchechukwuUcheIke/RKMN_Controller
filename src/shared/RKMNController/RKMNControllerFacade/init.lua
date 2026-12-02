@@ -23,7 +23,6 @@ type PhysicsResolverFacade = PhysicsResolverFacade.PhysicsResolverFacade
 type AnimationControllerFacade = AnimationControllerFacade.AnimationControllerFacade
 type SFXEmitterFacade = SFXEmitterFacade.SFXEmitterFacade
 
--- TODO: Add Action FSM back
 type RKMNControllerFacadeData = {
     _inputEnabled: boolean,
 
