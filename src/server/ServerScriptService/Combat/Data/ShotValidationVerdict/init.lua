@@ -7,6 +7,10 @@ local ShotValidationVerdict = {
 	ShotUsedUp = "ShotUsedUp",
 	OutOfReach = "OutOfReach",
 	BehindWall = "BehindWall",
+	InvalidDirection = "InvalidDirection",
+	DuplicateShot = "DuplicateShot",
+	TooFarFromShooter = "TooFarFromShooter",
+	FiredTooSoon = "FiredTooSoon",
 }
 
 export type ShotValidationVerdict =
@@ -17,6 +21,10 @@ export type ShotValidationVerdict =
 	| "ShotUsedUp"
 	| "OutOfReach"
 	| "BehindWall"
+	| "InvalidDirection"
+	| "DuplicateShot"
+	| "TooFarFromShooter"
+	| "FiredTooSoon"
 
 table.freeze(ShotValidationVerdict)
 

@@ -57,8 +57,8 @@ function ShotRegistry.RegisterShot(self: ShotRegistry, player: Player, config: S
 
 	self:_removeExpiredShots(playerShots)
 	
-	local isShotAlreadyRegisted = playerShots[config.ShotId] ~= nil
-	if isShotAlreadyRegisted then
+	local isShotAlreadyRegistered = playerShots[config.ShotId] ~= nil
+	if isShotAlreadyRegistered then
 		return false
 	end
 
@@ -77,7 +77,8 @@ function ShotRegistry.FindShotByPlayerAndShotId(self: ShotRegistry, player: Play
 end
 
 function ShotRegistry.RecordHit(self: ShotRegistry, player: Player, shotId: number, enemyId: number): ()
-	local shot = self:FindShotByPlayerAndShotId(player, shotId)
+	local playerShots = self:_getPlayerShots(player)
+	local shot = playerShots[shotId]
 	assert(shot, `No shot {shotId} to record a hit on`)
 
 	shot.HitCount += 1

@@ -95,12 +95,12 @@ describe("ShotRegistry.RecordHit", function()
 	end)
 end)
 
-describe("ShotRegistry.Forget", function()
+describe("ShotRegistry.ForgetPlayer", function()
 	it("drops a player's shots", function()
 		local registry = makeRegistry()
 		registry:RegisterShot(PLAYER_A, makeShot(1))
 
-		registry:Forget(PLAYER_A)
+		registry:ForgetPlayer(PLAYER_A)
 
 		expect(registry:FindShotByPlayerAndShotId(PLAYER_A, 1)).toBeNil()
 	end)
