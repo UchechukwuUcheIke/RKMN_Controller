@@ -1,8 +1,9 @@
 --!strict
 local Shot = require(script.Parent.Data.Shot)
+local ShotConfig = require(script.Parent.Data.ShotConfig)
 
 type Shot = Shot.Shot
-type ShotConfig = Shot.ShotConfig
+type ShotConfig = ShotConfig.ShotConfig
 type PlayerShots = { [number]: Shot }
 
 local ShotRegistry = {}

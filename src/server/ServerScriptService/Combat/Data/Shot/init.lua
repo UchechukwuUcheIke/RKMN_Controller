@@ -2,18 +2,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Direction = require(ReplicatedStorage.Data.Direction)
 local ProjectileDefinition = require(ReplicatedStorage.Combat.Projectile.ProjectileDefinition)
+local ShotConfig = require(script.Parent.ShotConfig)
 
 type Direction = Direction.Direction
 type ProjectileDefinition = ProjectileDefinition.ProjectileDefinition
+type ShotConfig = ShotConfig.ShotConfig
 
 local Shot = {}
-
-export type ShotConfig = {
-	ShotId: number,
-	Definition: ProjectileDefinition,
-	Origin: Vector2,
-	Direction: Direction,
-}
 
 export type Shot = {
 	ShotId: number,

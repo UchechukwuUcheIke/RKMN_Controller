@@ -64,6 +64,14 @@ function DummyEnemy.new(
 	return enemy
 end
 
+function DummyEnemy.GetLivingHurtbox(self: DummyEnemy): Hurtbox?
+	if self.Health:IsDepleted() then
+		return nil
+	end
+
+	return self._hurtbox
+end
+
 function DummyEnemy._receive(self: DummyEnemy, damage: DamagePayload): HitResult
 	if self.Health:IsDepleted() then
 		return HitResult.Ignored :: HitResult

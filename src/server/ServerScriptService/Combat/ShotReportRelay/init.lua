@@ -1,0 +1,73 @@
+--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CombatFolder = ReplicatedStorage.Combat
+local Direction = require(ReplicatedStorage.Data.Direction)
+local Hurtbox = require(CombatFolder.Hurtbox.Hurtbox)
+local ShotFiredPacket = require(CombatFolder.Network.ShotFiredPacket)
+local ShotHitPacket = require(CombatFolder.Network.ShotHitPacket)
+local WallQuery = require(CombatFolder.Projectile.WallQuery)
+local XBuster = require(CombatFolder.Weapon.XBuster)
+local XBusterLemon = require(CombatFolder.Weapon.XBusterLemon)
+local ShotFireValidator = require(script.Parent.ShotFireValidator)
+local ShotHitApplier = require(script.Parent.ShotHitApplier)
+local ShotHitValidator = require(script.Parent.ShotHitValidator)
+local ShotRecorder = require(script.Parent.ShotRecorder)
+local ShotRegistry = require(script.Parent.ShotRegistry)
+local ShotValidationVerdict = require(script.Parent.Data.ShotValidationVerdict)
+
+type Hurtbox = Hurtbox.Hurtbox
+type ShotValidationVerdict = ShotValidationVerdict.ShotValidationVerdict
+type EnemyHurtboxFinder = (enemyId: number) -> Hurtbox?
+
+local SHOT_RETENTION_SLACK = 1
+local FIRE_ALLOWANCE = 2
+local MAX_ORIGIN_DISTANCE = 8
+local HIT_TOLERANCES = { Time = 0.15, Distance = 2 }
+
+local ShotReportRelay = {}
+
+local function findShooterPosition(player: Player): Vector2?
+	local character = player.Character
+	local rootPart = character and character.PrimaryPart
+	if not rootPart then
+		return nil
+	end
+
+	return Vector2.new(rootPart.Position.X, rootPart.Position.Y)
+end
+
+local function warnIfRejected(report: string, player: Player, shotId: number, verdict: ShotValidationVerdict): ()
+	if verdict ~= ShotValidationVerdict.Accepted then
+		warn(`Rejected {report} for shot {shotId} from {player.Name}: {verdict}`)
+	end
+end
+
+function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder): ()
+	local registry = ShotRegistry.new(SHOT_RETENTION_SLACK)
+	local fireValidator = ShotFireValidator.new({
+		Cooldown = XBuster.Cooldown,
+		Allowance = FIRE_ALLOWANCE,
+		MaxOriginDistance = MAX_ORIGIN_DISTANCE,
+	})
+	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), HIT_TOLERANCES)
+	local recorder = ShotRecorder.new(registry, fireValidator, XBusterLemon, findShooterPosition)
+	local hitApplier = ShotHitApplier.new(registry, hitValidator, findEnemyHurtbox)
+
+	ShotFiredPacket.OnServerEvent:Connect(function(player: Player, shotId, origin, isFacingRight)
+		local direction = if isFacingRight then Direction.Right else Direction.Left
+		local verdict = recorder:RecordShot(player, shotId, origin, direction)
+		warnIfRejected("fire", player, shotId, verdict)
+	end)
+
+	ShotHitPacket.OnServerEvent:Connect(function(player: Player, shotId, enemyId)
+		local verdict = hitApplier:ApplyHit(player, shotId, enemyId)
+		warnIfRejected("hit", player, shotId, verdict)
+	end)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		recorder:ForgetPlayer(player)
+	end)
+end
+
+return ShotReportRelay

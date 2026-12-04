@@ -14,4 +14,12 @@ export type ShotValidationClaim = {
 	EnemyBounds: Bounds?,
 }
 
+function ShotValidationClaim.new(shot: Shot?, enemyId: number, enemyBounds: Bounds?): ShotValidationClaim
+	return table.freeze({
+		Shot = shot,
+		EnemyId = enemyId,
+		EnemyBounds = enemyBounds,
+	})
+end
+
 return ShotValidationClaim

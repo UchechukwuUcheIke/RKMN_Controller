@@ -62,7 +62,7 @@ function ShotFireValidator._getAllowance(self: ShotFireValidator, player: Player
 	return allowance
 end
 
-function ShotFireValidator.Judge(self: ShotFireValidator, claim: ShotFireValidationClaim): ShotValidationVerdict
+function ShotFireValidator.JudgeShotFire(self: ShotFireValidator, claim: ShotFireValidationClaim): ShotValidationVerdict
 	if not isHorizontal(claim.Direction) then
 		return ShotValidationVerdict.InvalidDirection :: ShotValidationVerdict
 	end

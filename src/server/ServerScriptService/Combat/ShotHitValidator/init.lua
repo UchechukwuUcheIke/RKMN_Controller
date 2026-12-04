@@ -129,7 +129,7 @@ function ShotHitValidator._judgeHit(
 	return self:_judgePath(shot, enemy)
 end
 
-function ShotHitValidator.Judge(self: ShotHitValidator, claim: ShotValidationClaim): ShotValidationVerdict
+function ShotHitValidator.JudgeClaim(self: ShotHitValidator, claim: ShotValidationClaim): ShotValidationVerdict
 	local shot = claim.Shot
 	if not shot then
 		return ShotValidationVerdict.UnknownShot :: ShotValidationVerdict

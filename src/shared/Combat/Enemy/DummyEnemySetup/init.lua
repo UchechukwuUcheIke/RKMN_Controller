@@ -2,13 +2,14 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Combat
-local CombatSimulation = require(CombatFolder.CombatSimulation)
 local DummyEnemy = require(CombatFolder.Enemy.DummyEnemy)
+local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 
-type CombatSimulation = CombatSimulation.CombatSimulation
 type DummyEnemy = DummyEnemy.DummyEnemy
+type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 
 local TAG = "DummyEnemy"
+local ENEMY_ID_ATTRIBUTE = "EnemyId"
 local MAX_HEALTH = 3
 -- Owner ids count down from here so they never match a player's, which are positive in a live game
 -- and small negatives in a Studio test server.
@@ -28,8 +29,9 @@ local function makePassable(model: Model): ()
 end
 
 -- Brings every tagged model in the workspace to life, including ones that appear later.
-function DummyEnemySetup.Setup(simulation: CombatSimulation): ()
+function DummyEnemySetup.Setup(hurtboxRegistry: HurtboxRegistry): (enemyId: number) -> DummyEnemy?
 	local enemies: { [Instance]: DummyEnemy } = {}
+	local enemiesById: { [number]: DummyEnemy } = {}
 	local nextOwnerId = FIRST_OWNER_ID
 
 	local function add(instance: Instance)
@@ -40,7 +42,10 @@ function DummyEnemySetup.Setup(simulation: CombatSimulation): ()
 
 		local model = instance :: Model
 		makePassable(model)
-		enemies[model] = DummyEnemy.new(model, nextOwnerId, MAX_HEALTH, simulation.HurtboxRegistry)
+		local enemy = DummyEnemy.new(model, nextOwnerId, MAX_HEALTH, hurtboxRegistry)
+		enemies[model] = enemy
+		enemiesById[nextOwnerId] = enemy
+		model:SetAttribute(ENEMY_ID_ATTRIBUTE, nextOwnerId)
 		nextOwnerId -= 1
 	end
 
@@ -60,6 +65,10 @@ function DummyEnemySetup.Setup(simulation: CombatSimulation): ()
 	for _, instance in CollectionService:GetTagged(TAG) do
 		-- Spawned so that one badly built model does not stop the rest.
 		task.spawn(add, instance)
+	end
+
+	return function(enemyId: number): DummyEnemy?
+		return enemiesById[enemyId]
 	end
 end
 

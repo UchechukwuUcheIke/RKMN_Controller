@@ -9,7 +9,7 @@ local DummyEnemySetup = require(ReplicatedStorage.Combat.Enemy.DummyEnemySetup)
 
 local rkmnCamera = RKMNCameraSetup.Setup(workspace.CurrentCamera)
 local combatSimulation = CombatSimulationSetup.Setup()
-DummyEnemySetup.Setup(combatSimulation)
+DummyEnemySetup.Setup(combatSimulation.HurtboxRegistry)
 
 local playerCombat
 

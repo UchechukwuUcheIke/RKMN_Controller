@@ -14,4 +14,20 @@ export type ShotFireValidationClaim = {
 	IsShotIdInUse: boolean,
 }
 
+function ShotFireValidationClaim.new(
+	player: Player,
+	origin: Vector2,
+	direction: Direction,
+	shooterPosition: Vector2?,
+	isShotIdInUse: boolean
+): ShotFireValidationClaim
+	return table.freeze({
+		Player = player,
+		Origin = origin,
+		Direction = direction,
+		ShooterPosition = shooterPosition,
+		IsShotIdInUse = isShotIdInUse,
+	})
+end
+
 return ShotFireValidationClaim

@@ -4,6 +4,8 @@ export type PacketID = string
 local PacketIDs = {
     SubmitBugReport = "SubmitBugReport" :: PacketID,
     ReportControlPreference = "ReportControlPreference" :: PacketID,
+    ShotFired = "ShotFired" :: PacketID,
+    ShotHit = "ShotHit" :: PacketID,
 }
 
 table.freeze(PacketIDs)
