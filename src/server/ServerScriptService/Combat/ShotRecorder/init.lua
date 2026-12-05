@@ -56,8 +56,7 @@ function ShotRecorder._judgeShotFire(
 	direction: Direction
 ): ShotValidationVerdict
 	local shooterPosition = self._findShooterPosition(player)
-	local isShotIdInUse = self._shotRegistry:FindShotByPlayerAndShotId(player, shotId) ~= nil
-	local claim = ShotFireValidationClaim.new(player, origin, direction, shooterPosition, isShotIdInUse)
+	local claim = ShotFireValidationClaim.new(player, shotId, origin, direction, shooterPosition)
 
 	return self._shotFireValidator:JudgeShotFire(claim)
 end

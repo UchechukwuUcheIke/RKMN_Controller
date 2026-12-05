@@ -4,18 +4,21 @@ local Direction = require(ReplicatedStorage.Data.Direction)
 local ShotAllowance = require(script.Parent.ShotAllowance)
 local ShotFireValidationClaim = require(script.Parent.Data.ShotFireValidationClaim)
 local ShotFireValidationRules = require(script.Parent.Data.ShotFireValidationRules)
+local ShotRegistry = require(script.Parent.ShotRegistry)
 local ShotValidationVerdict = require(script.Parent.Data.ShotValidationVerdict)
 
 type Direction = Direction.Direction
 type ShotAllowance = ShotAllowance.ShotAllowance
 type ShotFireValidationClaim = ShotFireValidationClaim.ShotFireValidationClaim
 type ShotFireValidationRules = ShotFireValidationRules.ShotFireValidationRules
+type ShotRegistry = ShotRegistry.ShotRegistry
 type ShotValidationVerdict = ShotValidationVerdict.ShotValidationVerdict
 
 local ShotFireValidator = {}
 ShotFireValidator.__index = ShotFireValidator
 
 type ShotFireValidatorData = {
+	_shotRegistry: ShotRegistry,
 	_rules: ShotFireValidationRules,
 	_clock: () -> number,
 	_allowanceByPlayer: { [Player]: ShotAllowance },
@@ -28,8 +31,13 @@ export type ShotFireValidator = typeof(setmetatable(
 	{} :: ShotFireValidatorPrototype
 ))
 
-function ShotFireValidator.new(rules: ShotFireValidationRules, clock: (() -> number)?): ShotFireValidator
+function ShotFireValidator.new(
+	shotRegistry: ShotRegistry,
+	rules: ShotFireValidationRules,
+	clock: (() -> number)?
+): ShotFireValidator
 	local data: ShotFireValidatorData = {
+		_shotRegistry = shotRegistry,
 		_rules = rules,
 		_clock = clock or os.clock,
 		_allowanceByPlayer = {},
@@ -51,6 +59,10 @@ function ShotFireValidator._isNearShooter(self: ShotFireValidator, claim: ShotFi
 	return (claim.Origin - shooterPosition).Magnitude <= self._rules.MaxOriginDistance
 end
 
+function ShotFireValidator._isShotIdInUse(self: ShotFireValidator, claim: ShotFireValidationClaim): boolean
+	return self._shotRegistry:FindShotByPlayerAndShotId(claim.Player, claim.ShotId) ~= nil
+end
+
 function ShotFireValidator._getAllowance(self: ShotFireValidator, player: Player): ShotAllowance
 	local allowance: ShotAllowance? = self._allowanceByPlayer[player]
 	if not allowance then
@@ -67,7 +79,7 @@ function ShotFireValidator.JudgeShotFire(self: ShotFireValidator, claim: ShotFir
 		return ShotValidationVerdict.InvalidDirection :: ShotValidationVerdict
 	end
 
-	if claim.IsShotIdInUse then
+	if self:_isShotIdInUse(claim) then
 		return ShotValidationVerdict.DuplicateShot :: ShotValidationVerdict
 	end
 

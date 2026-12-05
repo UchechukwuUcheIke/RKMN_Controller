@@ -36,7 +36,7 @@ local function judge(options)
 		HitEnemyIds = options.HitEnemyIds or {},
 	}
 
-	return validator:Judge({
+	return validator:JudgeClaim({
 		Shot = if options.NoShot then nil else shot,
 		EnemyId = ENEMY_ID,
 		EnemyBounds = if options.NoEnemy
@@ -45,7 +45,7 @@ local function judge(options)
 	})
 end
 
-describe("ShotHitValidator.Judge", function()
+describe("ShotHitValidator.JudgeClaim", function()
 	it("accepts a hit the shot could have made", function()
 		expect(judge({})).toBe(ShotValidationVerdict.Accepted)
 	end)

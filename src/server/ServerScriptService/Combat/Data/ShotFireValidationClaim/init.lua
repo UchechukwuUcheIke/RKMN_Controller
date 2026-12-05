@@ -8,25 +8,25 @@ local ShotFireValidationClaim = {}
 
 export type ShotFireValidationClaim = {
 	Player: Player,
+	ShotId: number,
 	Origin: Vector2,
 	Direction: Direction,
 	ShooterPosition: Vector2?,
-	IsShotIdInUse: boolean,
 }
 
 function ShotFireValidationClaim.new(
 	player: Player,
+	shotId: number,
 	origin: Vector2,
 	direction: Direction,
-	shooterPosition: Vector2?,
-	isShotIdInUse: boolean
+	shooterPosition: Vector2?
 ): ShotFireValidationClaim
 	return table.freeze({
 		Player = player,
+		ShotId = shotId,
 		Origin = origin,
 		Direction = direction,
 		ShooterPosition = shooterPosition,
-		IsShotIdInUse = isShotIdInUse,
 	})
 end
 

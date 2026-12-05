@@ -9,11 +9,13 @@ local ShotHitPacket = require(CombatFolder.Network.ShotHitPacket)
 local WallQuery = require(CombatFolder.Projectile.WallQuery)
 local XBuster = require(CombatFolder.Weapon.XBuster)
 local XBusterLemon = require(CombatFolder.Weapon.XBusterLemon)
+local ShotFireValidationRules = require(script.Parent.Data.ShotFireValidationRules)
 local ShotFireValidator = require(script.Parent.ShotFireValidator)
 local ShotHitApplier = require(script.Parent.ShotHitApplier)
 local ShotHitValidator = require(script.Parent.ShotHitValidator)
 local ShotRecorder = require(script.Parent.ShotRecorder)
 local ShotRegistry = require(script.Parent.ShotRegistry)
+local ShotValidationTolerances = require(script.Parent.Data.ShotValidationTolerances)
 local ShotValidationVerdict = require(script.Parent.Data.ShotValidationVerdict)
 
 type Hurtbox = Hurtbox.Hurtbox
@@ -23,7 +25,8 @@ type EnemyHurtboxFinder = (enemyId: number) -> Hurtbox?
 local SHOT_RETENTION_SLACK = 1
 local FIRE_ALLOWANCE = 2
 local MAX_ORIGIN_DISTANCE = 8
-local HIT_TOLERANCES = { Time = 0.15, Distance = 2 }
+local HIT_TIME_TOLERANCE = 0.15
+local HIT_DISTANCE_TOLERANCE = 2
 
 local ShotReportRelay = {}
 
@@ -45,24 +48,22 @@ end
 
 function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder): ()
 	local registry = ShotRegistry.new(SHOT_RETENTION_SLACK)
-	local fireValidator = ShotFireValidator.new({
-		Cooldown = XBuster.Cooldown,
-		Allowance = FIRE_ALLOWANCE,
-		MaxOriginDistance = MAX_ORIGIN_DISTANCE,
-	})
-	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), HIT_TOLERANCES)
+	local fireRules = ShotFireValidationRules.new(XBuster.Cooldown, FIRE_ALLOWANCE, MAX_ORIGIN_DISTANCE)
+	local fireValidator = ShotFireValidator.new(registry, fireRules)
+	local hitTolerances = ShotValidationTolerances.new(HIT_TIME_TOLERANCE, HIT_DISTANCE_TOLERANCE)
+	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), hitTolerances)
 	local recorder = ShotRecorder.new(registry, fireValidator, XBusterLemon, findShooterPosition)
 	local hitApplier = ShotHitApplier.new(registry, hitValidator, findEnemyHurtbox)
 
 	ShotFiredPacket.OnServerEvent:Connect(function(player: Player, shotId, origin, isFacingRight)
 		local direction = if isFacingRight then Direction.Right else Direction.Left
 		local verdict = recorder:RecordShot(player, shotId, origin, direction)
-		warnIfRejected("fire", player, shotId, verdict)
+		warnIfRejected("fire", player, shotId, verdict :: ShotValidationVerdict)
 	end)
 
 	ShotHitPacket.OnServerEvent:Connect(function(player: Player, shotId, enemyId)
 		local verdict = hitApplier:ApplyHit(player, shotId, enemyId)
-		warnIfRejected("hit", player, shotId, verdict)
+		warnIfRejected("hit", player, shotId, verdict :: ShotValidationVerdict)
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)

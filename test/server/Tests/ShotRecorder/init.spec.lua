@@ -22,7 +22,7 @@ local function makeRecorder()
 		return 0
 	end
 	local registry = ShotRegistry.new(1, clock)
-	local validator = ShotFireValidator.new({ Cooldown = 0.5, Allowance = 2, MaxOriginDistance = 5 }, clock)
+	local validator = ShotFireValidator.new(registry, { Cooldown = 0.5, Allowance = 2, MaxOriginDistance = 5 }, clock)
 	local recorder = ShotRecorder.new(registry, validator, XBusterLemon, function()
 		return Vector2.zero
 	end)
