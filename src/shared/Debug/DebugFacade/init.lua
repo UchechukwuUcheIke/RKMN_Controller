@@ -11,6 +11,9 @@ local DebuggerFolder = script.Parent
 local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local DebugWorldVisualizer = require(DebuggerFolder.DebugWorldVisualizer)
+local HitboxVisualizer = require(DebuggerFolder.HitboxVisualizer)
+local HurtboxVisualizer = require(DebuggerFolder.HurtboxVisualizer)
+local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local DiagnosticCollisionQuery = require(DebuggerFolder.DiagnosticCollisionQuery)
 local StepRequester = require(DebuggerFolder.StepRequester)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
@@ -23,6 +26,9 @@ type DebugInputHandler = DebugInputHandler.InputHandler
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
 type DebugWorldVisualizer = DebugWorldVisualizer.DebugWorldVisualizer
+type HitboxVisualizer = HitboxVisualizer.HitboxVisualizer
+type HurtboxVisualizer = HurtboxVisualizer.HurtboxVisualizer
+type CombatSimulation = CombatSimulation.CombatSimulation
 type Connection = { Disconnect: (self: any) -> () }
 
 local RENDER_BIND_NAME = "DebugKinematicLoop"
@@ -34,6 +40,7 @@ DebugFacade.ClassName = "DebugFacade"
 type DebugFacadeData = {
 	_isActive: boolean,
 	_world: WorldRoot,
+	_combatSimulation: CombatSimulation,
 	_pauseRequester: PauseRequester,
 	_stepRequester: StepRequester,
 	_layerCollector: LayerCollector,
@@ -41,6 +48,8 @@ type DebugFacadeData = {
 	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
 	_worldVisualizer: DebugWorldVisualizer,
+	_hurtboxVisualizer: HurtboxVisualizer,
+	_hitboxVisualizer: HitboxVisualizer,
 	_connections: {Connection},
 }
 
@@ -51,10 +60,11 @@ export type DebugFacade = typeof(setmetatable(
 	{} :: DebugFacadePrototype
 ))
 
-function DebugFacade.new(world: WorldRoot, layerCollector: LayerCollector, kinematicController: RKMNControllerFacade, pauseRequester: PauseRequester, stepRequester: StepRequester): DebugFacade
+function DebugFacade.new(world: WorldRoot, layerCollector: LayerCollector, kinematicController: RKMNControllerFacade, combatSimulation: CombatSimulation, pauseRequester: PauseRequester, stepRequester: StepRequester): DebugFacade
 	local self = setmetatable({}, DebugFacade)
 
 	self._world = world
+	self._combatSimulation = combatSimulation
 	self._pauseRequester = pauseRequester
 	self._stepRequester = stepRequester
 	self._kinematicController = kinematicController
@@ -75,6 +85,8 @@ function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 
 	local collisionQuery: DiagnosticCollisionQuery = (self._kinematicController.CollisionQuery :: any) :: DiagnosticCollisionQuery
 	self._worldVisualizer = DebugWorldVisualizer.new(self._world, collisionQuery)
+	self._hurtboxVisualizer = HurtboxVisualizer.new(self._world, self._combatSimulation.HurtboxRegistry)
+	self._hitboxVisualizer = HitboxVisualizer.new(self._world, self._combatSimulation.HitboxRegistry)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -150,6 +162,8 @@ end
 function DebugFacade._disableSubmodules(self: DebugFacade): ()
 	self._userInterface:Disable()
 	self._worldVisualizer:Disable()
+	self._hurtboxVisualizer:Hide()
+	self._hitboxVisualizer:Hide()
 end
 
 function DebugFacade.Disable(self: DebugFacade): ()
@@ -165,6 +179,8 @@ end
 function DebugFacade.Update(self: DebugFacade, dt: number): ()
 	self._userInterface:Render()
 	self._worldVisualizer:Render()
+	self._hurtboxVisualizer:Render()
+	self._hitboxVisualizer:Render()
 end
 
 function DebugFacade.Destroy(self: DebugFacade)
@@ -173,6 +189,8 @@ function DebugFacade.Destroy(self: DebugFacade)
 	self._inputHandler:Destroy()
 	self._userInterface:Destroy()
 	self._worldVisualizer:Destroy()
+	self._hurtboxVisualizer:Destroy()
+	self._hitboxVisualizer:Destroy()
 end
 
 return DebugFacade

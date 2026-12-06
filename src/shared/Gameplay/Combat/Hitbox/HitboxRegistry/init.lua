@@ -41,7 +41,7 @@ end
 
 -- The enabled hitboxes in registration order. A fresh list, so callers can register and
 -- unregister while they walk it.
-function HitboxRegistry.GetEnabled(self: HitboxRegistry): { Hitbox }
+function HitboxRegistry.GetEnabledHitboxes(self: HitboxRegistry): { Hitbox }
 	local enabled: { Hitbox } = {}
 
 	for _, hitbox in self._hitboxes do

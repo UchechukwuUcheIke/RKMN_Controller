@@ -158,6 +158,40 @@ describe("HurtboxRegistry", function()
 		end).toThrow()
 	end)
 
+	it("lists enabled hurtboxes of every team, grouped by team", function()
+		local registry = HurtboxRegistry.new()
+		local enemy = makeHurtbox(1, Team.Enemy, 0)
+		local player = makeHurtbox(2, Team.Player, 0)
+		local laterEnemy = makeHurtbox(3, Team.Enemy, 0)
+		registry:Register(enemy)
+		registry:Register(player)
+		registry:Register(laterEnemy)
+
+		local enabled = registry:GetEnabledHurtboxes()
+		expect(#enabled).toBe(3)
+		expect(enabled[1]).toBe(enemy)
+		expect(enabled[2]).toBe(laterEnemy)
+		expect(enabled[3]).toBe(player)
+	end)
+
+	it("leaves disabled hurtboxes out of the enabled list", function()
+		local registry = HurtboxRegistry.new()
+		registry:Register(makeHurtbox(1, Team.Enemy, 0, false))
+
+		expect(#registry:GetEnabledHurtboxes()).toBe(0)
+	end)
+
+	it("can list enabled hurtboxes safely while the caller unregisters them", function()
+		local registry = HurtboxRegistry.new()
+		registry:Register(makeHurtbox(1, Team.Enemy, 0))
+		registry:Register(makeHurtbox(2, Team.Enemy, 1))
+
+		for _, hurtbox in registry:GetEnabledHurtboxes() do
+			registry:Unregister(hurtbox)
+		end
+		expect(#registry:GetEnabledHurtboxes()).toBe(0)
+	end)
+
 	it("can be queried safely while the caller unregisters results", function()
 		local registry = HurtboxRegistry.new()
 		registry:Register(makeHurtbox(1, Team.Enemy, 0))

@@ -124,7 +124,7 @@ describe("ProjectileSimulation", function()
 		it("registers a hitbox for each projectile, owned by the shooter", function()
 			local projectile = spawn()
 
-			local registered = hitboxes:GetEnabled()
+			local registered = hitboxes:GetEnabledHitboxes()
 			expect(#registered).toBe(1)
 			expect(registered[1]).toBe(projectile.Hitbox)
 			expect(projectile.Hitbox.OwnerId).toBe(OWNER_ID)
@@ -136,7 +136,7 @@ describe("ProjectileSimulation", function()
 
 			step(1)
 
-			expect(#hitboxes:GetEnabled()).toBe(0)
+			expect(#hitboxes:GetEnabledHitboxes()).toBe(0)
 		end)
 
 		it("takes the hitboxes of live projectiles out when destroyed", function()
@@ -144,7 +144,7 @@ describe("ProjectileSimulation", function()
 
 			simulation:Destroy()
 
-			expect(#hitboxes:GetEnabled()).toBe(0)
+			expect(#hitboxes:GetEnabledHitboxes()).toBe(0)
 		end)
 
 		it("leaves a projectile spawned mid-frame alone until the next frame", function()

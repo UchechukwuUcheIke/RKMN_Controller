@@ -32,7 +32,7 @@ describe("HitboxRegistry", function()
 		registry:Register(first)
 		registry:Register(second)
 
-		local enabled = registry:GetEnabled()
+		local enabled = registry:GetEnabledHitboxes()
 		expect(#enabled).toBe(2)
 		expect(enabled[1]).toBe(first)
 		expect(enabled[2]).toBe(second)
@@ -42,7 +42,7 @@ describe("HitboxRegistry", function()
 		local registry = HitboxRegistry.new()
 		registry:Register(makeHitbox(false))
 
-		expect(#registry:GetEnabled()).toBe(0)
+		expect(#registry:GetEnabledHitboxes()).toBe(0)
 	end)
 
 	it("includes a hitbox again once it is re-enabled", function()
@@ -51,7 +51,7 @@ describe("HitboxRegistry", function()
 		registry:Register(hitbox)
 		hitbox.Enabled = true
 
-		expect(#registry:GetEnabled()).toBe(1)
+		expect(#registry:GetEnabledHitboxes()).toBe(1)
 	end)
 
 	it("stops returning a hitbox once unregistered", function()
@@ -60,7 +60,7 @@ describe("HitboxRegistry", function()
 		registry:Register(hitbox)
 		registry:Unregister(hitbox)
 
-		expect(#registry:GetEnabled()).toBe(0)
+		expect(#registry:GetEnabledHitboxes()).toBe(0)
 	end)
 
 	it("ignores unregistering a hitbox that was never registered", function()
@@ -86,10 +86,10 @@ describe("HitboxRegistry", function()
 		registry:Register(makeHitbox())
 		registry:Register(makeHitbox())
 
-		for _, hitbox in registry:GetEnabled() do
+		for _, hitbox in registry:GetEnabledHitboxes() do
 			registry:Unregister(hitbox)
 		end
 
-		expect(#registry:GetEnabled()).toBe(0)
+		expect(#registry:GetEnabledHitboxes()).toBe(0)
 	end)
 end)

@@ -84,6 +84,21 @@ function HurtboxRegistry.Query(self: HurtboxRegistry, bounds: Bounds.Bounds, att
 	return found
 end
 
+function HurtboxRegistry.GetEnabledHurtboxes(self: HurtboxRegistry): { Hurtbox }
+	local enabledHurtboxes: { Hurtbox } = {}
+
+	for _, team: Team in self._teamOrder do
+		local hurtboxes = self._hurtboxesByTeam[team]
+		for _, hurtbox in hurtboxes do
+			if hurtbox.Enabled then
+				table.insert(enabledHurtboxes, hurtbox)
+			end
+		end
+	end
+
+	return enabledHurtboxes
+end
+
 function HurtboxRegistry.Destroy(self: HurtboxRegistry): ()
 	table.clear(self._hurtboxesByTeam)
 	table.clear(self._teamOrder)

@@ -41,7 +41,7 @@ local playerCombat
 
 local function onCharacterAdded(character: Model)
     wait(1)
-    local controller = RKMNControllerSetup.Setup(character, kinematicSimulation, pauseRequester, stepRequester)
+    local controller = RKMNControllerSetup.Setup(character, kinematicSimulation, combatSimulation, pauseRequester, stepRequester)
     if playerCombat then
         playerCombat:Destroy()
     end

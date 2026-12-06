@@ -8,6 +8,7 @@ local DebugModuleFolder = ReplicatedStorage.Debug
 local DebugFacade = require(DebugModuleFolder.DebugFacade)
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
+local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
 local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
@@ -91,6 +92,7 @@ type DiagnosticControllerQuery = DiagnosticControllerQuery.DiagnosticCollisionQu
 local RKMNControllerSetup = {}
 
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
+type CombatSimulation = CombatSimulation.CombatSimulation
 type PauseRequester = PauseRequester.PauseRequester
 type StepRequester = StepRequester.StepRequester
 type DebugFacade = DebugFacade.DebugFacade
@@ -358,6 +360,7 @@ end
 function RKMNControllerSetup.Setup(
     character: Model,
     simulation: KinematicSimulation,
+    combatSimulation: CombatSimulation,
     pauseRequester: PauseRequester,
     stepRequester: StepRequester
 ): RKMNControllerFacade
@@ -408,7 +411,7 @@ function RKMNControllerSetup.Setup(
     screenMediator:AddEntryPoint(touchGamepad)
     activeScreenMediator = screenMediator
 
-    local debugTool = DebugFacade.new(world, screenGui, kinematicController, pauseRequester, stepRequester)
+    local debugTool = DebugFacade.new(world, screenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
     replaceDebugFacade(debugTool)
     replaceController(simulation, kinematicController)
     debugTool:Enable()

@@ -187,7 +187,7 @@ end
 function HitResolver.Resolve(self: HitResolver): StopFractions
 	local stops: StopFractions = {}
 
-	for _, hitbox in self._hitboxes:GetEnabled() do
+	for _, hitbox in self._hitboxes:GetEnabledHitboxes() do
 		local stopFraction = self:_resolveHitbox(hitbox)
 		if stopFraction then
 			stops[hitbox] = stopFraction
