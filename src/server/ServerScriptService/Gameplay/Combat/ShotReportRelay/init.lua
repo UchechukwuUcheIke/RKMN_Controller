@@ -9,6 +9,7 @@ local ShotHitPacket = require(CombatFolder.Network.ShotHitPacket)
 local WallQuery = require(CombatFolder.Projectile.WallQuery)
 local XBuster = require(CombatFolder.Weapon.XBuster)
 local XBusterLemon = require(CombatFolder.Weapon.XBusterLemon)
+local PausableClock = require(script.Parent.Parent.Parent.Core.PausableClock)
 local ShotFireValidationRules = require(script.Parent.Data.ShotFireValidationRules)
 local ShotFireValidator = require(script.Parent.ShotFireValidator)
 local ShotHitApplier = require(script.Parent.ShotHitApplier)
@@ -19,6 +20,7 @@ local ShotValidationTolerances = require(script.Parent.Data.ShotValidationTolera
 local ShotValidationVerdict = require(script.Parent.Data.ShotValidationVerdict)
 
 type Hurtbox = Hurtbox.Hurtbox
+type PausableClock = PausableClock.PausableClock
 type ShotValidationVerdict = ShotValidationVerdict.ShotValidationVerdict
 type EnemyHurtboxFinder = (enemyId: number) -> Hurtbox?
 
@@ -46,12 +48,16 @@ local function warnIfRejected(report: string, player: Player, shotId: number, ve
 	end
 end
 
-function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder): ()
-	local registry = ShotRegistry.new(SHOT_RETENTION_SLACK)
+function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder, clock: PausableClock): ()
+	local function now(): number
+		return clock:Now()
+	end
+
+	local registry = ShotRegistry.new(SHOT_RETENTION_SLACK, now)
 	local fireRules = ShotFireValidationRules.new(XBuster.Cooldown, FIRE_ALLOWANCE, MAX_ORIGIN_DISTANCE)
-	local fireValidator = ShotFireValidator.new(registry, fireRules)
+	local fireValidator = ShotFireValidator.new(registry, fireRules, now)
 	local hitTolerances = ShotValidationTolerances.new(HIT_TIME_TOLERANCE, HIT_DISTANCE_TOLERANCE)
-	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), hitTolerances)
+	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), hitTolerances, now)
 	local recorder = ShotRecorder.new(registry, fireValidator, XBusterLemon, findShooterPosition)
 	local hitApplier = ShotHitApplier.new(registry, hitValidator, findEnemyHurtbox)
 

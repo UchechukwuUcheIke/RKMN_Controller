@@ -6,6 +6,8 @@ local PacketIDs = {
     ReportControlPreference = "ReportControlPreference" :: PacketID,
     ShotFired = "ShotFired" :: PacketID,
     ShotHit = "ShotHit" :: PacketID,
+    SetPaused = "SetPaused" :: PacketID,
+    Step = "Step" :: PacketID,
 }
 
 table.freeze(PacketIDs)
