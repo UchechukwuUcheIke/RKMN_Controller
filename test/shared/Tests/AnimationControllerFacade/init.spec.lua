@@ -8,9 +8,9 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local Signal =require(ReplicatedStorage.DevPackages.goodsignal)
-local AnimationControllerFacade = require(ReplicatedStorage.RKMNController.AnimationController.AnimationControllerFacade)
+local AnimationControllerFacade = require(ReplicatedStorage.Gameplay.RKMNController.AnimationController.AnimationControllerFacade)
 
 local function createCharacter()
 	local character = Instance.new("Model")

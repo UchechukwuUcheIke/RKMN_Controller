@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
-local ProjectileDefinition = require(ReplicatedStorage.Combat.Projectile.ProjectileDefinition)
-local ProjectileIDs = require(ReplicatedStorage.Combat.Projectile.ProjectileIDRegistry)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
+local ProjectileDefinition = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileDefinition)
+local ProjectileIDs = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileIDRegistry)
 
 local function makeConfig(overrides)
 	local config = {

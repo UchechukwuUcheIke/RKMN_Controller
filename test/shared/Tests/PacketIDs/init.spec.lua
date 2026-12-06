@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local PacketIDs = require(ReplicatedStorage.PacketIDs)
+local PacketIDs = require(ReplicatedStorage.Core.PacketIDs)
 
 describe("PacketIDs", function()
 	it("gives every packet a different name, since the Packet library hands back the first packet made under a name", function()

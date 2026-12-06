@@ -6,13 +6,13 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Direction = require(ReplicatedStorage.Data.Direction)
-local HitboxRegistry = require(ReplicatedStorage.Combat.Hitbox.HitboxRegistry)
-local Projectile = require(ReplicatedStorage.Combat.Projectile.Projectile)
-local ProjectileSimulation = require(ReplicatedStorage.Combat.Projectile.ProjectileSimulation)
-local ShotReporter = require(ReplicatedStorage.Combat.ShotReporter)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
-local XBusterLemon = require(ReplicatedStorage.Combat.Weapon.XBusterLemon)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local HitboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitboxRegistry)
+local Projectile = require(ReplicatedStorage.Gameplay.Combat.Projectile.Projectile)
+local ProjectileSimulation = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileSimulation)
+local ShotReporter = require(ReplicatedStorage.Gameplay.Combat.ShotReporter)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
+local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
 local OWNER_ID = 1
 local ENEMY_HURTBOX = { OwnerId = -1000 }

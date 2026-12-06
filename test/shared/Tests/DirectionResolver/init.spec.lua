@@ -6,8 +6,8 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Direction = require(ReplicatedStorage.Data.Direction)
-local DirectionResolver = require(ReplicatedStorage.PlayerInput.DirectionResolver)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local DirectionResolver = require(ReplicatedStorage.Gameplay.Input.PlayerInput.DirectionResolver)
 
 describe("DirectionResolver", function()
 	it("starts with no direction", function()

@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local PostHitReaction = require(ReplicatedStorage.Combat.Hitbox.PostHitReaction)
+local PostHitReaction = require(ReplicatedStorage.Gameplay.Combat.Hitbox.PostHitReaction)
 
 describe("PostHitReaction", function()
 	it("is frozen", function()

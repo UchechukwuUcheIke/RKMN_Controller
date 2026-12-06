@@ -1,7 +1,7 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Direction = require(ReplicatedStorage.Data.Direction)
-local ProjectileDefinition = require(ReplicatedStorage.Combat.Projectile.ProjectileDefinition)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local ProjectileDefinition = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileDefinition)
 
 type Direction = Direction.Direction
 type ProjectileDefinition = ProjectileDefinition.ProjectileDefinition

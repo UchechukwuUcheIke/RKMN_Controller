@@ -6,10 +6,10 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Bounds = require(ReplicatedStorage.Combat.Data.Bounds)
-local EnemyHurtboxTracker = require(ReplicatedStorage.Combat.EnemyHurtboxTracker)
-local HurtboxRegistry = require(ReplicatedStorage.Combat.Hurtbox.HurtboxRegistry)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
+local EnemyHurtboxTracker = require(ReplicatedStorage.Gameplay.Combat.EnemyHurtboxTracker)
+local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local ENEMY_ID = -1000
 

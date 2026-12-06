@@ -9,9 +9,9 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local MockerUtils = require(ReplicatedStorage.Tests.TestUtils.MockUtils)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
-local KinematicSimulation = require(ReplicatedStorage.KinematicSimulation)
+local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
 
 
 

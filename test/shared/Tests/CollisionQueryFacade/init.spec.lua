@@ -8,11 +8,11 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local MockWorld = require(ReplicatedStorage.MockWorld.MockWorld)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 local tolerances = table.freeze({
 	GroundCheckDistance = 0.5,

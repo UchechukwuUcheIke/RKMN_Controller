@@ -7,7 +7,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local ShotFireValidationRules = require(ServerScriptService.Server.Combat.Data.ShotFireValidationRules)
 local ShotFireValidator = require(ServerScriptService.Server.Combat.ShotFireValidator)
 local ShotValidationVerdict = require(ServerScriptService.Server.Combat.Data.ShotValidationVerdict)

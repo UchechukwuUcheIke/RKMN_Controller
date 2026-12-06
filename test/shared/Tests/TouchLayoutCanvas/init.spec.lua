@@ -6,10 +6,10 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local TouchLayoutCanvas = require(ReplicatedStorage.ControlCustomization.UIComponents.TouchLayoutCanvas)
-local TouchGamepadUI = require(ReplicatedStorage.TouchGamepad.UserInterface.TouchGamepadUI)
-local MobileButtonPositioner = require(ReplicatedStorage.TouchGamepad.MobileButtonPositioner)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
+local TouchLayoutCanvas = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.TouchLayoutCanvas)
+local TouchGamepadUI = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.UserInterface.TouchGamepadUI)
+local MobileButtonPositioner = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.MobileButtonPositioner)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard
 local VIEWPORT = Vector2.new(1024, 512)

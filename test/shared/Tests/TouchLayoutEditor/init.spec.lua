@@ -7,10 +7,10 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local TouchLayoutEditor = require(ReplicatedStorage.ControlCustomization.TouchLayoutEditor)
-local TouchLayoutProfile = require(ReplicatedStorage.TouchGamepad.TouchLayoutProfile)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
-local UnsavedChangesChoice = require(ReplicatedStorage.ControlCustomization.UIComponents.UnsavedChangesChoice)
+local TouchLayoutEditor = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.TouchLayoutEditor)
+local TouchLayoutProfile = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayoutProfile)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
+local UnsavedChangesChoice = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UnsavedChangesChoice)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard
 local MOVED = UDim2.fromScale(0.4, 0.4)

@@ -6,10 +6,10 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DamagePayload = require(ReplicatedStorage.Combat.Data.DamagePayload)
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
-local Direction = require(ReplicatedStorage.Data.Direction)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local DamagePayload = require(ReplicatedStorage.Gameplay.Combat.Data.DamagePayload)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local function makeConfig(overrides)
 	local config = {

@@ -2,9 +2,9 @@
 local ControlPreferenceReport = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
-local InputSchemeTypes = require(ReplicatedStorage.PlayerInput.InputScheme)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
+local InputSchemeTypes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputScheme)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
 
 type InputDevice = InputDevice.InputDevice
 type InputScheme = InputSchemeTypes.InputScheme

@@ -8,12 +8,12 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local CombatServer = ServerScriptService.Server.Combat
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local ShotFireValidator = require(CombatServer.ShotFireValidator)
 local ShotRecorder = require(CombatServer.ShotRecorder)
 local ShotRegistry = require(CombatServer.ShotRegistry)
 local ShotValidationVerdict = require(CombatServer.Data.ShotValidationVerdict)
-local XBusterLemon = require(ReplicatedStorage.Combat.Weapon.XBusterLemon)
+local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
 local PLAYER = { UserId = 1 }
 

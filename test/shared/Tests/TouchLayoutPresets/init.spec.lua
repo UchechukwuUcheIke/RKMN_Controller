@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local TouchLayoutPresets = require(ReplicatedStorage.TouchGamepad.TouchLayoutPresets)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
-local ButtonTransformRules = require(ReplicatedStorage.TouchGamepad.ButtonTransformRules)
+local TouchLayoutPresets = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayoutPresets)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
+local ButtonTransformRules = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransformRules)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard
 

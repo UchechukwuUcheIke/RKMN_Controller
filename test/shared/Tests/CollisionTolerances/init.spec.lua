@@ -7,7 +7,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local CollisionTolerances = require(ReplicatedStorage.RKMNController.CollisionTolerances)
+local CollisionTolerances = require(ReplicatedStorage.Gameplay.RKMNController.CollisionTolerances)
 
 describe("CollisionTolerances.Default", function()
     local defaults = CollisionTolerances.Default

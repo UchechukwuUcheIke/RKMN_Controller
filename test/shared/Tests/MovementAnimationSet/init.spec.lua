@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local MovementAnimationSet = require(RKMNControllerFolder.AnimationController.MovementAnimationSet)
 local MovementStateIDs = require(RKMNControllerFolder.MovementStateIDs)
 

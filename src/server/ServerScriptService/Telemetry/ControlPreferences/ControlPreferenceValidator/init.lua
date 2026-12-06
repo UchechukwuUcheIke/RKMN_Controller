@@ -2,10 +2,10 @@
 local ControlPreferenceValidator = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
-local StringEnum = require(ReplicatedStorage.Utility.StringEnum)
-local InputAction = require(ReplicatedStorage.PlayerInput.InputAction)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
+local StringEnum = require(ReplicatedStorage.Core.Utility.StringEnum)
+local InputAction = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputAction)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
 local ControlPreferenceReport = require(ReplicatedStorage.Telemetry.ControlPreferences.ControlPreferenceReport)
 local ControlPreferenceReportContext = require(script.Parent.ControlPreferenceReportContext)
 local ControlPreferenceRow = require(script.Parent.ControlPreferenceRow)

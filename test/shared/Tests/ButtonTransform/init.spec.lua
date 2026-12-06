@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ButtonTransform = require(ReplicatedStorage.TouchGamepad.ButtonTransform)
+local ButtonTransform = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransform)
 
 local function makeProps()
 	return {

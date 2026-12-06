@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local FallbackImage = require(ReplicatedStorage.ControlCustomization.UIComponents.FallbackImage)
+local FallbackImage = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.FallbackImage)
 
 -- A script cannot make an image finish loading, so the shown-once-loaded case is not covered here.
 describe("FallbackImage", function()

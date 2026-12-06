@@ -6,17 +6,17 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Bounds = require(ReplicatedStorage.Combat.Data.Bounds)
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
-local Direction = require(ReplicatedStorage.Data.Direction)
-local PostHitReaction = require(ReplicatedStorage.Combat.Hitbox.PostHitReaction)
-local Hitbox = require(ReplicatedStorage.Combat.Hitbox.Hitbox)
-local HitboxRegistry = require(ReplicatedStorage.Combat.Hitbox.HitboxRegistry)
-local HitResolver = require(ReplicatedStorage.Combat.Hitbox.HitResolver)
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local Hurtbox = require(ReplicatedStorage.Combat.Hurtbox.Hurtbox)
-local HurtboxRegistry = require(ReplicatedStorage.Combat.Hurtbox.HurtboxRegistry)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local PostHitReaction = require(ReplicatedStorage.Gameplay.Combat.Hitbox.PostHitReaction)
+local Hitbox = require(ReplicatedStorage.Gameplay.Combat.Hitbox.Hitbox)
+local HitboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitboxRegistry)
+local HitResolver = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitResolver)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local Hurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.Hurtbox)
+local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 -- A 1x1 mover against a 2x2 target centered at (10, 0): the target grows to span x from 8.5 to 11.5.
 local MOVER_SIZE = Vector2.new(1, 1)

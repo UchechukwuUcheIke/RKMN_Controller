@@ -8,7 +8,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local SFXMixer = require(ReplicatedStorage.SFXEmitter.SFXMixer)
+local SFXMixer = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXMixer)
 
 describe("SFXMixer", function()
 	local parent

@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local ExclusiveScreenMediator = require(ReplicatedStorage.ExclusiveScreenMediator)
+local ExclusiveScreenMediator = require(ReplicatedStorage.Core.ExclusiveScreenMediator)
 
 local function makeFakeScreen()
 	local screen = { IsOpenChanged = Signal.new(), isOpen = false, isOpenAllowed = true }

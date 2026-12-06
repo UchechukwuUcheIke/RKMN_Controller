@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local SoundObjectPool = require(ReplicatedStorage.SFXEmitter.SoundObjectPool)
+local SoundObjectPool = require(ReplicatedStorage.Gameplay.SFXEmitter.SoundObjectPool)
 
 describe("SoundObjectPool", function()
 	local created

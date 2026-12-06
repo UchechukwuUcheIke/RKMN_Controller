@@ -7,8 +7,8 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local InputMapper = require(ReplicatedStorage.PlayerInput.InputMapper)
-local HardwareInputSource = require(ReplicatedStorage.PlayerInput.HardwareInputSource)
+local InputMapper = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputMapper)
+local HardwareInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.HardwareInputSource)
 
 -- Stands in for UserInputService, whose input events can't be driven from a test.
 local function makeFakeInputService()

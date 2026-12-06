@@ -9,7 +9,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 
 local function createPart(size: Vector3, position: Vector3): Part

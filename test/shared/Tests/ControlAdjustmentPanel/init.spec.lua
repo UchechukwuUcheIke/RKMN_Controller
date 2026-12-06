@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ControlAdjustmentPanel = require(ReplicatedStorage.ControlCustomization.UIComponents.ControlAdjustmentPanel)
+local ControlAdjustmentPanel = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.ControlAdjustmentPanel)
 
 local function makeInput()
 	return { UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new() }

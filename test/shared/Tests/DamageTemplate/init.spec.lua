@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
 
 describe("DamageTemplate.new", function()
 	it("keeps the values it is given", function()

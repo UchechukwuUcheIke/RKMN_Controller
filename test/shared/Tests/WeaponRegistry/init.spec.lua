@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local WeaponRegistry = require(ReplicatedStorage.Combat.Weapon.WeaponRegistry)
+local WeaponRegistry = require(ReplicatedStorage.Gameplay.Combat.Weapon.WeaponRegistry)
 
 local function makeWeapon()
 	return { Update = function() end }

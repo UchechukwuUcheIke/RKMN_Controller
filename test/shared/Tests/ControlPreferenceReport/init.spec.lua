@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
-local KeyboardSchemes = require(ReplicatedStorage.PlayerInput.KeyboardSchemes)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
+local KeyboardSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.KeyboardSchemes)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
 local ControlPreferenceReport = require(ReplicatedStorage.Telemetry.ControlPreferences.ControlPreferenceReport)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard

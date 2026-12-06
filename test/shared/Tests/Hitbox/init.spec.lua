@@ -6,11 +6,11 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
-local Direction = require(ReplicatedStorage.Data.Direction)
-local Hitbox = require(ReplicatedStorage.Combat.Hitbox.Hitbox)
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local Hitbox = require(ReplicatedStorage.Gameplay.Combat.Hitbox.Hitbox)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local function makeHitbox(overrides)
 	local config = {

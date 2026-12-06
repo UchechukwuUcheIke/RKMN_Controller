@@ -3,7 +3,7 @@ local BugReportDraft = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Platform = require(script.Platform)
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
 local InputActionLogEntry = require(ReplicatedStorage.Telemetry.InputActionLog.InputActionLogEntry)
 
 type InputActionLogEntry = InputActionLogEntry.InputActionLogEntry

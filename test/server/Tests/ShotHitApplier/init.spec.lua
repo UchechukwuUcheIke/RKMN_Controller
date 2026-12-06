@@ -8,14 +8,14 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local CombatServer = ServerScriptService.Server.Combat
-local Direction = require(ReplicatedStorage.Data.Direction)
-local Hurtbox = require(ReplicatedStorage.Combat.Hurtbox.Hurtbox)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local Hurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.Hurtbox)
 local ShotHitApplier = require(CombatServer.ShotHitApplier)
 local ShotHitValidator = require(CombatServer.ShotHitValidator)
 local ShotRegistry = require(CombatServer.ShotRegistry)
 local ShotValidationVerdict = require(CombatServer.Data.ShotValidationVerdict)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
-local XBusterLemon = require(ReplicatedStorage.Combat.Weapon.XBusterLemon)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
+local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
 local PLAYER = { UserId = 1 }
 local ENEMY_ID = -1000

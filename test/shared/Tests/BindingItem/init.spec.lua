@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local BindingItem = require(ReplicatedStorage.ControlCustomization.UIComponents.BindingItem)
+local BindingItem = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.BindingItem)
 
 local function deleteButtonIsVisible(item)
 	return item:GetGuiObject().Delete.Visible

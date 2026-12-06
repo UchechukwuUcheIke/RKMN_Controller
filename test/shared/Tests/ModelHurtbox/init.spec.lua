@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local ModelHurtbox = require(ReplicatedStorage.Combat.Hurtbox.ModelHurtbox)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local ModelHurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.ModelHurtbox)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local function makeModel(position)
 	local model = Instance.new("Model")

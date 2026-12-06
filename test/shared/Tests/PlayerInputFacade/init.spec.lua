@@ -6,14 +6,14 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Direction = require(ReplicatedStorage.Data.Direction)
-local TimerRegistry = require(ReplicatedStorage.RKMNController.TimerRegistry)
-local InputMapper = require(ReplicatedStorage.PlayerInput.InputMapper)
-local InputActionMerger = require(ReplicatedStorage.PlayerInput.InputActionMerger)
-local HardwareInputSource = require(ReplicatedStorage.PlayerInput.HardwareInputSource)
-local VirtualButtonInputSource = require(ReplicatedStorage.PlayerInput.VirtualButtonInputSource)
-local KeyboardSchemes = require(ReplicatedStorage.PlayerInput.KeyboardSchemes)
-local PlayerInputFacade = require(ReplicatedStorage.PlayerInput.PlayerInputFacade)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local TimerRegistry = require(ReplicatedStorage.Gameplay.RKMNController.TimerRegistry)
+local InputMapper = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputMapper)
+local InputActionMerger = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputActionMerger)
+local HardwareInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.HardwareInputSource)
+local VirtualButtonInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.VirtualButtonInputSource)
+local KeyboardSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.KeyboardSchemes)
+local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.PlayerInputFacade)
 
 -- Real keyboard state can't be driven from a test, so actions are fed through the merger's signals.
 local function makeFacade()

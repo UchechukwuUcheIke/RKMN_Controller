@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DPad = require(ReplicatedStorage.TouchGamepad.UserInterface.DPad)
+local DPad = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.UserInterface.DPad)
 
 local function makeTransform(scale, transparency)
 	return {

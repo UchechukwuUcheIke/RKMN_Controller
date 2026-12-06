@@ -7,17 +7,17 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local Direction = require(ReplicatedStorage.Data.Direction)
-local ProjectileStepOutcome = require(ReplicatedStorage.Combat.Projectile.ProjectileStepOutcome)
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local HitboxRegistry = require(ReplicatedStorage.Combat.Hitbox.HitboxRegistry)
-local HitResolver = require(ReplicatedStorage.Combat.Hitbox.HitResolver)
-local Hurtbox = require(ReplicatedStorage.Combat.Hurtbox.Hurtbox)
-local HurtboxRegistry = require(ReplicatedStorage.Combat.Hurtbox.HurtboxRegistry)
-local XBuster = require(ReplicatedStorage.Combat.Weapon.XBuster)
-local XBusterLemon = require(ReplicatedStorage.Combat.Weapon.XBusterLemon)
-local ProjectileSimulation = require(ReplicatedStorage.Combat.Projectile.ProjectileSimulation)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local ProjectileStepOutcome = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileStepOutcome)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local HitboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitboxRegistry)
+local HitResolver = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitResolver)
+local Hurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.Hurtbox)
+local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
+local XBuster = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBuster)
+local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
+local ProjectileSimulation = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileSimulation)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local OWNER_ID = 1
 

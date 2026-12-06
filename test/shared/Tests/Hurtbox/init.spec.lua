@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local Hurtbox = require(ReplicatedStorage.Combat.Hurtbox.Hurtbox)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local Hurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.Hurtbox)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local function makeHurtbox(overrides)
 	local config = {

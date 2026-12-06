@@ -8,12 +8,12 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
 local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 local stats = table.freeze({
 	JumpVelocity = 40,

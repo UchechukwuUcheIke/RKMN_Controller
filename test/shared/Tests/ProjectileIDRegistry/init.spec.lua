@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ProjectileIDs = require(ReplicatedStorage.Combat.Projectile.ProjectileIDRegistry)
+local ProjectileIDs = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileIDRegistry)
 
 describe("ProjectileIDRegistry", function()
 	it("is frozen", function()

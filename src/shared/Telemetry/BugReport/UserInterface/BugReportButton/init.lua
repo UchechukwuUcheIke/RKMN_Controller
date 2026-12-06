@@ -4,7 +4,7 @@ BugReportButton.__index = BugReportButton
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local Button = require(ReplicatedStorage.ControlCustomization.UIComponents.Button)
+local Button = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.Button)
 
 type Signal = typeof(Signal)
 type Button = Button.Button

@@ -1,8 +1,8 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CombatFolder = ReplicatedStorage.Combat
-local Direction = require(ReplicatedStorage.Data.Direction)
+local CombatFolder = ReplicatedStorage.Gameplay.Combat
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local Hurtbox = require(CombatFolder.Hurtbox.Hurtbox)
 local ShotFiredPacket = require(CombatFolder.Network.ShotFiredPacket)
 local ShotHitPacket = require(CombatFolder.Network.ShotHitPacket)

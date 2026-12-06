@@ -6,8 +6,8 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Slider = require(ReplicatedStorage.ControlCustomization.UIComponents.Slider)
-local UITheme = require(ReplicatedStorage.ControlCustomization.UIComponents.UITheme)
+local Slider = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.Slider)
+local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
 
 local function makeInput(inputType)
 	return { UserInputType = inputType, Position = Vector3.new() }

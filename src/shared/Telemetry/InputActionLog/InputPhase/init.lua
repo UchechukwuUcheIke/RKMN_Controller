@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local StringEnum = require(ReplicatedStorage.Utility.StringEnum)
+local StringEnum = require(ReplicatedStorage.Core.Utility.StringEnum)
 
 export type InputPhase = "began" | "ended"
 

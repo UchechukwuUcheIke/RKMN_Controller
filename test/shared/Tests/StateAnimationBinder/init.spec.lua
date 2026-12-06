@@ -7,9 +7,9 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local StateAnimationBinder = require(ReplicatedStorage.RKMNController.AnimationController.StateAnimationBinder)
+local StateAnimationBinder = require(ReplicatedStorage.Gameplay.RKMNController.AnimationController.StateAnimationBinder)
 
 local function makeEntry(id)
 	return {

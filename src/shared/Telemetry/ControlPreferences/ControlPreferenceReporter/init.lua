@@ -3,9 +3,9 @@ local ControlPreferenceReporter = {}
 ControlPreferenceReporter.__index = ControlPreferenceReporter
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
-local ControlProfile = require(ReplicatedStorage.PlayerInput.ControlProfile)
-local TouchLayoutProfile = require(ReplicatedStorage.TouchGamepad.TouchLayoutProfile)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
+local ControlProfile = require(ReplicatedStorage.Gameplay.Input.PlayerInput.ControlProfile)
+local TouchLayoutProfile = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayoutProfile)
 local ControlPreferenceReport = require(script.Parent.ControlPreferenceReport)
 
 type InputDevice = InputDevice.InputDevice

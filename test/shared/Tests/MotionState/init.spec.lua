@@ -7,8 +7,8 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local MotionState = require(ReplicatedStorage.RKMNController.PhysicsResolver.MotionState)
-local Direction = require(ReplicatedStorage.Data.Direction)
+local MotionState = require(ReplicatedStorage.Gameplay.RKMNController.PhysicsResolver.MotionState)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 describe("MotionState", function()
 	local motion

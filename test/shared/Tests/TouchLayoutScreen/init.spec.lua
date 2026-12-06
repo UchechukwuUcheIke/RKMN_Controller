@@ -6,12 +6,12 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local TouchLayoutScreen = require(ReplicatedStorage.ControlCustomization.UIComponents.TouchLayoutScreen)
-local TouchLayoutCanvas = require(ReplicatedStorage.ControlCustomization.UIComponents.TouchLayoutCanvas)
-local TouchGamepadUI = require(ReplicatedStorage.TouchGamepad.UserInterface.TouchGamepadUI)
-local MobileButtonPositioner = require(ReplicatedStorage.TouchGamepad.MobileButtonPositioner)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
-local UnsavedChangesChoice = require(ReplicatedStorage.ControlCustomization.UIComponents.UnsavedChangesChoice)
+local TouchLayoutScreen = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.TouchLayoutScreen)
+local TouchLayoutCanvas = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.TouchLayoutCanvas)
+local TouchGamepadUI = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.UserInterface.TouchGamepadUI)
+local MobileButtonPositioner = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.MobileButtonPositioner)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
+local UnsavedChangesChoice = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UnsavedChangesChoice)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard
 

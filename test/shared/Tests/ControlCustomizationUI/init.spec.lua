@@ -7,12 +7,12 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local InputAction = require(ReplicatedStorage.PlayerInput.InputAction)
-local ControlProfile = require(ReplicatedStorage.PlayerInput.ControlProfile)
-local KeyboardSchemes = require(ReplicatedStorage.PlayerInput.KeyboardSchemes)
-local GamepadSchemes = require(ReplicatedStorage.PlayerInput.GamepadSchemes)
-local BindingCapture = require(ReplicatedStorage.PlayerInput.BindingCapture)
-local ControlCustomizationUI = require(ReplicatedStorage.ControlCustomization.ControlCustomizationUI)
+local InputAction = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputAction)
+local ControlProfile = require(ReplicatedStorage.Gameplay.Input.PlayerInput.ControlProfile)
+local KeyboardSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.KeyboardSchemes)
+local GamepadSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.GamepadSchemes)
+local BindingCapture = require(ReplicatedStorage.Gameplay.Input.PlayerInput.BindingCapture)
+local ControlCustomizationUI = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.ControlCustomizationUI)
 
 -- Stands in for UserInputService, whose input events can't be driven from a test.
 local function makeFakeInputService()

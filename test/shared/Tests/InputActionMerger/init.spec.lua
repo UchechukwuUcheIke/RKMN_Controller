@@ -7,10 +7,10 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local InputMapper = require(ReplicatedStorage.PlayerInput.InputMapper)
-local HardwareInputSource = require(ReplicatedStorage.PlayerInput.HardwareInputSource)
-local VirtualButtonInputSource = require(ReplicatedStorage.PlayerInput.VirtualButtonInputSource)
-local InputActionMerger = require(ReplicatedStorage.PlayerInput.InputActionMerger)
+local InputMapper = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputMapper)
+local HardwareInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.HardwareInputSource)
+local VirtualButtonInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.VirtualButtonInputSource)
+local InputActionMerger = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputActionMerger)
 
 local function makeFakeInputService()
 	local service = {

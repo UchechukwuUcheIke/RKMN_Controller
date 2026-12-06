@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local BugReportDraft = require(ReplicatedStorage.Telemetry.BugReport.BugReportDraft)
-local InputAction = require(ReplicatedStorage.PlayerInput.InputAction)
+local InputAction = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputAction)
 local InputPhase = require(ReplicatedStorage.Telemetry.InputActionLog.InputPhase)
 local InputActionLogEntry = require(ReplicatedStorage.Telemetry.InputActionLog.InputActionLogEntry)
 

@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local UtilityFolder = ReplicatedStorage.Utility
+local UtilityFolder = ReplicatedStorage.Core.Utility
 local StringUtils = require(UtilityFolder.StringUtils)
 
 describe("StringUtils.TrimWhitespace", function()

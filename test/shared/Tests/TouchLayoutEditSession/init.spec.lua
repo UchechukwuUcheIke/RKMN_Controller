@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local TouchLayoutEditSession = require(ReplicatedStorage.ControlCustomization.TouchLayoutEditSession)
-local ButtonTransform = require(ReplicatedStorage.TouchGamepad.ButtonTransform)
-local TouchLayout = require(ReplicatedStorage.TouchGamepad.TouchLayout)
+local TouchLayoutEditSession = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.TouchLayoutEditSession)
+local ButtonTransform = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransform)
+local TouchLayout = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayout)
 
 local function makeTransform(x)
 	return ButtonTransform.new({

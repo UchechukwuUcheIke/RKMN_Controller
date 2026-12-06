@@ -2,7 +2,7 @@
 local ControlPreferenceRow = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InputDevice = require(ReplicatedStorage.Data.InputDevice)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
 local ControlPreferenceReportContext = require(script.Parent.ControlPreferenceReportContext)
 
 type InputDevice = InputDevice.InputDevice

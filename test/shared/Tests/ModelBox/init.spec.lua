@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ModelBox = require(ReplicatedStorage.Combat.Model.ModelBox)
+local ModelBox = require(ReplicatedStorage.Gameplay.Combat.Model.ModelBox)
 
 -- A model with one root part, plus an optional second part to make the bounding box off-center.
 local function makeModel(rootSize, rootPosition, extra)

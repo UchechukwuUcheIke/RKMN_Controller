@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Health = require(ReplicatedStorage.Combat.Health)
+local Health = require(ReplicatedStorage.Gameplay.Combat.Health)
 
 describe("Health.new", function()
 	it("starts full", function()

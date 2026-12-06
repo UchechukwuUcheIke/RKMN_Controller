@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ControlProfile = require(ReplicatedStorage.PlayerInput.ControlProfile)
+local ControlProfile = require(ReplicatedStorage.Gameplay.Input.PlayerInput.ControlProfile)
 
 local function makeProfile()
 	local keyboardDefault = {

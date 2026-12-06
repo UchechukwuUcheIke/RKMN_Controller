@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RKMNControllerFolder = ReplicatedStorage:WaitForChild("RKMNController")
+local RKMNControllerFolder = ReplicatedStorage:WaitForChild("Gameplay"):WaitForChild("RKMNController")
 local JestGlobals = require(ReplicatedStorage:WaitForChild("DevPackages"):WaitForChild("JestGlobals"))
 local describe = JestGlobals.describe
 local it = JestGlobals.it

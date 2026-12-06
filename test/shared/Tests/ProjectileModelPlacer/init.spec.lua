@@ -7,12 +7,12 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local Direction = require(ReplicatedStorage.Data.Direction)
-local HitboxRegistry = require(ReplicatedStorage.Combat.Hitbox.HitboxRegistry)
-local Projectile = require(ReplicatedStorage.Combat.Projectile.Projectile)
-local ProjectileModelPlacer = require(ReplicatedStorage.Combat.Projectile.ProjectileModelPlacer)
-local ProjectileSimulation = require(ReplicatedStorage.Combat.Projectile.ProjectileSimulation)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local HitboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitboxRegistry)
+local Projectile = require(ReplicatedStorage.Gameplay.Combat.Projectile.Projectile)
+local ProjectileModelPlacer = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileModelPlacer)
+local ProjectileSimulation = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileSimulation)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local OWNER_ID = 1
 

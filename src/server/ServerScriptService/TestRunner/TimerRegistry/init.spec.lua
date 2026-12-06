@@ -1,7 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 return function()
-    local TimerRegistry = require(ReplicatedStorage:WaitForChild("RKMNController"):WaitForChild("TimerRegistry"))
+    local TimerRegistry = require(ReplicatedStorage:WaitForChild("Gameplay"):WaitForChild("RKMNController"):WaitForChild("TimerRegistry"))
 
     describe("TimerRegistry", function()
         local Timer

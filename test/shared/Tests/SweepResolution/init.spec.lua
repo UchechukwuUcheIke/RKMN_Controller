@@ -2,8 +2,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local DiagnosticCastRecord = require(ReplicatedStorage.RKMNController.DiagnosticCastRecord)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local DiagnosticCastRecord = require(ReplicatedStorage.Gameplay.RKMNController.DiagnosticCastRecord)
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local TestUtilsFolder = ReplicatedStorage.Tests.TestUtils
 local MockerUtils = require(TestUtilsFolder.MockUtils)

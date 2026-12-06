@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CombatFolder = ReplicatedStorage.Combat
+local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DamagePayload = require(CombatFolder.Data.DamagePayload)
 local Hurtbox = require(CombatFolder.Hurtbox.Hurtbox)
 local Team = require(CombatFolder.Data.Team)

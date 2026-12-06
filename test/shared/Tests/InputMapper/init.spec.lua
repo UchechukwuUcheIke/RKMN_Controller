@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local InputMapper = require(ReplicatedStorage.PlayerInput.InputMapper)
-local KeyboardSchemes = require(ReplicatedStorage.PlayerInput.KeyboardSchemes)
-local GamepadSchemes = require(ReplicatedStorage.PlayerInput.GamepadSchemes)
+local InputMapper = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputMapper)
+local KeyboardSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.KeyboardSchemes)
+local GamepadSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.GamepadSchemes)
 
 local function makeMapper()
 	local mapper = InputMapper.new()

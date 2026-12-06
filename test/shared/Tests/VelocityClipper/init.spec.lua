@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local VelocityClipper = require(RKMNControllerFolder.PhysicsResolver.VelocityClipper)
 local MotionState = require(RKMNControllerFolder.PhysicsResolver.MotionState)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)

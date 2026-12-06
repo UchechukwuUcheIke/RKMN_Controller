@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local BindingCapture = require(ReplicatedStorage.PlayerInput.BindingCapture)
+local BindingCapture = require(ReplicatedStorage.Gameplay.Input.PlayerInput.BindingCapture)
 
 -- Stands in for UserInputService, whose input events can't be driven from a test.
 local function makeFakeInputService()

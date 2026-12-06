@@ -8,11 +8,11 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
 local MockerUtils = require(ReplicatedStorage.Tests.TestUtils.MockUtils)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 
 local TimerRegistry = require(RKMNControllerFolder.TimerRegistry)
-local PlayerInputFacade = require(ReplicatedStorage.PlayerInput.PlayerInputFacade)
+local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.PlayerInputFacade)
 local CollisionQuery = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local PhysicsResolver = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)

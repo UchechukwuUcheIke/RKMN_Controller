@@ -8,8 +8,8 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local MockWorld = require(ReplicatedStorage.MockWorld.MockWorld)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local LedgeGuard = require(CollisionQueryFolder.LedgeGuard)
 local GroundProbe = require(CollisionQueryFolder.GroundProbe)

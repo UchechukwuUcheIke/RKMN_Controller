@@ -1,7 +1,7 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Packet = require(ReplicatedStorage.Packet)
-local PacketIDs = require(ReplicatedStorage.PacketIDs)
+local Packet = require(ReplicatedStorage.Core.Packet)
+local PacketIDs = require(ReplicatedStorage.Core.PacketIDs)
 local BugReportSubmitStatus = require(ReplicatedStorage.Telemetry.BugReport.BugReportSubmitStatus)
 
 local BugReportPacket = Packet(PacketIDs.SubmitBugReport, {

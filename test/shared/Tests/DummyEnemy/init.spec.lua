@@ -7,14 +7,14 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local Bounds = require(ReplicatedStorage.Combat.Data.Bounds)
-local DamagePayload = require(ReplicatedStorage.Combat.Data.DamagePayload)
-local DamageTemplate = require(ReplicatedStorage.Combat.Data.DamageTemplate)
-local Direction = require(ReplicatedStorage.Data.Direction)
-local DummyEnemy = require(ReplicatedStorage.Combat.Enemy.DummyEnemy)
-local HitResult = require(ReplicatedStorage.Combat.Hurtbox.HitResult)
-local HurtboxRegistry = require(ReplicatedStorage.Combat.Hurtbox.HurtboxRegistry)
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
+local DamagePayload = require(ReplicatedStorage.Gameplay.Combat.Data.DamagePayload)
+local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
+local DummyEnemy = require(ReplicatedStorage.Gameplay.Combat.Enemy.DummyEnemy)
+local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
+local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local OWNER_ID = -1000
 local MAX_HEALTH = 3

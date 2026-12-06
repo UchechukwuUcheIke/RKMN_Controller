@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Team = require(ReplicatedStorage.Combat.Data.Team)
+local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 describe("Team.canHurt", function()
 	it("lets the player hurt enemies and destructibles", function()

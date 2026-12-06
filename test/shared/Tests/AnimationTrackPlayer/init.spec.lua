@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local AnimationTrackPlayer = require(ReplicatedStorage.RKMNController.AnimationController.AnimationTrackPlayer)
+local AnimationTrackPlayer = require(ReplicatedStorage.Gameplay.RKMNController.AnimationController.AnimationTrackPlayer)
 
 -- Stands in for an AnimationTrack: records every call made to it.
 local function createTrackStub(log, id)

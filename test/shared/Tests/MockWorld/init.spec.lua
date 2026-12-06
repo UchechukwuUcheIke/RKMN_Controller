@@ -7,7 +7,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local MockWorld = require(ReplicatedStorage:WaitForChild("MockWorld"):WaitForChild("MockWorld"))
+local MockWorld = require(ReplicatedStorage:WaitForChild("Core"):WaitForChild("MockWorld"):WaitForChild("MockWorld"))
 
 describe("MockWorld Class", function()
     local world

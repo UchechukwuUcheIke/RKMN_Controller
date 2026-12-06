@@ -2,12 +2,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DebugModuleFolder = RKMNControllerFolder.DebugModule
 local WidgetsFolder = DebugModuleFolder.Widgets
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local MovementStateMachineWidget = require(WidgetsFolder.MovementStateMachineWidget)
-local MockWorld = require(ReplicatedStorage.MockWorld.MockWorld)
+local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
 local MockerUtils = require(ReplicatedStorage.TestUtils.MockUtils)
 
 local describe = JestGlobals.describe

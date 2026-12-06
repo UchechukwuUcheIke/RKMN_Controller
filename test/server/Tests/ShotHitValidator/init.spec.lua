@@ -7,10 +7,10 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Bounds = require(ReplicatedStorage.Combat.Data.Bounds)
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local ShotHitValidator = require(ServerScriptService.Server.Combat.ShotHitValidator)
-local XBusterLemon = require(ReplicatedStorage.Combat.Weapon.XBusterLemon)
+local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
 local ShotValidationVerdict = require(ServerScriptService.Server.Combat.Data.ShotValidationVerdict)
 local ENEMY_ID = 7

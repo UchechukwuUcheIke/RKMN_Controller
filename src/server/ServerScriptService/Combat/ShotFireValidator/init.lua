@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Direction = require(ReplicatedStorage.Data.Direction)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local ShotAllowance = require(script.Parent.ShotAllowance)
 local ShotFireValidationClaim = require(script.Parent.Data.ShotFireValidationClaim)
 local ShotFireValidationRules = require(script.Parent.Data.ShotFireValidationRules)

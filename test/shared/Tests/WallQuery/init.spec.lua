@@ -9,7 +9,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local WallQuery = require(ReplicatedStorage.Combat.Projectile.WallQuery)
+local WallQuery = require(ReplicatedStorage.Gameplay.Combat.Projectile.WallQuery)
 
 -- Far above any level, so the real level can't be in the way.
 local Y = 5000

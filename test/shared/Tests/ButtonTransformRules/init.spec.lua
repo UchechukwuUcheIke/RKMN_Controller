@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ButtonTransformRules = require(ReplicatedStorage.TouchGamepad.ButtonTransformRules)
+local ButtonTransformRules = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransformRules)
 
 describe("ButtonTransformRules", function()
 	it("clamps scale to 50% through 150%", function()

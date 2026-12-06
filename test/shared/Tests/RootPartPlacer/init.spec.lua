@@ -8,8 +8,8 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local RootPartPlacer = require(ReplicatedStorage.RKMNController.PhysicsResolver.RootPartPlacer)
-local Direction = require(ReplicatedStorage.Data.Direction)
+local RootPartPlacer = require(ReplicatedStorage.Gameplay.RKMNController.PhysicsResolver.RootPartPlacer)
+local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 describe("RootPartPlacer", function()
 	local rootPart

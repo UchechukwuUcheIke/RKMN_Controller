@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local VirtualButtonInputSource = require(ReplicatedStorage.PlayerInput.VirtualButtonInputSource)
+local VirtualButtonInputSource = require(ReplicatedStorage.Gameplay.Input.PlayerInput.VirtualButtonInputSource)
 
 -- Stands in for a GuiButton, whose pointer events can't be driven from a test.
 local function makeFakeButton()

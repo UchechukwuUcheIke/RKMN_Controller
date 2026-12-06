@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local HurtboxContact = require(ReplicatedStorage.Combat.Hitbox.HurtboxContact)
+local HurtboxContact = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HurtboxContact)
 
 local hurtbox = {}
 

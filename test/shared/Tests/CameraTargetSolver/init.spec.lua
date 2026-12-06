@@ -2,7 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local RKMNCameraFolder = ReplicatedStorage.RKMNCamera
+local RKMNCameraFolder = ReplicatedStorage.Gameplay.RKMNCamera
 local CameraTargetSolver = require(RKMNCameraFolder.CameraTargetSolver)
 local CameraZone = require(RKMNCameraFolder.Data.CameraZone)
 

@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local PresetPicker = require(ReplicatedStorage.ControlCustomization.UIComponents.PresetPicker)
+local PresetPicker = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.PresetPicker)
 
 local function makePicker()
 	return PresetPicker.new({

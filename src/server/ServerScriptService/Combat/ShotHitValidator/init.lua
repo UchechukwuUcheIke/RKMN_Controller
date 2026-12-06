@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CombatFolder = ReplicatedStorage.Combat
+local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local Bounds = require(CombatFolder.Data.Bounds)
 local Projectile = require(CombatFolder.Projectile.Projectile)
 local Shot = require(script.Parent.Data.Shot)

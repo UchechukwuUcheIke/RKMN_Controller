@@ -8,7 +8,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local SFXBinder = require(ReplicatedStorage.SFXEmitter.SFXBinder)
+local SFXBinder = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXBinder)
 
 -- Stands in for SFXPlayer: records which ids were played.
 local function createPlayerStub()

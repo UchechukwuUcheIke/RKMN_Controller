@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local PhysicsResolverFolder = ReplicatedStorage.RKMNController.PhysicsResolver
+local PhysicsResolverFolder = ReplicatedStorage.Gameplay.RKMNController.PhysicsResolver
 local GravityIntegrator = require(PhysicsResolverFolder.GravityIntegrator)
 local MotionState = require(PhysicsResolverFolder.MotionState)
 

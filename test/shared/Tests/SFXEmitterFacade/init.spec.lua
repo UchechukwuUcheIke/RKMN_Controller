@@ -9,7 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local SFXEmitterFacade = require(ReplicatedStorage.SFXEmitter.SFXEmitterFacade)
+local SFXEmitterFacade = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXEmitterFacade)
 
 describe("SFXEmitterFacade", function()
 	local parent

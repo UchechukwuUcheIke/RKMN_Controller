@@ -6,8 +6,8 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local TimerRegistry = require(ReplicatedStorage.RKMNController.TimerRegistry)
-local InputBuffer = require(ReplicatedStorage.PlayerInput.InputBuffer)
+local TimerRegistry = require(ReplicatedStorage.Gameplay.RKMNController.TimerRegistry)
+local InputBuffer = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputBuffer)
 
 local function makeBuffer()
 	local timer = TimerRegistry.new()

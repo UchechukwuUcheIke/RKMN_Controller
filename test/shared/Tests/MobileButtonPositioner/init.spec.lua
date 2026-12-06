@@ -6,11 +6,11 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local MobileButtonPositioner = require(ReplicatedStorage.TouchGamepad.MobileButtonPositioner)
-local ActionButton = require(ReplicatedStorage.TouchGamepad.UserInterface.ActionButton)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
-local TouchLayout = require(ReplicatedStorage.TouchGamepad.TouchLayout)
-local ButtonTransform = require(ReplicatedStorage.TouchGamepad.ButtonTransform)
+local MobileButtonPositioner = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.MobileButtonPositioner)
+local ActionButton = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.UserInterface.ActionButton)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
+local TouchLayout = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayout)
+local ButtonTransform = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransform)
 
 local CONTROLS = { "DPad", "Jump", "Dash", "Shoot", "Menu" }
 
@@ -70,7 +70,7 @@ describe("MobileButtonPositioner", function()
 	end)
 
 	it("keeps every standard scale and transparency inside the player's limits", function()
-		local rules = require(ReplicatedStorage.TouchGamepad.ButtonTransformRules)
+		local rules = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransformRules)
 
 		for _, controlID in ipairs(TouchGamepadLayoutRegistry.Standard:GetControlIDs()) do
 			local transform = TouchGamepadLayoutRegistry.Standard:GetTransform(controlID)

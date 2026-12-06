@@ -8,7 +8,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local SFXPlayer = require(ReplicatedStorage.SFXEmitter.SFXPlayer)
+local SFXPlayer = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXPlayer)
 
 -- Stands in for a Sound: records Play and lets the test finish it by firing Ended.
 local function createSoundStub()

@@ -8,11 +8,11 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local TouchGamepadPresenter = require(ReplicatedStorage.TouchGamepad.TouchGamepadPresenter)
-local TouchGamepadUI = require(ReplicatedStorage.TouchGamepad.UserInterface.TouchGamepadUI)
-local MobileButtonPositioner = require(ReplicatedStorage.TouchGamepad.MobileButtonPositioner)
-local TouchGamepadLayoutRegistry = require(ReplicatedStorage.TouchGamepad.TouchGamepadLayoutRegistry)
-local TouchLayoutProfile = require(ReplicatedStorage.TouchGamepad.TouchLayoutProfile)
+local TouchGamepadPresenter = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadPresenter)
+local TouchGamepadUI = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.UserInterface.TouchGamepadUI)
+local MobileButtonPositioner = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.MobileButtonPositioner)
+local TouchGamepadLayoutRegistry = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchGamepadLayoutRegistry)
+local TouchLayoutProfile = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.TouchLayoutProfile)
 
 local STANDARD = TouchGamepadLayoutRegistry.Standard
 

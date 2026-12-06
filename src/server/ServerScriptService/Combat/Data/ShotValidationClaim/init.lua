@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Bounds = require(ReplicatedStorage.Combat.Data.Bounds)
+local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
 local Shot = require(script.Parent.Shot)
 
 type Bounds = Bounds.Bounds

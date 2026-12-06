@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local SlopeClassifier = require(ReplicatedStorage.RKMNController.CollisionQuery.SlopeClassifier)
+local SlopeClassifier = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.SlopeClassifier)
 
 local function normalTiltedFromUp(degrees)
 	local angle = math.rad(degrees)

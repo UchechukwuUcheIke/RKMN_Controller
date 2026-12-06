@@ -3,9 +3,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 
-local MockWorldFolder = ReplicatedStorage.MockWorld
+local MockWorldFolder = ReplicatedStorage.Core.MockWorld
 local MockWorld = require(MockWorldFolder.MockWorld)
-local RKMNControllerFolder = ReplicatedStorage.RKMNController
+local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DebugModuleFolder = RKMNControllerFolder.DebugModule
 local WidgetsFolder = DebugModuleFolder.Widgets
 local DataRow = require(WidgetsFolder.DataRow)

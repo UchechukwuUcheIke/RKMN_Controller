@@ -3,7 +3,7 @@ local InputActionLog = {}
 InputActionLog.__index = InputActionLog
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local PlayerInputFolder = ReplicatedStorage.PlayerInput
+local PlayerInputFolder = ReplicatedStorage.Gameplay.Input.PlayerInput
 local InputAction = require(PlayerInputFolder.InputAction)
 local InputActionMerger = require(PlayerInputFolder.InputActionMerger)
 local InputPhase = require(script.InputPhase)

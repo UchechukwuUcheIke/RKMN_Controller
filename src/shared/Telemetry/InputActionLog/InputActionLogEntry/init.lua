@@ -2,7 +2,7 @@
 local InputActionLogEntry = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InputAction = require(ReplicatedStorage.PlayerInput.InputAction)
+local InputAction = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputAction)
 local InputPhase = require(script.Parent.InputPhase)
 
 type InputPhase = InputPhase.InputPhase

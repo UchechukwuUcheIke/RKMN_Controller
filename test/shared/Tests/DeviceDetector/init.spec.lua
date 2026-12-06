@@ -7,11 +7,11 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local InputMapper = require(ReplicatedStorage.PlayerInput.InputMapper)
-local DeviceDetector = require(ReplicatedStorage.PlayerInput.DeviceDetector)
-local ControlProfile = require(ReplicatedStorage.PlayerInput.ControlProfile)
-local KeyboardSchemes = require(ReplicatedStorage.PlayerInput.KeyboardSchemes)
-local GamepadSchemes = require(ReplicatedStorage.PlayerInput.GamepadSchemes)
+local InputMapper = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputMapper)
+local DeviceDetector = require(ReplicatedStorage.Gameplay.Input.PlayerInput.DeviceDetector)
+local ControlProfile = require(ReplicatedStorage.Gameplay.Input.PlayerInput.ControlProfile)
+local KeyboardSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.KeyboardSchemes)
+local GamepadSchemes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.GamepadSchemes)
 
 -- Stands in for UserInputService, whose preferred input can't be driven from a test.
 local function makeFakeInputService(startingPreferredInput)

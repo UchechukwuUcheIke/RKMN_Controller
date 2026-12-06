@@ -6,8 +6,8 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local AppBar = require(ReplicatedStorage.ControlCustomization.UIComponents.AppBar)
-local UITheme = require(ReplicatedStorage.ControlCustomization.UIComponents.UITheme)
+local AppBar = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.AppBar)
+local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
 
 describe("AppBar", function()
 	it("shows its title on a bar-toned background", function()

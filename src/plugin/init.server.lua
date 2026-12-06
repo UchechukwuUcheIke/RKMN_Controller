@@ -28,7 +28,7 @@ local function serializeCameraZones()
 	local zonesFolder = workspace:FindFirstChild(ZONES_FOLDER_NAME)
 	assert(zonesFolder, `No {ZONES_FOLDER_NAME} folder found in Workspace`)
 
-	local serializer = require(ReplicatedStorage.RKMNCamera.CameraZoneSerializer)
+	local serializer = require(ReplicatedStorage.Gameplay.RKMNCamera.CameraZoneSerializer)
 	local json = serializer.SerializeFolder(zonesFolder)
 
 	local recording = ChangeHistoryService:TryBeginRecording("Serialize Camera Zones")
