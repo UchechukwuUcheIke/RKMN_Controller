@@ -7,9 +7,9 @@ local ControlPreferenceRateLimiter = require(script.Parent.ControlPreferenceRate
 local ControlPreferenceReportContext = require(script.Parent.ControlPreferenceReportContext)
 local ControlPreferenceRow = require(script.Parent.ControlPreferenceRow)
 local ControlPreferenceValidator = require(script.Parent.ControlPreferenceValidator)
-local PlayerSessionIDRegistry = require(script.Parent.Parent.Parent.PlayerSessionIDRegistry)
-local SupabaseClient = require(script.Parent.Parent.Parent.SupabaseClient)
-local SupabaseConfig = require(script.Parent.Parent.Parent.SupabaseConfig)
+local PlayerSessionIDRegistry = require(script.Parent.Parent.Parent.Core.PlayerSessionIDRegistry)
+local SupabaseClient = require(script.Parent.Parent.Parent.Core.SupabaseClient)
+local SupabaseConfig = require(script.Parent.Parent.Parent.Core.SupabaseConfig)
 
 type ControlPreferenceReportContext = ControlPreferenceReportContext.ControlPreferenceReportContext
 type ControlPreferenceRow = ControlPreferenceRow.ControlPreferenceRow

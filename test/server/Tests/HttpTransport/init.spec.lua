@@ -7,7 +7,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local HttpTransport = require(ServerScriptService.Server.HttpTransport)
+local HttpTransport = require(ServerScriptService.Server.Core.HttpTransport)
 
 describe("HttpTransport.ToResult", function()
 	it("treats a 2xx response as ok and keeps its body", function()

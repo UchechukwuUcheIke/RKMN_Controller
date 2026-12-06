@@ -9,10 +9,10 @@ local expect = JestGlobals.expect
 
 local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local ShotHitValidator = require(ServerScriptService.Server.Combat.ShotHitValidator)
+local ShotHitValidator = require(ServerScriptService.Server.Gameplay.Combat.ShotHitValidator)
 local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
-local ShotValidationVerdict = require(ServerScriptService.Server.Combat.Data.ShotValidationVerdict)
+local ShotValidationVerdict = require(ServerScriptService.Server.Gameplay.Combat.Data.ShotValidationVerdict)
 local ENEMY_ID = 7
 
 -- The lemon flies 60 studs a second and is 1 stud wide; the enemy is 3 wide.

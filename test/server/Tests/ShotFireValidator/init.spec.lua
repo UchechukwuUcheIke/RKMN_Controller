@@ -8,9 +8,9 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local ShotFireValidationRules = require(ServerScriptService.Server.Combat.Data.ShotFireValidationRules)
-local ShotFireValidator = require(ServerScriptService.Server.Combat.ShotFireValidator)
-local ShotValidationVerdict = require(ServerScriptService.Server.Combat.Data.ShotValidationVerdict)
+local ShotFireValidationRules = require(ServerScriptService.Server.Gameplay.Combat.Data.ShotFireValidationRules)
+local ShotFireValidator = require(ServerScriptService.Server.Gameplay.Combat.ShotFireValidator)
+local ShotValidationVerdict = require(ServerScriptService.Server.Gameplay.Combat.Data.ShotValidationVerdict)
 
 -- Players are only used as table keys here, so plain tables stand in for them.
 local PLAYER_A = {}

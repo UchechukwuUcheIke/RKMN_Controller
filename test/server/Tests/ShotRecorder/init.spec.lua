@@ -7,7 +7,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local CombatServer = ServerScriptService.Server.Combat
+local CombatServer = ServerScriptService.Server.Gameplay.Combat
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local ShotFireValidator = require(CombatServer.ShotFireValidator)
 local ShotRecorder = require(CombatServer.ShotRecorder)

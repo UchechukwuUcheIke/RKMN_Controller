@@ -7,7 +7,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local SupabaseClient = require(ServerScriptService.Server.SupabaseClient)
+local SupabaseClient = require(ServerScriptService.Server.Core.SupabaseClient)
 
 local CONFIG = { Url = "https://abc.supabase.co", AnonKey = "anon-key" }
 

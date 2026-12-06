@@ -8,7 +8,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local ShotRegistry = require(ServerScriptService.Server.Combat.ShotRegistry)
+local ShotRegistry = require(ServerScriptService.Server.Gameplay.Combat.ShotRegistry)
 local XBusterLemon = require(ReplicatedStorage.Gameplay.Combat.Weapon.XBusterLemon)
 
 -- Players are only used as table keys here, so plain tables stand in for them.

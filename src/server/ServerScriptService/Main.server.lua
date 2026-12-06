@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DummyEnemySetup = require(CombatFolder.Enemy.DummyEnemySetup)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
-local ShotReportRelay = require(script.Parent.Combat.ShotReportRelay)
+local ShotReportRelay = require(script.Parent.Gameplay.Combat.ShotReportRelay)
 
 local findEnemy = DummyEnemySetup.Setup(HurtboxRegistry.new())
 
