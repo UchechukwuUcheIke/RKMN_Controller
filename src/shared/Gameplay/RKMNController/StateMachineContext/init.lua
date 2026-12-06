@@ -3,7 +3,7 @@ local StateMachineContext = {}
 StateMachineContext.__index = StateMachineContext
 
 local ParentDirectory = script.Parent
-local PlayerInputFacade = require(game:GetService("ReplicatedStorage").PlayerInput.PlayerInputFacade)
+local PlayerInputFacade = require(game:GetService("ReplicatedStorage").Gameplay.Input.PlayerInput.PlayerInputFacade)
 local CollisionQueryFacade = require(ParentDirectory.CollisionQuery.CollisionQueryFacade)
 local PhysicsResolverFacade = require(ParentDirectory.PhysicsResolver.PhysicsResolverFacade)
 local TimerRegistry = require(ParentDirectory.TimerRegistry)

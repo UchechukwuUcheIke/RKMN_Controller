@@ -12,7 +12,7 @@ local MotionState = require(PhysicsResolverFolder.MotionState)
 local GravityIntegrator = require(PhysicsResolverFolder.GravityIntegrator)
 local VelocityClipper = require(PhysicsResolverFolder.VelocityClipper)
 local RootPartPlacer = require(PhysicsResolverFolder.RootPartPlacer)
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type MovementStats = MovementStats.MovementStats
 type SweepResolution = SweepResolution.SweepResolution

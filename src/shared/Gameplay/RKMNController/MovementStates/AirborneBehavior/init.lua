@@ -2,7 +2,7 @@ local RKMNControllerFolder = script.Parent.Parent
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
 local StateMachine = require(RKMNControllerFolder.StateMachine)
 local MovementConfig = require(RKMNControllerFolder.MovementConfig)
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 local AirborneBehavior = {}
 

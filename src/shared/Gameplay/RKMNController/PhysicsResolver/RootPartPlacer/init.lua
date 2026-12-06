@@ -3,7 +3,7 @@ local RootPartPlacer = {}
 RootPartPlacer.__index = RootPartPlacer
 RootPartPlacer.ClassName = "RootPartPlacer"
 
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type Direction = Direction.Direction
 

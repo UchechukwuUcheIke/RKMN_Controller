@@ -1,5 +1,5 @@
 --!strict
-local InputAction = require(game:GetService("ReplicatedStorage").PlayerInput.InputAction)
+local InputAction = require(game:GetService("ReplicatedStorage").Gameplay.Input.PlayerInput.InputAction)
 local ButtonTransform = require(script.Parent.ButtonTransform)
 local TouchLayout = require(script.Parent.TouchLayout)
 

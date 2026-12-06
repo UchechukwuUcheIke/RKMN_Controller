@@ -14,7 +14,7 @@ local GroundProbe = require(CollisionQueryFolder.GroundProbe)
 local WallProbe = require(CollisionQueryFolder.WallProbe)
 local SweepResolver = require(CollisionQueryFolder.SweepResolver)
 local LedgeGuard = require(CollisionQueryFolder.LedgeGuard)
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances

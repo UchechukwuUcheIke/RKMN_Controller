@@ -5,12 +5,12 @@ RKMNControllerFacade.__index = RKMNControllerFacade
 local RKMNControllerFolder = script.Parent
 local TimerRegistry = require(RKMNControllerFolder.TimerRegistry)
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
-local PlayerInputFacade = require(game:GetService("ReplicatedStorage").PlayerInput.PlayerInputFacade)
+local PlayerInputFacade = require(game:GetService("ReplicatedStorage").Gameplay.Input.PlayerInput.PlayerInputFacade)
 local StateMachineContext = require(RKMNControllerFolder.StateMachineContext)
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local AnimationControllerFacade = require(RKMNControllerFolder.AnimationController.AnimationControllerFacade)
-local SFXEmitterFacade = require(game:GetService("ReplicatedStorage").SFXEmitter.SFXEmitterFacade)
+local SFXEmitterFacade = require(game:GetService("ReplicatedStorage").Gameplay.SFXEmitter.SFXEmitterFacade)
 
 local MovementState = require(RKMNControllerFolder.MovementStateIDs)
 

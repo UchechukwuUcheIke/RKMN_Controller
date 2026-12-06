@@ -2,7 +2,7 @@
 local InputBuffer = {}
 InputBuffer.__index = InputBuffer
 
-local TimerRegistryModule = require(game:GetService("ReplicatedStorage").RKMNController.TimerRegistry)
+local TimerRegistryModule = require(game:GetService("ReplicatedStorage").Gameplay.RKMNController.TimerRegistry)
 type TimerRegistry = TimerRegistryModule.TimerRegistry
 
 type InputBufferData = {

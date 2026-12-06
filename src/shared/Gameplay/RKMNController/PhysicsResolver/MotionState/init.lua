@@ -3,7 +3,7 @@ local MotionState = {}
 MotionState.__index = MotionState
 MotionState.ClassName = "MotionState"
 
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type Direction = Direction.Direction
 

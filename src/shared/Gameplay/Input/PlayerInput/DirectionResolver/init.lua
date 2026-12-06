@@ -2,7 +2,7 @@
 local DirectionResolver = {}
 DirectionResolver.__index = DirectionResolver
 
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 type Direction = Direction.Direction
 
 type DirectionResolverData = {

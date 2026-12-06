@@ -8,7 +8,7 @@ local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
 local SlopeClassifier = require(script.Parent.SlopeClassifier)
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances

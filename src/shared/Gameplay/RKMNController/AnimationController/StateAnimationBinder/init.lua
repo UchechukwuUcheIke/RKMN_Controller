@@ -8,7 +8,7 @@ local RKMNControllerFolder = AnimationControllerFolder.Parent
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local MovementAnimationSet = require(AnimationControllerFolder.MovementAnimationSet)
 local AnimationTrackPlayer = require(AnimationControllerFolder.AnimationTrackPlayer)
-local Direction = require(game:GetService("ReplicatedStorage").Data.Direction)
+local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type MovementStateMachine = MovementStateMachine.MovementStateMachine
 type MovementAnimationSet = MovementAnimationSet.MovementAnimationSet
