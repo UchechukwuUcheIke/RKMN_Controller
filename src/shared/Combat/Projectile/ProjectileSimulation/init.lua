@@ -5,10 +5,12 @@ local DespawnedProjectile = require(CombatFolder.Projectile.DespawnedProjectile)
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local HitboxRegistry = require(CombatFolder.Hitbox.HitboxRegistry)
 local HitResolver = require(CombatFolder.Hitbox.HitResolver)
+local ProjectileHit = require(CombatFolder.Projectile.ProjectileHit)
 local Projectile = require(CombatFolder.Projectile.Projectile)
 local ProjectileStepOutcome = require(CombatFolder.Projectile.ProjectileStepOutcome)
 
 type DespawnedProjectile = DespawnedProjectile.DespawnedProjectile
+type ProjectileHit = ProjectileHit.ProjectileHit
 type Projectile = Projectile.Projectile
 type SignalInstance = typeof(Signal.new())
 type ProjectileStepOutcome = ProjectileStepOutcome.ProjectileStepOutcome
@@ -23,6 +25,7 @@ export type WallCaster = Projectile.WallCaster
 type ProjectileSimulationData = {
 
 	ProjectileRegistered: SignalInstance,
+	ProjectileHit: SignalInstance,
 	ProjectileDespawned: SignalInstance,
 
 	_hitboxRegistry: HitboxRegistry,
@@ -40,6 +43,7 @@ export type ProjectileSimulation = typeof(setmetatable(
 function ProjectileSimulation.new(hitboxRegistry: HitboxRegistry, walls: WallCaster): ProjectileSimulation
 	local data: ProjectileSimulationData = {
 		ProjectileRegistered = Signal.new(),
+		ProjectileHit = Signal.new(),
 		ProjectileDespawned = Signal.new(),
 
 		_hitboxRegistry = hitboxRegistry,
@@ -68,7 +72,19 @@ function ProjectileSimulation.AdvanceProjectiles(self: ProjectileSimulation, dt:
 	end
 end
 
+function ProjectileSimulation._takeProjectileHits(self: ProjectileSimulation): { ProjectileHit }
+	local projectileHits: { ProjectileHit } = {}
+	for _, projectile in self._activeProjectiles do
+		for _, hurtbox in projectile:TakeHitHurtboxes() do
+			table.insert(projectileHits, ProjectileHit.new(projectile, hurtbox))
+		end
+	end
+
+	return projectileHits
+end
+
 function ProjectileSimulation.CommitProjectileMoves(self: ProjectileSimulation, stops: StopFractions): ()
+	local projectileHits = self:_takeProjectileHits()
 	local despawnedProjectiles: { DespawnedProjectile } = {}
 
 	for index = #self._activeProjectiles, 1, -1 do
@@ -82,7 +98,14 @@ function ProjectileSimulation.CommitProjectileMoves(self: ProjectileSimulation, 
 		end
 	end
 
+	self:_fireProjectileHitEvents(projectileHits)
 	self:_fireDespawnedEventForProjectiles(despawnedProjectiles)	
+end
+
+function ProjectileSimulation._fireProjectileHitEvents(self: ProjectileSimulation, projectileHits: { ProjectileHit })
+	for _, entry in projectileHits do
+		self.ProjectileHit:Fire(entry.Projectile, entry.Hurtbox)
+	end
 end
 
 function ProjectileSimulation._fireDespawnedEventForProjectiles(self: ProjectileSimulation, despawnedProjectiles: { DespawnedProjectile })
@@ -97,6 +120,7 @@ function ProjectileSimulation.Destroy(self: ProjectileSimulation): ()
 	end
 
 	self.ProjectileRegistered:Destroy()
+	self.ProjectileHit:Destroy()
 	self.ProjectileDespawned:Destroy()
 	table.clear(self._activeProjectiles)
 	setmetatable(self :: any, nil)

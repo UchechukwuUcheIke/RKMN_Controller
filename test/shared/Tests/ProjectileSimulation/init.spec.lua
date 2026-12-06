@@ -395,6 +395,58 @@ describe("ProjectileSimulation", function()
 		end)
 	end)
 
+	describe("ProjectileHit", function()
+		it("fires with the projectile and the hurtbox, before the despawn", function()
+			local events = {}
+			simulation.ProjectileHit:Connect(function(projectile, hurtbox)
+				table.insert(events, { "hit", projectile, hurtbox })
+			end)
+			simulation.ProjectileDespawned:Connect(function()
+				table.insert(events, { "despawn" })
+			end)
+			local target = makeTarget(50)
+			registry:Register(target)
+
+			local projectile = spawn()
+			step(1)
+
+			expect(#events).toBe(2)
+			expect(events[1][1]).toBe("hit")
+			expect(events[1][2]).toBe(projectile)
+			expect(events[1][3]).toBe(target)
+			expect(events[2][1]).toBe("despawn")
+		end)
+
+		it("fires once for a piercing shot that stays inside a target", function()
+			local hits = 0
+			simulation.ProjectileHit:Connect(function()
+				hits += 1
+			end)
+			local target = makeTarget(20)
+			target:Resize(Vector2.new(60, 2))
+			registry:Register(target)
+
+			spawn(makeDefinition({ TargetPenetrationLimit = 5 }))
+			step(0.1)
+			step(0.1)
+
+			expect(hits).toBe(1)
+		end)
+
+		it("does not fire for an ignored hit", function()
+			local hits = 0
+			simulation.ProjectileHit:Connect(function()
+				hits += 1
+			end)
+			registry:Register(makeTarget(20, Team.Enemy, HitResult.Ignored))
+
+			spawn()
+			step(1)
+
+			expect(hits).toBe(0)
+		end)
+	end)
+
 	describe("walls", function()
 		it("despawns as Wall at the point of obstruction", function()
 			local reasons = recordDespawns()

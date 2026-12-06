@@ -46,6 +46,7 @@ type ProjectileData = {
 	_stepFromPosition: Vector2,
 	_stepToPosition: Vector2,
 	_wallFraction: number?,
+	_hitHurtboxes: { Hurtbox },
 }
 
 type ProjectilePrototype = typeof(Projectile)
@@ -73,8 +74,8 @@ function Projectile.new(
 		Size = definition.Size,
 		Damage = definition.Damage,
 		Direction = direction,
-		OnHit = function(_: Hurtbox, result: HitResult): PostHitReaction
-			return projectile:_reactToHit(result)
+		OnHit = function(hurtbox: Hurtbox, result: HitResult): PostHitReaction
+			return projectile:_reactToHit(hurtbox, result)
 		end,
 	})
 
@@ -95,6 +96,7 @@ function Projectile.new(
 		_stepFromPosition = position,
 		_stepToPosition = position,
 		_wallFraction = nil,
+		_hitHurtboxes = {},
 	}
 
 	projectile = setmetatable(data, Projectile)
@@ -105,12 +107,13 @@ function Projectile.Project(self: Projectile, dt: number): Vector2
 	return self.Position + self.Velocity * dt
 end
 
-function Projectile._reactToHit(self: Projectile, result: HitResult): PostHitReaction
+function Projectile._reactToHit(self: Projectile, hurtbox: Hurtbox, result: HitResult): PostHitReaction
 	if result == HitResult.Ignored then
 		return PostHitReaction.Continue :: PostHitReaction
 	end
 
 	self.HitCount += 1
+	table.insert(self._hitHurtboxes, hurtbox)
 
 	if result == HitResult.Blocked then
 		self._stopOutcome = ProjectileStepOutcome.Blocked :: ProjectileStepOutcome
@@ -123,6 +126,12 @@ function Projectile._reactToHit(self: Projectile, result: HitResult): PostHitRea
 	end
 
 	return PostHitReaction.Continue :: PostHitReaction
+end
+
+function Projectile.TakeHitHurtboxes(self: Projectile): { Hurtbox }
+	local hitHurtboxes = self._hitHurtboxes
+	self._hitHurtboxes = {}
+	return hitHurtboxes
 end
 
 function Projectile.Advance(self: Projectile, dt: number, walls: WallCaster): ()
