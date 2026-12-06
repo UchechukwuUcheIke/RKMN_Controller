@@ -3,13 +3,13 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Combat
 local DummyEnemy = require(CombatFolder.Enemy.DummyEnemy)
+local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 
 type DummyEnemy = DummyEnemy.DummyEnemy
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 
 local TAG = "DummyEnemy"
-local ENEMY_ID_ATTRIBUTE = "EnemyId"
 local MAX_HEALTH = 3
 -- Owner ids count down from here so they never match a player's, which are positive in a live game
 -- and small negatives in a Studio test server.
@@ -45,7 +45,8 @@ function DummyEnemySetup.Setup(hurtboxRegistry: HurtboxRegistry): (enemyId: numb
 		local enemy = DummyEnemy.new(model, nextOwnerId, MAX_HEALTH, hurtboxRegistry)
 		enemies[model] = enemy
 		enemiesById[nextOwnerId] = enemy
-		model:SetAttribute(ENEMY_ID_ATTRIBUTE, nextOwnerId)
+		model:SetAttribute(EnemyMarkers.IdAttribute, nextOwnerId)
+		model:AddTag(EnemyMarkers.Tag)
 		nextOwnerId -= 1
 	end
 

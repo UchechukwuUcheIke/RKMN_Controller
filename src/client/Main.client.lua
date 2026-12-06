@@ -5,11 +5,15 @@ local RKMNControllerSetup = require(ReplicatedStorage.RKMNControllerSetup)
 local RKMNCameraSetup = require(ReplicatedStorage.RKMNCameraSetup)
 local CombatSimulationSetup = require(ReplicatedStorage.Combat.CombatSimulationSetup)
 local PlayerCombatSetup = require(ReplicatedStorage.Combat.PlayerCombatSetup)
-local DummyEnemySetup = require(ReplicatedStorage.Combat.Enemy.DummyEnemySetup)
+local EnemyHurtboxTrackerSetup = require(ReplicatedStorage.Combat.EnemyHurtboxTrackerSetup)
+local ShotFiredPacket = require(ReplicatedStorage.Combat.Network.ShotFiredPacket)
+local ShotHitPacket = require(ReplicatedStorage.Combat.Network.ShotHitPacket)
+local ShotReporter = require(ReplicatedStorage.Combat.ShotReporter)
 
 local rkmnCamera = RKMNCameraSetup.Setup(workspace.CurrentCamera)
 local combatSimulation = CombatSimulationSetup.Setup()
-DummyEnemySetup.Setup(combatSimulation.HurtboxRegistry)
+EnemyHurtboxTrackerSetup.Setup(combatSimulation.HurtboxRegistry)
+ShotReporter.new(combatSimulation.Projectiles, LocalPlayer.UserId, ShotFiredPacket, ShotHitPacket)
 
 local playerCombat
 
