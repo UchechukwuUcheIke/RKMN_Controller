@@ -83,6 +83,30 @@ describe("KinematicSimulation", function()
 		end)
 	end)
 
+	describe("UnregisterPlayer", function()
+		it("should stop updating the controller", function()
+			local first = makeController("1")
+			local second = makeController("2")
+			simulation:RegisterPlayer(first.Instance)
+			simulation:RegisterPlayer(second.Instance)
+
+			simulation:UnregisterPlayer(first.Instance)
+			simulation:Step(1 / 60)
+
+			expect(callLog).toEqual({ "2" })
+		end)
+
+		it("should ignore a controller that was never registered", function()
+			local registered = makeController("1")
+			simulation:RegisterPlayer(registered.Instance)
+
+			simulation:UnregisterPlayer(makeController("2").Instance)
+			simulation:Step(1 / 60)
+
+			expect(callLog).toEqual({ "1" })
+		end)
+	end)
+
 	describe("Step", function()
 		it("should do nothing when no players are registered", function()
 			expect(function()

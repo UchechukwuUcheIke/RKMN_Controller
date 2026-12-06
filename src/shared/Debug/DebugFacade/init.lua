@@ -12,21 +12,20 @@ local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local DebugWorldVisualizer = require(DebuggerFolder.DebugWorldVisualizer)
 local DiagnosticCollisionQuery = require(DebuggerFolder.DiagnosticCollisionQuery)
-local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
-local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
+local StepRequester = require(DebuggerFolder.StepRequester)
+local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
 local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
 
-type KinematicSimulation = KinematicSimulation.KinematicSimulation
+type StepRequester = StepRequester.StepRequester
+type PauseRequester = PauseRequester.PauseRequester
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type DebugInputHandler = DebugInputHandler.InputHandler
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
 type DebugWorldVisualizer = DebugWorldVisualizer.DebugWorldVisualizer
-type RunServiceAdapter = RunServiceAdapter.RunServiceAdapter
 type Connection = { Disconnect: (self: any) -> () }
 
 local RENDER_BIND_NAME = "DebugKinematicLoop"
-local SINGLE_STEP_DELTA = 1 / 60
 
 local DebugFacade = {}
 DebugFacade.__index = DebugFacade
@@ -34,15 +33,14 @@ DebugFacade.ClassName = "DebugFacade"
 
 type DebugFacadeData = {
 	_isActive: boolean,
-	_isPaused: boolean,
 	_world: WorldRoot,
-	_kinematicSimulation: KinematicSimulation,
+	_pauseRequester: PauseRequester,
+	_stepRequester: StepRequester,
 	_layerCollector: LayerCollector,
 	_kinematicController: RKMNControllerFacade,
 	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
 	_worldVisualizer: DebugWorldVisualizer,
-	_runServiceAdapter: RunServiceAdapter,
 	_connections: {Connection},
 }
 
@@ -53,16 +51,15 @@ export type DebugFacade = typeof(setmetatable(
 	{} :: DebugFacadePrototype
 ))
 
-function DebugFacade.new(world: WorldRoot, layerCollector: LayerCollector, kinematicSimulation: KinematicSimulation, kinematicController: RKMNControllerFacade, runServiceAdapter: RunServiceAdapter): DebugFacade
+function DebugFacade.new(world: WorldRoot, layerCollector: LayerCollector, kinematicController: RKMNControllerFacade, pauseRequester: PauseRequester, stepRequester: StepRequester): DebugFacade
 	local self = setmetatable({}, DebugFacade)
 
 	self._world = world
-	self._kinematicSimulation = kinematicSimulation
+	self._pauseRequester = pauseRequester
+	self._stepRequester = stepRequester
 	self._kinematicController = kinematicController
 	self._layerCollector = layerCollector
-	self._runServiceAdapter = runServiceAdapter
 	self._isActive = false
-	self._isPaused = false
 	self._connections = {}
 
 	self:_instantiateSubModules()
@@ -85,15 +82,15 @@ function DebugFacade._handlePauseToggled(self: DebugFacade): ()
 		return
 	end
 
-	self._isPaused = not self._isPaused
+	self._pauseRequester:Toggle()
 end
 
 function DebugFacade._handleOnStepForward(self: DebugFacade): ()
-	if not (self._isActive and self._isPaused) then
+	if not self._isActive then
 		return
 	end
 
-	self._kinematicSimulation:Step(SINGLE_STEP_DELTA)
+	self._stepRequester:RequestStep()
 end
 
 function DebugFacade._bindInputSignals(self: DebugFacade): ()
@@ -129,20 +126,13 @@ function DebugFacade.IsActive(self: DebugFacade): boolean
 	return self._isActive
 end
 
-function DebugFacade.IsPaused(self: DebugFacade): boolean
-	return self._isPaused
-end
-
 function DebugFacade._enableSubmodules(self: DebugFacade): ()
 	self._userInterface:Enable()
 	self._worldVisualizer:Enable()
 end
 
 function DebugFacade._bindRenderStep(self: DebugFacade): ()
-	RunService:BindToRenderStep(RENDER_BIND_NAME, RenderPriorities.Kinematic, function(deltaTime: number)
-		if not self._isPaused then
-			self._kinematicSimulation:Step(deltaTime)
-		end
+	RunService:BindToRenderStep(RENDER_BIND_NAME, RenderPriorities.Debug, function(deltaTime: number)
 		self:Update(deltaTime)
 	end)
 end
@@ -153,8 +143,6 @@ function DebugFacade.Enable(self: DebugFacade): ()
 	end
 
 	self._isActive = true
-	self._isPaused = false
-	self._runServiceAdapter:Stop()
 	self:_enableSubmodules()
 	self:_bindRenderStep()
 end
@@ -170,10 +158,8 @@ function DebugFacade.Disable(self: DebugFacade): ()
 	end
 
 	self._isActive = false
-	self._isPaused = false
 	RunService:UnbindFromRenderStep(RENDER_BIND_NAME)
 	self:_disableSubmodules()
-	self._runServiceAdapter:Start()
 end
 
 function DebugFacade.Update(self: DebugFacade, dt: number): ()

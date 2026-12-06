@@ -9,17 +9,39 @@ local EnemyHurtboxTrackerSetup = require(ReplicatedStorage.Gameplay.Combat.Enemy
 local ShotFiredPacket = require(ReplicatedStorage.Gameplay.Combat.Network.ShotFiredPacket)
 local ShotHitPacket = require(ReplicatedStorage.Gameplay.Combat.Network.ShotHitPacket)
 local ShotReporter = require(ReplicatedStorage.Gameplay.Combat.ShotReporter)
+local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
+local SetPausedPacket = require(ReplicatedStorage.Gameplay.Pause.Network.SetPausedPacket)
+local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
+local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
+local StepPacket = require(ReplicatedStorage.Debug.Network.StepPacket)
+local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
+local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
+local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
+
+local simulationLoop = SimulationLoop.new()
+local kinematicSimulation = KinematicSimulation.new()
+local pauseRequester = PauseRequester.new(simulationLoop, SetPausedPacket)
+local stepRequester = StepRequester.new(simulationLoop, StepPacket)
+RunServiceAdapter.new("SimulationFrame", RenderPriorities.Kinematic, function(dt: number)
+    simulationLoop:Update(dt)
+end):Start()
 
 local rkmnCamera = RKMNCameraSetup.Setup(workspace.CurrentCamera)
-local combatSimulation = CombatSimulationSetup.Setup()
-EnemyHurtboxTrackerSetup.Setup(combatSimulation.HurtboxRegistry)
+local combatSimulation, stepCombat = CombatSimulationSetup.Setup()
+local stepEnemyHurtboxes = EnemyHurtboxTrackerSetup.Setup(combatSimulation.HurtboxRegistry)
+
+simulationLoop:AddStep(stepEnemyHurtboxes)
+simulationLoop:AddStep(function(dt: number)
+    kinematicSimulation:Step(dt)
+end)
+simulationLoop:AddStep(stepCombat)
 ShotReporter.new(combatSimulation.Projectiles, LocalPlayer.UserId, ShotFiredPacket, ShotHitPacket)
 
 local playerCombat
 
 local function onCharacterAdded(character: Model)
     wait(1)
-    local controller = RKMNControllerSetup.Setup(character)
+    local controller = RKMNControllerSetup.Setup(character, kinematicSimulation, pauseRequester, stepRequester)
     if playerCombat then
         playerCombat:Destroy()
     end

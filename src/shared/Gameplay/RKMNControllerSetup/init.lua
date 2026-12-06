@@ -8,8 +8,8 @@ local DebugModuleFolder = ReplicatedStorage.Debug
 local DebugFacade = require(DebugModuleFolder.DebugFacade)
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
-local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
-local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
+local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
+local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 local MovementStats = require(RKMNControllerFolder.MovementStats)
@@ -90,10 +90,10 @@ type DiagnosticControllerQuery = DiagnosticControllerQuery.DiagnosticCollisionQu
 
 local RKMNControllerSetup = {}
 
-local kinematicSimulation = KinematicSimulation.new()
-local runServiceAdapter = RunServiceAdapter.new("LiveKinematicLoop", RenderPriorities.Kinematic, function(dt: number)
-    kinematicSimulation:Step(dt)
-end)
+type KinematicSimulation = KinematicSimulation.KinematicSimulation
+type PauseRequester = PauseRequester.PauseRequester
+type StepRequester = StepRequester.StepRequester
+type DebugFacade = DebugFacade.DebugFacade
 
 local function mountScreenGui(): ScreenGui
     local PlayerGui = LocalPlayer.PlayerGui
@@ -278,6 +278,8 @@ local activeTouchGamepad: TouchGamepadPresenter? = nil
 local activeControlCustomization: ControlCustomizationUI? = nil
 local activeTouchLayoutEditing: TouchLayoutEditing? = nil
 local activeBugReport: BugReportPresenter? = nil
+local activeDebugFacade: DebugFacade? = nil
+local activeController: RKMNControllerFacade? = nil
 local activeScreenMediator: ExclusiveScreenMediator? = nil
 local activeControlPreferenceReporter: ControlPreferenceReporter? = nil
 
@@ -337,7 +339,28 @@ local function replaceTouchControls(deviceDetector: DeviceDetector, touchGamepad
     activeTouchGamepad = touchGamepad
 end
 
-function RKMNControllerSetup.Setup(character: Model): RKMNControllerFacade
+local function replaceDebugFacade(debugFacade: DebugFacade): ()
+    if activeDebugFacade then
+        activeDebugFacade:Destroy()
+    end
+    activeDebugFacade = debugFacade
+end
+
+-- The previous character's controller must stop updating, or it keeps running beside the new one.
+local function replaceController(simulation: KinematicSimulation, controller: RKMNControllerFacade): ()
+    if activeController then
+        simulation:UnregisterPlayer(activeController)
+    end
+    simulation:RegisterPlayer(controller)
+    activeController = controller
+end
+
+function RKMNControllerSetup.Setup(
+    character: Model,
+    simulation: KinematicSimulation,
+    pauseRequester: PauseRequester,
+    stepRequester: StepRequester
+): RKMNControllerFacade
     destroyScreenMediator()
     destroyTouchLayoutEditing()
 
@@ -385,9 +408,9 @@ function RKMNControllerSetup.Setup(character: Model): RKMNControllerFacade
     screenMediator:AddEntryPoint(touchGamepad)
     activeScreenMediator = screenMediator
 
-    local debugTool = DebugFacade.new(world, screenGui, kinematicSimulation, kinematicController, runServiceAdapter)
-    kinematicSimulation:RegisterPlayer(kinematicController)
-    runServiceAdapter:Start()
+    local debugTool = DebugFacade.new(world, screenGui, kinematicController, pauseRequester, stepRequester)
+    replaceDebugFacade(debugTool)
+    replaceController(simulation, kinematicController)
     debugTool:Enable()
 
     return kinematicController

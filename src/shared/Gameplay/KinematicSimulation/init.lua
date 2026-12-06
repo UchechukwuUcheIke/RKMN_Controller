@@ -29,6 +29,13 @@ function KinematicSimulation.RegisterPlayer(self: KinematicSimulation, controlle
 	table.insert(self._players, controller)
 end
 
+function KinematicSimulation.UnregisterPlayer(self: KinematicSimulation, controller: RKMNControllerFacade): ()
+	local index = table.find(self._players, controller)
+	if index then
+		table.remove(self._players, index)
+	end
+end
+
 function KinematicSimulation.Step(self: KinematicSimulation, deltaTime: number)
 	for _, playerController: RKMNControllerFacade in ipairs(self._players) do
 		playerController:Update(deltaTime)

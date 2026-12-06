@@ -5,14 +5,15 @@ local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local EnemyHurtboxTracker = require(CombatFolder.EnemyHurtboxTracker)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
-local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
-local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
+local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
+type Step = SimulationLoop.Step
 
 local EnemyHurtboxTrackerSetup = {}
 
-function EnemyHurtboxTrackerSetup.Setup(hurtboxRegistry: HurtboxRegistry): ()
+-- Returns the step that moves the hurtboxes to where their enemies are. It should run before combat does, so shots are tested against the enemies as they are now.
+function EnemyHurtboxTrackerSetup.Setup(hurtboxRegistry: HurtboxRegistry): Step
 	local tracker = EnemyHurtboxTracker.new(hurtboxRegistry)
 
 	local function track(instance: Instance)
@@ -30,11 +31,9 @@ function EnemyHurtboxTrackerSetup.Setup(hurtboxRegistry: HurtboxRegistry): ()
 		task.spawn(track, instance)
 	end
 
-	-- Runs ahead of the combat step so that shots are tested against where enemies are now.
-	local frame = RunServiceAdapter.new("EnemyHurtboxes", RenderPriorities.Kinematic, function()
+	return function()
 		tracker:UpdateHurtboxes()
-	end)
-	frame:Start()
+	end
 end
 
 return EnemyHurtboxTrackerSetup
