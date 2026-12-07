@@ -59,7 +59,6 @@ function DebugUI._createFrame(self: DebugUI): ()
 	frame.BackgroundTransparency = 0.5
 	frame.Parent = self._canvas
 	self._frame = frame
-
 	local listLayout = Instance.new("UIListLayout")
 	listLayout.Parent = self._frame
 	listLayout.FillDirection = Enum.FillDirection.Vertical

@@ -206,6 +206,38 @@ describe("HitResolver:Resolve", function()
 		expect(target.received[1].SourceOwnerId).toBe(1)
 	end)
 
+	it("announces each delivered hit with its move, contact and result", function()
+		setup()
+		local target = addTarget(10, HitResult.Blocked)
+		addHitbox()
+		local announced = {}
+		resolver.HitDelivered:Connect(function(deliveredHit)
+			table.insert(announced, deliveredHit)
+		end)
+
+		resolver:Resolve()
+
+		expect(#announced).toBe(1)
+		expect(announced[1].HitboxFrom).toEqual(Vector2.new(0, 0))
+		expect(announced[1].HitboxTo).toEqual(Vector2.new(100, 0))
+		expect(announced[1].HurtboxBounds.Center).toEqual(target:GetBounds().Center)
+		expect(announced[1].Result).toBe(HitResult.Blocked)
+	end)
+
+	it("announces nothing for targets the move did not touch", function()
+		setup()
+		addTarget(200)
+		addHitbox()
+		local announced = 0
+		resolver.HitDelivered:Connect(function()
+			announced += 1
+		end)
+
+		resolver:Resolve()
+
+		expect(announced).toBe(0)
+	end)
+
 	it("pushes knockback the way the hitbox faces", function()
 		setup()
 		local target = addTarget(10)

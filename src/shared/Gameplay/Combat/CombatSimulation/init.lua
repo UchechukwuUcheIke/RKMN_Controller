@@ -4,6 +4,7 @@ local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local HitboxFolder = CombatFolder.Hitbox
 local ProjectileFolder = CombatFolder.Projectile
 local WeaponFolder = CombatFolder.Weapon
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local HitboxRegistry = require(HitboxFolder.HitboxRegistry)
 local HitResolver = require(HitboxFolder.HitResolver)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
@@ -18,6 +19,7 @@ type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type ProjectileSimulation = ProjectileSimulation.ProjectileSimulation
 type WallQuery = WallQuery.WallQuery
 type WeaponFacade = WeaponFacade.WeaponFacade
+type SignalInstance = typeof(Signal.new())
 
 local CombatSimulation = {}
 CombatSimulation.__index = CombatSimulation
@@ -28,6 +30,8 @@ type CombatSimulationData = {
 	Projectiles: ProjectileSimulation,
 	Weapons: WeaponFacade,
 	Walls: WallQuery,
+	HitDelivered: SignalInstance,
+	Stepped: SignalInstance,
 
 	_hitResolver: HitResolver,
 }
@@ -43,14 +47,18 @@ function CombatSimulation.new(walls: WallQuery): CombatSimulation
 	local hurtboxes = HurtboxRegistry.new()
 	local hitboxes = HitboxRegistry.new()
 
+	local hitResolver = HitResolver.new(hitboxes, hurtboxes)
+
 	local data: CombatSimulationData = {
 		HurtboxRegistry = hurtboxes,
 		HitboxRegistry = hitboxes,
 		Projectiles = ProjectileSimulation.new(hitboxes, walls),
 		Weapons = WeaponFacade.new(WeaponRegistry.new()),
 		Walls = walls,
+		HitDelivered = hitResolver.HitDelivered,
+		Stepped = Signal.new(),
 
-		_hitResolver = HitResolver.new(hitboxes, hurtboxes),
+		_hitResolver = hitResolver,
 	}
 
 	return setmetatable(data, CombatSimulation)
@@ -60,9 +68,11 @@ function CombatSimulation.Step(self: CombatSimulation, dt: number): ()
 	self.Weapons:Update(dt)
 	self.Projectiles:AdvanceProjectiles(dt)
 	self.Projectiles:CommitProjectileMoves(self._hitResolver:Resolve())
+	self.Stepped:Fire(dt)
 end
 
 function CombatSimulation.Destroy(self: CombatSimulation): ()
+	self.Stepped:Destroy()
 	self.Projectiles:Destroy()
 	self._hitResolver:Destroy()
 	self.HitboxRegistry:Destroy()

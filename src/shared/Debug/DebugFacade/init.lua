@@ -11,6 +11,8 @@ local DebuggerFolder = script.Parent
 local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local DebugWorldVisualizer = require(DebuggerFolder.DebugWorldVisualizer)
+local CombatEventVisualizer = require(DebuggerFolder.CombatEventVisualizer)
+local CombatRecorder = require(DebuggerFolder.CombatRecorder)
 local HitboxVisualizer = require(DebuggerFolder.HitboxVisualizer)
 local HurtboxVisualizer = require(DebuggerFolder.HurtboxVisualizer)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
@@ -26,6 +28,8 @@ type DebugInputHandler = DebugInputHandler.InputHandler
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
 type DebugWorldVisualizer = DebugWorldVisualizer.DebugWorldVisualizer
+type CombatEventVisualizer = CombatEventVisualizer.CombatEventVisualizer
+type CombatRecorder = CombatRecorder.CombatRecorder
 type HitboxVisualizer = HitboxVisualizer.HitboxVisualizer
 type HurtboxVisualizer = HurtboxVisualizer.HurtboxVisualizer
 type CombatSimulation = CombatSimulation.CombatSimulation
@@ -50,6 +54,8 @@ type DebugFacadeData = {
 	_worldVisualizer: DebugWorldVisualizer,
 	_hurtboxVisualizer: HurtboxVisualizer,
 	_hitboxVisualizer: HitboxVisualizer,
+	_combatRecorder: CombatRecorder,
+	_combatEventVisualizer: CombatEventVisualizer,
 	_connections: {Connection},
 }
 
@@ -87,6 +93,8 @@ function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 	self._worldVisualizer = DebugWorldVisualizer.new(self._world, collisionQuery)
 	self._hurtboxVisualizer = HurtboxVisualizer.new(self._world, self._combatSimulation.HurtboxRegistry)
 	self._hitboxVisualizer = HitboxVisualizer.new(self._world, self._combatSimulation.HitboxRegistry)
+	self._combatRecorder = CombatRecorder.new(self._combatSimulation)
+	self._combatEventVisualizer = CombatEventVisualizer.new(self._world, self._combatRecorder)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -164,6 +172,7 @@ function DebugFacade._disableSubmodules(self: DebugFacade): ()
 	self._worldVisualizer:Disable()
 	self._hurtboxVisualizer:Hide()
 	self._hitboxVisualizer:Hide()
+	self._combatEventVisualizer:Hide()
 end
 
 function DebugFacade.Disable(self: DebugFacade): ()
@@ -181,6 +190,7 @@ function DebugFacade.Update(self: DebugFacade, dt: number): ()
 	self._worldVisualizer:Render()
 	self._hurtboxVisualizer:Render()
 	self._hitboxVisualizer:Render()
+	self._combatEventVisualizer:Render()
 end
 
 function DebugFacade.Destroy(self: DebugFacade)
@@ -191,6 +201,8 @@ function DebugFacade.Destroy(self: DebugFacade)
 	self._worldVisualizer:Destroy()
 	self._hurtboxVisualizer:Destroy()
 	self._hitboxVisualizer:Destroy()
+	self._combatEventVisualizer:Destroy()
+	self._combatRecorder:Destroy()
 end
 
 return DebugFacade

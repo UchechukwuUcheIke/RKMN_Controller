@@ -40,7 +40,7 @@ function PauseRequester._sendServerRequest(self: PauseRequester, isPaused: boole
 	self._isWaiting = true
 	self._isWaiting = false
 	local reply = self._setPausedPacket:Fire(isPaused)
-	
+
 	local receivedReply = reply ~= nil
 	if receivedReply then
 		self._simulationLoop:SetPaused(reply :: boolean)

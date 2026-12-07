@@ -4,6 +4,8 @@ local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DataFolder = CombatFolder.Data
 local Bounds = require(DataFolder.Bounds)
 local DamagePayload = require(DataFolder.DamagePayload)
+local DeliveredHit = require(CombatFolder.Hitbox.DeliveredHit)
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local PostHitReaction = require(CombatFolder.Hitbox.PostHitReaction)
 local HitResult = require(CombatFolder.Hurtbox.HitResult)
 local Hitbox = require(CombatFolder.Hitbox.Hitbox)
@@ -25,7 +27,11 @@ export type HurtboxExclusion = (hurtbox: Hurtbox) -> boolean
 local HitResolver = {}
 HitResolver.__index = HitResolver
 
+type SignalInstance = typeof(Signal.new())
+
 type HitResolverData = {
+	HitDelivered: SignalInstance,
+
 	_hitboxes: HitboxRegistry.HitboxRegistry,
 	_hurtboxes: HurtboxRegistry.HurtboxRegistry,
 }
@@ -138,11 +144,25 @@ end
 
 function HitResolver.new(hitboxes: HitboxRegistry.HitboxRegistry, hurtboxes: HurtboxRegistry.HurtboxRegistry): HitResolver
 	local data: HitResolverData = {
+		HitDelivered = Signal.new(),
+
 		_hitboxes = hitboxes,
 		_hurtboxes = hurtboxes,
 	}
 
 	return setmetatable(data, HitResolver)
+end
+
+function HitResolver._announceDelivery(self: HitResolver, hitbox: Hitbox, contact: HurtboxContact, result: HitResult.HitResult): ()
+	local deliveredHit = DeliveredHit.new(
+		hitbox:GetPreviousCenter(),
+		hitbox:GetCenter(),
+		hitbox.Size,
+		contact.ContactMoveFraction,
+		contact.Hurtbox:GetBounds(),
+		result
+	)
+	self.HitDelivered:Fire(deliveredHit)
 end
 
 -- Delivers one hitbox's hits, nearest first, until it runs out of reach or its owner says stop.
@@ -168,6 +188,7 @@ function HitResolver._resolveHitbox(self: HitResolver, hitbox: Hitbox): number?
 		local result = hurtbox.Receive(
 			DamagePayload.fromTemplate(hitbox.Damage, hitbox.OwnerId, hitbox.Team, hitbox.Direction)
 		)
+		self:_announceDelivery(hitbox, contact, result)
 
 		-- A target that ignored the hit wasn't really struck, so the hitbox may try it again.
 		if result ~= HitResult.Ignored then
@@ -198,6 +219,7 @@ function HitResolver.Resolve(self: HitResolver): StopFractions
 end
 
 function HitResolver.Destroy(self: HitResolver): ()
+	self.HitDelivered:Destroy()
 	setmetatable(self :: any, nil)
 end
 
