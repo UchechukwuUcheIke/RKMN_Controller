@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DebugFolder = script.Parent
 local BoxAdornmentPool = require(DebugFolder.BoxAdornmentPool)
 local BoxSpecification = require(DebugFolder.Data.BoxSpecification)
-local TeamColors = require(DebugFolder.Data.TeamColors)
+local BoxColors = require(DebugFolder.Data.BoxColors)
 local Hitbox = require(ReplicatedStorage.Gameplay.Combat.Hitbox.Hitbox)
 local HitboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hitbox.HitboxRegistry)
 
@@ -44,15 +44,13 @@ local function hasMoved(hitbox: Hitbox): boolean
 end
 
 local function addSpecsFor(specs: { BoxSpecification }, hitbox: Hitbox): ()
-	local color = TeamColors[hitbox.Team]
-
 	if hasMoved(hitbox) then
 		local swept = hitbox:GetSweptBounds()
-		local boxSpec = BoxSpecification.new(swept.Center, swept.Size, color, SWEEP_TRANSPARENCY)
+		local boxSpec = BoxSpecification.new(swept.Center, swept.Size, BoxColors.Hitbox, SWEEP_TRANSPARENCY)
 		table.insert(specs, boxSpec)
 	end
 
-	local boxSpec = BoxSpecification.new(hitbox:GetCenter(), hitbox.Size, color, BOX_TRANSPARENCY)
+	local boxSpec = BoxSpecification.new(hitbox:GetCenter(), hitbox.Size, BoxColors.Hitbox, BOX_TRANSPARENCY)
 	table.insert(specs, boxSpec)
 end
 

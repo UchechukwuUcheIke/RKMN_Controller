@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DebugFolder = script.Parent
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
+local BoxColors = require(DebugFolder.Data.BoxColors)
 local DiagnosticCollisionQuery = require(DebugFolder.DiagnosticCollisionQuery)
 local CollisionQuerySnapshot = require(DebugFolder.Data.CollisionQuerySnapshot)
 local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
@@ -110,9 +111,9 @@ local function renderCastRecord(hitbox: BoxHandleAdornment, castRecord: Diagnost
 	hitbox.CFrame = castRecord.CastVolume.CFrame
 
 	if castRecord.Success then
-		hitbox.Color3 = BrickColor.Green().Color
+		hitbox.Color3 = BoxColors.CollisionSuccess
 	else
-		hitbox.Color3 = BrickColor.Red().Color
+		hitbox.Color3 = BoxColors.CollisionFailure
 	end
 end
 

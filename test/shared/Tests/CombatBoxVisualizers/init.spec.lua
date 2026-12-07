@@ -17,7 +17,7 @@ local HitboxVisualizer = require(ReplicatedStorage.Debug.HitboxVisualizer)
 local Hurtbox = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.Hurtbox)
 local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
 local HurtboxVisualizer = require(ReplicatedStorage.Debug.HurtboxVisualizer)
-local TeamColors = require(ReplicatedStorage.Debug.Data.TeamColors)
+local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
 local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
 local function makeHurtbox(team, center)
@@ -69,7 +69,7 @@ describe("HurtboxVisualizer", function()
 		world:Destroy()
 	end)
 
-	it("draws each enabled hurtbox in its team color", function()
+	it("draws each enabled hurtbox in the hurtbox color regardless of team", function()
 		registry:Register(makeHurtbox(Team.Enemy, Vector2.new(5, 1)))
 		visualizer:Render()
 
@@ -78,7 +78,17 @@ describe("HurtboxVisualizer", function()
 		expect(boxes[1].CFrame.Position).toEqual(Vector3.new(5, 1, 0))
 		expect(boxes[1].Size.X).toBe(4)
 		expect(boxes[1].Size.Y).toBe(6)
-		expect(boxes[1].Color3).toEqual(TeamColors.Enemy)
+		expect(boxes[1].Color3).toEqual(BoxColors.Hurtbox)
+	end)
+
+	it("uses the same color for player and enemy hurtboxes", function()
+		registry:Register(makeHurtbox(Team.Enemy, Vector2.new(5, 1)))
+		registry:Register(makeHurtbox(Team.Player, Vector2.zero))
+		visualizer:Render()
+
+		for _, box in visibleBoxes(world.HurtboxVisualizerFolder) do
+			expect(box.Color3).toEqual(BoxColors.Hurtbox)
+		end
 	end)
 
 	it("skips disabled hurtboxes", function()
@@ -126,14 +136,14 @@ describe("HitboxVisualizer", function()
 		world:Destroy()
 	end)
 
-	it("draws each enabled hitbox in its team color", function()
+	it("draws each enabled hitbox in the hitbox color regardless of team", function()
 		registry:Register(makeHitbox(Team.Player, Vector2.new(2, 3)))
 		visualizer:Render()
 
 		local boxes = visibleBoxes(world.HitboxVisualizerFolder)
 		expect(#boxes).toBe(1)
 		expect(boxes[1].CFrame.Position).toEqual(Vector3.new(2, 3, 0))
-		expect(boxes[1].Color3).toEqual(TeamColors.Player)
+		expect(boxes[1].Color3).toEqual(BoxColors.Hitbox)
 	end)
 
 	it("skips disabled hitboxes", function()

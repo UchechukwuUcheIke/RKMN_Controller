@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DebugFolder = script.Parent
 local BoxAdornmentPool = require(DebugFolder.BoxAdornmentPool)
 local BoxSpecification = require(DebugFolder.Data.BoxSpecification)
-local TeamColors = require(DebugFolder.Data.TeamColors)
+local BoxColors = require(DebugFolder.Data.BoxColors)
 local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
 
 type BoxAdornmentPool = BoxAdornmentPool.BoxAdornmentPool
@@ -41,7 +41,7 @@ function HurtboxVisualizer.Render(self: HurtboxVisualizer): ()
 
 	for _, hurtbox in self._registry:GetEnabledHurtboxes() do
 		local bounds = hurtbox:GetBounds()
-		local boxSpec = BoxSpecification.new(bounds.Center, bounds.Size, TeamColors[hurtbox.Team], TRANSPARENCY)
+		local boxSpec = BoxSpecification.new(bounds.Center, bounds.Size, BoxColors.Hurtbox, TRANSPARENCY)
 		table.insert(specs, boxSpec)
 	end
 
