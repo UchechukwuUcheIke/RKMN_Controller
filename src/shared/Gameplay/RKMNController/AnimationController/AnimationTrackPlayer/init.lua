@@ -8,6 +8,8 @@ local MovementAnimationSet = require(script.Parent.MovementAnimationSet)
 type AnimationEntry = MovementAnimationSet.AnimationEntry
 
 const NO_FADE = 0
+-- The engine never advances a track; Advance does, so animation follows the simulation.
+const FROZEN_SPEED = 0
 
 type AnimationTrackPlayerData = {
 	_animator: Animator,
@@ -69,8 +71,31 @@ function AnimationTrackPlayer.Play(self: AnimationTrackPlayer, entry: AnimationE
 
 	local track = self:_getTrack(entry)
 	track:Play(NO_FADE)
+	track:AdjustSpeed(FROZEN_SPEED)
 	self._currentAnimationId = entry.AnimationId
 	self._currentTrack = track
+end
+
+local function nextTimePosition(track: AnimationTrack, deltaTime: number): number
+	local time = track.TimePosition + deltaTime
+	local trackLength = track.Length
+
+	if trackLength <= 0 then
+		return time
+	end
+
+	if track.Looped then
+		return time % trackLength
+	end
+
+	return math.min(time, trackLength)
+end
+
+function AnimationTrackPlayer.Advance(self: AnimationTrackPlayer, deltaTime: number): ()
+	local currentTrack = self._currentTrack
+	if currentTrack then
+		currentTrack.TimePosition = nextTimePosition(currentTrack, deltaTime)
+	end
 end
 
 function AnimationTrackPlayer.Stop(self: AnimationTrackPlayer): ()

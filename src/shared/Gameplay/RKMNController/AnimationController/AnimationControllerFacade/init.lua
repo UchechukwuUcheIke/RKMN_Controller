@@ -43,7 +43,6 @@ local function findOrCreateAnimator(characterModel: Model): Animator
 	return newAnimator
 end
 
--- Every animation the set can ask for, so the track player can load them all up front.
 local function listEntries(animationSet: MovementAnimationSet): { AnimationEntry }
 	local entries = {}
 	for _, directionalEntry in animationSet do
@@ -74,8 +73,9 @@ function AnimationControllerFacade.new(
 	return setmetatable(data, AnimationControllerFacade)
 end
 
-function AnimationControllerFacade.Update(self: AnimationControllerFacade): ()
+function AnimationControllerFacade.Update(self: AnimationControllerFacade, deltaTime: number): ()
 	self._binder:Update()
+	self._trackPlayer:Advance(deltaTime)
 end
 
 function AnimationControllerFacade.Destroy(self: AnimationControllerFacade): ()

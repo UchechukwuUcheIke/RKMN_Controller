@@ -11,10 +11,14 @@ local AnimationTrackPlayer = require(ReplicatedStorage.Gameplay.RKMNController.A
 
 -- Stands in for an AnimationTrack: records every call made to it.
 local function createTrackStub(log, id)
-	local track = { Looped = false, Priority = nil }
+	local track = { Looped = false, Priority = nil, TimePosition = 0, Length = 1, Speed = 1 }
 
 	function track:Play(fadeTime)
 		table.insert(log, { "Play", id, fadeTime })
+	end
+
+	function track:AdjustSpeed(speed)
+		self.Speed = speed
 	end
 
 	function track:Stop(fadeTime)
@@ -147,6 +151,48 @@ describe("AnimationTrackPlayer", function()
 			player:Play(makeEntry("rbxassetid://1"))
 
 			expect(animator.loadCount).toBe(2)
+		end)
+	end)
+
+	describe("Advance", function()
+		it("should freeze the engine's own playback of the track", function()
+			player:Play(makeEntry("rbxassetid://1"))
+
+			expect(animator.tracks["rbxassetid://1"].Speed).toBe(0)
+		end)
+
+		it("should move the current track forward by the delta time", function()
+			player:Play(makeEntry("rbxassetid://1"))
+
+			player:Advance(0.25)
+
+			expect(animator.tracks["rbxassetid://1"].TimePosition).toBe(0.25)
+		end)
+
+		it("should wrap a looped track at its length", function()
+			player:Play(makeEntry("rbxassetid://1"))
+			animator.tracks["rbxassetid://1"].TimePosition = 0.75
+
+			player:Advance(0.5)
+
+			expect(animator.tracks["rbxassetid://1"].TimePosition).toBeCloseTo(0.25)
+		end)
+
+		it("should hold a one-shot track at its length", function()
+			local entry = makeEntry("rbxassetid://1")
+			entry.IsLooped = false
+			player:Play(entry)
+			animator.tracks["rbxassetid://1"].TimePosition = 0.75
+
+			player:Advance(0.5)
+
+			expect(animator.tracks["rbxassetid://1"].TimePosition).toBe(1)
+		end)
+
+		it("should do nothing when nothing is playing", function()
+			expect(function()
+				player:Advance(0.25)
+			end).never.toThrow()
 		end)
 	end)
 

@@ -72,7 +72,7 @@ function RKMNControllerFacade.Update(self: RKMNControllerFacade, deltaTime: numb
     self.CollisionQuery:UpdateState()
     self.MovementStateMachine:Update(deltaTime)
     self.PhysicsResolver:Resolve(deltaTime)
-    self.AnimationController:Update()
+    self.AnimationController:Update(deltaTime)
 end
 
 function RKMNControllerFacade.Reset(self: RKMNControllerFacade): ()
