@@ -9,6 +9,9 @@ local PhysicsWidget = require(WidgetsFolder.PhysicsWidget)
 local InputWidget = require(WidgetsFolder.InputWidget)
 local MovementStateMachineWidget = require(WidgetsFolder.MovementStateMachineWidget)
 local FlagsWidget = require(WidgetsFolder.FlagsWidget)
+local CombatWidget = require(WidgetsFolder.CombatWidget)
+local CombatRecorder = require(DebugModuleFolder.CombatRecorder)
+local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 
 local DebugUI = {}
 DebugUI.__index = DebugUI
@@ -16,17 +19,23 @@ DebugUI.__index = DebugUI
 type PhysicsWidget = PhysicsWidget.PhysicsWidget
 type InputWidget = InputWidget.InputWidget
 type FlagsWidget = FlagsWidget.FlagsWidget
+type CombatWidget = CombatWidget.CombatWidget
+type CombatRecorder = CombatRecorder.CombatRecorder
+type CombatSimulation = CombatSimulation.CombatSimulation
 type MovementStateMachineWidget = MovementStateMachineWidget.MovementStateMachineWidget
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
 type DebugUIData = {
 	_kinematicController: RKMNControllerFacade,
+	_combatSimulation: CombatSimulation,
+	_combatRecorder: CombatRecorder,
 	_canvas: LayerCollector,
 	_frame: Frame,
 	physicsWidget: PhysicsWidget,
 	inputWidget: InputWidget,
 	movementStateMachineWidget: MovementStateMachineWidget,
 	flagsWidget: FlagsWidget,
+	combatWidget: CombatWidget,
 }
 
 type DebugUIPrototype = typeof(DebugUI)
@@ -36,11 +45,18 @@ export type DebugUI = typeof(setmetatable(
 	{} :: DebugUIPrototype
 ))
 
-function DebugUI.new(layerCollector: LayerCollector, kinematicController: RKMNControllerFacade): DebugUI
+function DebugUI.new(
+	layerCollector: LayerCollector,
+	kinematicController: RKMNControllerFacade,
+	combatSimulation: CombatSimulation,
+	combatRecorder: CombatRecorder
+): DebugUI
 	assert(kinematicController)
 
 	local data = {
         _kinematicController = kinematicController,
+        _combatSimulation = combatSimulation,
+        _combatRecorder = combatRecorder,
         _canvas = layerCollector,
     } :: DebugUIData
 
@@ -53,7 +69,7 @@ end
 function DebugUI._createFrame(self: DebugUI): ()
 	local frame = Instance.new("Frame")
 	frame.Name = "DebugUIFrame"
-	frame.Size = UDim2.fromOffset(300, 400)
+	frame.Size = UDim2.fromOffset(300, 500)
 	frame.Position = UDim2.fromOffset(10, 10)
 	frame.BackgroundColor3 = Color3.new(0, 0, 0)
 	frame.BackgroundTransparency = 0.5
@@ -83,6 +99,7 @@ function DebugUI.Render(self: DebugUI): ()
 	self.flagsWidget:Render({})
 	self.inputWidget:Render()
 	self.movementStateMachineWidget:Render()
+	self.combatWidget:Render()
 end
 
 function DebugUI:Destroy()
@@ -115,11 +132,18 @@ function DebugUI._createAndMountInputWidget(self: DebugUI): ()
 	self.inputWidget:MountTo(self._frame)
 end
 
+function DebugUI._createAndMountCombatWidget(self: DebugUI): ()
+	local combatWidget: CombatWidget = CombatWidget.new(self._combatSimulation, self._combatRecorder)
+	self.combatWidget = combatWidget
+	self.combatWidget:MountTo(self._frame)
+end
+
 function DebugUI._createAndMountSubwidgets(self: DebugUI): ()
 	self:_createAndMountFlagWidget()
 	self:_createAndMountPhysicsWidget()
 	self:_createAndMountMovementStateMachineWidget()
 	self:_createAndMountInputWidget()
+	self:_createAndMountCombatWidget()
 end
 
 table.freeze(DebugUI)

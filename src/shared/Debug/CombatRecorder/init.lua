@@ -32,6 +32,8 @@ type CombatRecorderData = {
 	_lingerSeconds: number,
 	_hits: { RecordedHit },
 	_despawns: { RecordedDespawn },
+	_lastHit: DeliveredHit?,
+	_lastDespawnOutcome: ProjectileStepOutcome?,
 	_connections: { Connection },
 }
 
@@ -47,6 +49,8 @@ function CombatRecorder.new(combatSimulation: CombatSimulation, lingerSeconds: n
 		_lingerSeconds = lingerSeconds or DEFAULT_LINGER_SECONDS,
 		_hits = {},
 		_despawns = {},
+		_lastHit = nil,
+		_lastDespawnOutcome = nil,
 		_connections = {},
 	}
 
@@ -73,10 +77,12 @@ function CombatRecorder._listenTo(self: CombatRecorder, combatSimulation: Combat
 end
 
 function CombatRecorder._recordHit(self: CombatRecorder, hit: DeliveredHit): ()
+	self._lastHit = hit
 	table.insert(self._hits, { Hit = hit, Age = 0 })
 end
 
 function CombatRecorder._recordDespawn(self: CombatRecorder, projectile: Projectile, outcome: ProjectileStepOutcome): ()
+	self._lastDespawnOutcome = outcome
 	table.insert(self._despawns, {
 		Center = projectile.Hitbox:GetCenter(),
 		Size = projectile.Hitbox.Size,
@@ -110,6 +116,15 @@ end
 
 function CombatRecorder.GetDespawns(self: CombatRecorder): { RecordedDespawn }
 	return self._despawns
+end
+
+-- Unlike the records, these never expire, so a reader can still show the latest result long after it happened.
+function CombatRecorder.GetLastHit(self: CombatRecorder): DeliveredHit?
+	return self._lastHit
+end
+
+function CombatRecorder.GetLastDespawnOutcome(self: CombatRecorder): ProjectileStepOutcome?
+	return self._lastDespawnOutcome
 end
 
 function CombatRecorder.Destroy(self: CombatRecorder): ()

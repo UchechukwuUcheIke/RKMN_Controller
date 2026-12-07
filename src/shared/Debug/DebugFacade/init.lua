@@ -87,13 +87,13 @@ end
 
 function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 	self._inputHandler = DebugInputHandler.new()
-	self._userInterface = DebugUI.new(self._layerCollector, self._kinematicController)
+	self._combatRecorder = CombatRecorder.new(self._combatSimulation)
+	self._userInterface = DebugUI.new(self._layerCollector, self._kinematicController, self._combatSimulation, self._combatRecorder)
 
 	local collisionQuery: DiagnosticCollisionQuery = (self._kinematicController.CollisionQuery :: any) :: DiagnosticCollisionQuery
 	self._worldVisualizer = DebugWorldVisualizer.new(self._world, collisionQuery)
 	self._hurtboxVisualizer = HurtboxVisualizer.new(self._world, self._combatSimulation.HurtboxRegistry)
 	self._hitboxVisualizer = HitboxVisualizer.new(self._world, self._combatSimulation.HitboxRegistry)
-	self._combatRecorder = CombatRecorder.new(self._combatSimulation)
 	self._combatEventVisualizer = CombatEventVisualizer.new(self._world, self._combatRecorder)
 end
 

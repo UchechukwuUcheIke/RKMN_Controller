@@ -106,6 +106,22 @@ describe("CombatRecorder", function()
 		expect(#recorder:GetDespawns()).toBe(0)
 	end)
 
+	it("remembers the last hit and despawn outcome after their records expire", function()
+		local hit = makeHit()
+		simulation.HitDelivered:Fire(hit)
+		simulation.Projectiles.ProjectileDespawned:Fire(makeProjectile(Vector2.zero), ProjectileStepOutcome.Expired)
+
+		simulation.Stepped:Fire(LINGER_SECONDS)
+
+		expect(recorder:GetLastHit()).toBe(hit)
+		expect(recorder:GetLastDespawnOutcome()).toBe(ProjectileStepOutcome.Expired)
+	end)
+
+	it("has no last hit or despawn before anything happened", function()
+		expect(recorder:GetLastHit()).toBeNil()
+		expect(recorder:GetLastDespawnOutcome()).toBeNil()
+	end)
+
 	it("stops recording after Destroy", function()
 		recorder:Destroy()
 
