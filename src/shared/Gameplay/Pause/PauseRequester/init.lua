@@ -38,8 +38,8 @@ end
 
 function PauseRequester._sendServerRequest(self: PauseRequester, isPaused: boolean): ()
 	self._isWaiting = true
-	self._isWaiting = false
 	local reply = self._setPausedPacket:Fire(isPaused)
+	self._isWaiting = false
 
 	local receivedReply = reply ~= nil
 	if receivedReply then
