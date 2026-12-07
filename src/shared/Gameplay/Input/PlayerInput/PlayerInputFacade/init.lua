@@ -14,6 +14,7 @@ local InputAction = require(PlayerInputFolder.InputAction)
 local InputActionMerger = require(PlayerInputFolder.InputActionMerger)
 local InputBuffer = require(PlayerInputFolder.InputBuffer)
 local DirectionResolver = require(PlayerInputFolder.DirectionResolver)
+local DoubleTapDetector = require(PlayerInputFolder.DoubleTapDetector)
 
 type Signal = typeof(Signal)
 type Direction = Direction.Direction
@@ -21,6 +22,7 @@ type TimerRegistry = TimerRegistry.TimerRegistry
 type ActionID = InputAction.ActionID
 type InputBuffer = InputBuffer.InputBuffer
 type DirectionResolver = DirectionResolver.DirectionResolver
+type DoubleTapDetector = DoubleTapDetector.DoubleTapDetector
 type InputActionMerger = InputActionMerger.InputActionMerger
 type Connection = { Disconnect: (self: any) -> () }
 
@@ -29,6 +31,8 @@ type PlayerInputFacadeData = {
     _jumpBuffer: InputBuffer,
     _dashBuffer: InputBuffer,
     _directionResolver: DirectionResolver,
+    _doubleTapDetector: DoubleTapDetector,
+    _dashTrigger: ActionID,
 
     _isEnabled: boolean,
     _isSuspended: boolean,
@@ -61,6 +65,8 @@ function PlayerInputFacade.new(timerRegistry: TimerRegistry, inputActionMerger: 
     self._jumpBuffer = InputBuffer.new(timerRegistry, Timers.JumpBuffer, BUFFER_DURATION)
     self._dashBuffer = InputBuffer.new(timerRegistry, Timers.DashBuffer, BUFFER_DURATION)
     self._directionResolver = DirectionResolver.new()
+    self._doubleTapDetector = DoubleTapDetector.new(timerRegistry)
+    self._dashTrigger = InputAction.Dash
 
     self.OnJumpPressed = Signal.new()
     self.OnDashPressed = Signal.new()
@@ -91,8 +97,18 @@ function PlayerInputFacade._handleJumpButtonPressed(self: PlayerInputFacade): ()
 end
 
 function PlayerInputFacade._handleDashButtonPressed(self: PlayerInputFacade): ()
+    self._dashTrigger = InputAction.Dash
     self._dashBuffer:Fill()
     self.OnDashPressed:Fire()
+end
+
+function PlayerInputFacade._handleDirectionButtonPressed(self: PlayerInputFacade, actionName: ActionID): ()
+    if not self._doubleTapDetector:RegisterTap(actionName) then
+        return
+    end
+
+    self._dashTrigger = actionName
+    self._dashBuffer:Fill()
 end
 
 function PlayerInputFacade._handleTriggerButtonPressed(self: PlayerInputFacade): ()
@@ -114,6 +130,8 @@ function PlayerInputFacade._handleActionBegan(self: PlayerInputFacade, actionNam
         self:_handleJumpButtonPressed()
     elseif actionName == InputAction.Dash then
         self:_handleDashButtonPressed()
+    elseif actionName == InputAction.Left or actionName == InputAction.Right then
+        self:_handleDirectionButtonPressed(actionName)
     elseif actionName == InputAction.Shoot then
         self:_handleTriggerButtonPressed()
     end
@@ -147,6 +165,8 @@ end
 function PlayerInputFacade._clearGameplayState(self: PlayerInputFacade): ()
     self._jumpBuffer:Consume()
     self._dashBuffer:Consume()
+    self._doubleTapDetector:Reset()
+    self._dashTrigger = InputAction.Dash
     self._directionResolver:Resolve(false, false)
     self:_releaseTrigger()
 end
@@ -221,6 +241,10 @@ function PlayerInputFacade.IsHoldingDash(self: PlayerInputFacade): boolean
     return self:_isGameplayActive() and self._inputActionMerger:IsActionHeld(InputAction.Dash)
 end
 
+function PlayerInputFacade.IsHoldingDashTrigger(self: PlayerInputFacade): boolean
+    return self:_isGameplayActive() and self._inputActionMerger:IsActionHeld(self._dashTrigger)
+end
+
 function PlayerInputFacade.IsCharging(self: PlayerInputFacade): boolean
     return self:_isGameplayActive() and self._inputActionMerger:IsActionHeld(InputAction.Shoot)
 end
@@ -237,6 +261,7 @@ function PlayerInputFacade._destroySubcomponents(self: PlayerInputFacade): ()
     self._jumpBuffer:Destroy()
     self._dashBuffer:Destroy()
     self._directionResolver:Destroy()
+    self._doubleTapDetector:Destroy()
 end
 
 function PlayerInputFacade._unbindEvents(self: PlayerInputFacade): ()

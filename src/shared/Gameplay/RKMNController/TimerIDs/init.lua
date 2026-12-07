@@ -4,6 +4,7 @@ local TimerIDs = {
     JumpBuffer = "JumpBuffer",
     DashBuffer = "DashBuffer",
     WallCoyoteTime = "WallCoyoteTime",
+    DoubleTapWindow = "DoubleTapWindow",
 }
 
 export type TimerID = string

@@ -41,7 +41,7 @@ local function attemptExitToIdleState(stateMachine: StateMachine)
 	local lastSweep = context.CollisionQuery:GetLastSweepResolution()
 	local isBlocked: boolean = lastSweep ~= nil and (lastSweep.SurfaceHits.HitWall or lastSweep.SurfaceHits.HitLedge)
 	local isDashFinished: boolean = context.TimerRegistry:IsComplete(TimerID.Dash)
-	local hasReleasedDash: boolean = not context.PlayerInput:IsHoldingDash()
+	local hasReleasedDash: boolean = not context.PlayerInput:IsHoldingDashTrigger()
 
 	if isBlocked or isDashFinished or hasReleasedDash then
 		stateMachine:ChangeState(MovementStateID.Idle)
