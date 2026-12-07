@@ -3,6 +3,7 @@ local TimerIDs = {
     Stun = "Stun",
     JumpBuffer = "JumpBuffer",
     DashBuffer = "DashBuffer",
+    WallCoyoteTime = "WallCoyoteTime",
 }
 
 export type TimerID = string

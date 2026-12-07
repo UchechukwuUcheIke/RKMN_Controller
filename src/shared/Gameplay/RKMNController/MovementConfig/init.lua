@@ -9,6 +9,7 @@ local MovementConfig = {
 	FallGravityMultiplier = 1,
 	JumpCutGravityMultiplier = 3,
 	FallSpeed = 30,
+	WallCoyoteTime = 0.1,
 }
 
 table.freeze(MovementConfig)
