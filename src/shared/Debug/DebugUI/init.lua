@@ -102,9 +102,15 @@ function DebugUI.Render(self: DebugUI): ()
 	self.combatWidget:Render()
 end
 
-function DebugUI:Destroy()
-	if self.ScreenGui then
-		self.ScreenGui:Destroy()
+function DebugUI.Destroy(self: DebugUI)
+	self.physicsWidget:Destroy()
+	self.flagsWidget:Destroy()
+	self.inputWidget:Destroy()
+	self.movementStateMachineWidget:Destroy()
+	self.combatWidget:Destroy()
+
+	if self._frame then
+		self._frame:Destroy()
 	end
 end
 
