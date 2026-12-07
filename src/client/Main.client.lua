@@ -45,7 +45,7 @@ local function onCharacterAdded(character: Model)
     if playerCombat then
         playerCombat:Destroy()
     end
-    playerCombat = PlayerCombatSetup.Setup(combatSimulation, controller, character)
+    playerCombat = PlayerCombatSetup.Setup(combatSimulation, controller, character, pauseRequester)
     rkmnCamera:SetPlayerTarget(character)
 end
 

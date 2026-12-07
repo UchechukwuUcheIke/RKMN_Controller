@@ -8,7 +8,9 @@ local CombatSimulation = require(CombatFolder.CombatSimulation)
 local XBuster = require(WeaponFolder.XBuster)
 local RKMNControllerFacade = require(ReplicatedStorage.Gameplay.RKMNController.RKMNControllerFacade)
 local Team = require(DataFolder.Team)
+local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
 
+type PauseRequester = PauseRequester.PauseRequester
 type CombatSimulation = CombatSimulation.CombatSimulation
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
@@ -27,7 +29,8 @@ export type PlayerCombat = {
 function PlayerCombatSetup.Setup(
 	simulation: CombatSimulation,
 	controller: RKMNControllerFacade,
-	character: Model
+	character: Model,
+	pauseRequester: PauseRequester
 ): PlayerCombat
 	local weapon = XBuster.new(simulation.Projectiles, Players.LocalPlayer.UserId, Team.Player, function()
 		local rootPosition = (character.PrimaryPart :: BasePart).Position
@@ -44,6 +47,9 @@ function PlayerCombatSetup.Setup(
 
 	local playerInput = controller.PlayerInput
 	local pressConnection = playerInput.OnTriggerPressed:Connect(function()
+		if pauseRequester:IsPaused() then
+			return
+		end
 		weapon:PressTrigger()
 	end)
 	local releaseConnection = playerInput.OnTriggerReleased:Connect(function()
