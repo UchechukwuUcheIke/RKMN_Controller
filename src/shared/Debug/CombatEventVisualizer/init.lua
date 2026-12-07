@@ -47,40 +47,48 @@ local function fadedTransparency(age: number, lingerSeconds: number): number
 	return FRESH_TRANSPARENCY + (FADED_TRANSPARENCY - FRESH_TRANSPARENCY) * fadeFraction
 end
 
-local function addHitSpecs(specs: { BoxSpecification }, recordedHit: RecordedHit, lingerSeconds: number): ()
+local function addHitBoxSpecifications(
+	boxSpecifications: { BoxSpecification },
+	recordedHit: RecordedHit,
+	lingerSeconds: number
+): ()
 	local hit = recordedHit.Hit
 	local transparency = fadedTransparency(recordedHit.Age, lingerSeconds)
 
 	local swept = Bounds.fromSweep(hit.HitboxFrom, hit.HitboxTo, hit.HitboxSize)
 	local sweptTransparency = math.min(1, transparency + SWEEP_TRANSPARENCY_SCALE * (1 - transparency))
-	table.insert(specs, BoxSpecification.new(swept.Center, swept.Size, BoxColors.Hitbox, sweptTransparency))
+	table.insert(boxSpecifications, BoxSpecification.new(swept.Center, swept.Size, BoxColors.Hitbox, sweptTransparency))
 
 	local contactCenter = DeliveredHit.GetContactCenter(hit)
-	table.insert(specs, BoxSpecification.new(contactCenter, hit.HitboxSize, BoxColors.Hitbox, transparency))
+	table.insert(boxSpecifications, BoxSpecification.new(contactCenter, hit.HitboxSize, BoxColors.Hitbox, transparency))
 	table.insert(
-		specs,
+		boxSpecifications,
 		BoxSpecification.new(hit.HurtboxBounds.Center, hit.HurtboxBounds.Size, BoxColors.HitContact, transparency)
 	)
 end
 
-local function addDespawnSpecs(specs: { BoxSpecification }, despawn: RecordedDespawn, lingerSeconds: number): ()
+local function addDespawnBoxSpecification(
+	boxSpecifications: { BoxSpecification },
+	despawn: RecordedDespawn,
+	lingerSeconds: number
+): ()
 	local transparency = fadedTransparency(despawn.Age, lingerSeconds)
-	table.insert(specs, BoxSpecification.new(despawn.Center, despawn.Size, BoxColors.Despawn, transparency))
+	table.insert(boxSpecifications, BoxSpecification.new(despawn.Center, despawn.Size, BoxColors.Despawn, transparency))
 end
 
 function CombatEventVisualizer.Render(self: CombatEventVisualizer): ()
-	local specs: { BoxSpecification } = {}
+	local boxSpecifications: { BoxSpecification } = {}
 	local lingerSeconds = self._recorder:GetLingerSeconds()
 
 	for _, recordedHit in self._recorder:GetHits() do
-		addHitSpecs(specs, recordedHit, lingerSeconds)
+		addHitBoxSpecifications(boxSpecifications, recordedHit, lingerSeconds)
 	end
 
 	for _, despawn in self._recorder:GetDespawns() do
-		addDespawnSpecs(specs, despawn, lingerSeconds)
+		addDespawnBoxSpecification(boxSpecifications, despawn, lingerSeconds)
 	end
 
-	self._pool:DrawBoxes(specs)
+	self._pool:DrawBoxes(boxSpecifications)
 end
 
 function CombatEventVisualizer.Hide(self: CombatEventVisualizer): ()

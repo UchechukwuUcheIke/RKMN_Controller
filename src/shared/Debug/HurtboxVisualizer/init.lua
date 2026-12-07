@@ -37,15 +37,15 @@ function HurtboxVisualizer.new(world: WorldRoot, registry: HurtboxRegistry): Hur
 end
 
 function HurtboxVisualizer.Render(self: HurtboxVisualizer): ()
-	local specs: { BoxSpecification } = {}
+	local boxSpecifications: { BoxSpecification } = {}
 
 	for _, hurtbox in self._registry:GetEnabledHurtboxes() do
 		local bounds = hurtbox:GetBounds()
-		local boxSpec = BoxSpecification.new(bounds.Center, bounds.Size, BoxColors.Hurtbox, TRANSPARENCY)
-		table.insert(specs, boxSpec)
+		local boxSpecification = BoxSpecification.new(bounds.Center, bounds.Size, BoxColors.Hurtbox, TRANSPARENCY)
+		table.insert(boxSpecifications, boxSpecification)
 	end
 
-	self._pool:DrawBoxes(specs)
+	self._pool:DrawBoxes(boxSpecifications)
 end
 
 function HurtboxVisualizer.Hide(self: HurtboxVisualizer): ()

@@ -43,25 +43,25 @@ local function hasMoved(hitbox: Hitbox): boolean
 	return hitbox:GetPreviousCenter() ~= hitbox:GetCenter()
 end
 
-local function addSpecsFor(specs: { BoxSpecification }, hitbox: Hitbox): ()
+local function addBoxSpecificationsFor(boxSpecifications: { BoxSpecification }, hitbox: Hitbox): ()
 	if hasMoved(hitbox) then
 		local swept = hitbox:GetSweptBounds()
-		local boxSpec = BoxSpecification.new(swept.Center, swept.Size, BoxColors.Hitbox, SWEEP_TRANSPARENCY)
-		table.insert(specs, boxSpec)
+		local sweptSpecification = BoxSpecification.new(swept.Center, swept.Size, BoxColors.Hitbox, SWEEP_TRANSPARENCY)
+		table.insert(boxSpecifications, sweptSpecification)
 	end
 
-	local boxSpec = BoxSpecification.new(hitbox:GetCenter(), hitbox.Size, BoxColors.Hitbox, BOX_TRANSPARENCY)
-	table.insert(specs, boxSpec)
+	local boxSpecification = BoxSpecification.new(hitbox:GetCenter(), hitbox.Size, BoxColors.Hitbox, BOX_TRANSPARENCY)
+	table.insert(boxSpecifications, boxSpecification)
 end
 
 function HitboxVisualizer.Render(self: HitboxVisualizer): ()
-	local specs: { BoxSpecification } = {}
+	local boxSpecifications: { BoxSpecification } = {}
 
 	for _, hitbox in self._registry:GetEnabledHitboxes() do
-		addSpecsFor(specs, hitbox)
+		addBoxSpecificationsFor(boxSpecifications, hitbox)
 	end
 
-	self._pool:DrawBoxes(specs)
+	self._pool:DrawBoxes(boxSpecifications)
 end
 
 function HitboxVisualizer.Hide(self: HitboxVisualizer): ()
