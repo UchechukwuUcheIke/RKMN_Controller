@@ -18,6 +18,7 @@ local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
 local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
 local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 local DialogueSetup = require(ReplicatedStorage.Gameplay.Dialogue.DialogueSetup)
+local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.SubtitlePreferences)
 
 local simulationLoop = SimulationLoop.new()
 local kinematicSimulation = KinematicSimulation.new()
@@ -39,6 +40,7 @@ simulationLoop:AddStep(stepCombat)
 ShotReporter.new(combatSimulation.Projectiles, LocalPlayer.UserId, ShotFiredPacket, ShotHitPacket)
 
 local voiceCache = DialogueSetup.CreateVoiceCache()
+local subtitlePreferences = SubtitlePreferences.new()
 local dialogue
 simulationLoop:AddStep(function(dt: number)
     if dialogue then
@@ -53,7 +55,7 @@ local function onCharacterAdded(character: Model)
     if dialogue then
         dialogue:Destroy()
     end
-    dialogue = DialogueSetup.Setup(simulationLoop, voiceCache)
+    dialogue = DialogueSetup.Setup(simulationLoop, voiceCache, subtitlePreferences)
     local controller = RKMNControllerSetup.Setup(character, kinematicSimulation, combatSimulation, pauseRequester, stepRequester, dialogue)
     if playerCombat then
         playerCombat:Destroy()

@@ -23,8 +23,9 @@ local function makeSession()
 	local calls = {}
 	local player = makeRecorder(calls, "player", { "Play", "Step", "SetPaused", "Destroy" })
 	local voicePlayer = makeRecorder(calls, "voice", { "SetGamePaused", "SetMenuOpen", "Destroy" })
+	local subtitleView = makeRecorder(calls, "subtitles", { "SetMenuOpen", "Destroy" })
 	local simulationLoop = SimulationLoop.new()
-	local session = DialogueSession.new(player, voicePlayer, simulationLoop)
+	local session = DialogueSession.new(player, voicePlayer, subtitleView, simulationLoop)
 	table.clear(calls)
 
 	return session, simulationLoop, calls
@@ -48,12 +49,16 @@ describe("DialogueSession", function()
 		expect(calls).toEqual({ "voice.SetGamePaused true" })
 	end)
 
-	it("pauses the line and the voice while a menu is open", function()
+	it("pauses the line and the voice and hides subtitles under a menu", function()
 		local session, _, calls = makeSession()
 
 		session:SetEntryVisible(false)
 
-		expect(calls).toEqual({ "player.SetPaused true", "voice.SetMenuOpen true" })
+		expect(calls).toEqual({
+			"player.SetPaused true",
+			"voice.SetMenuOpen true",
+			"subtitles.SetMenuOpen true",
+		})
 	end)
 
 	it("stops following the game's pause once destroyed", function()
