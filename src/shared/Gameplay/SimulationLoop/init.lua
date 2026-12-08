@@ -1,10 +1,15 @@
 --!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
+
 local SimulationLoop = {}
 SimulationLoop.__index = SimulationLoop
 
 export type Step = (dt: number) -> ()
+type Signal = typeof(Signal.new())
 
 type SimulationLoopData = {
+	PausedChanged: Signal,
 	_steps: { Step },
 	_isPaused: boolean,
 }
@@ -18,6 +23,7 @@ export type SimulationLoop = typeof(setmetatable(
 
 function SimulationLoop.new(): SimulationLoop
 	local data: SimulationLoopData = {
+		PausedChanged = Signal.new(),
 		_steps = {},
 		_isPaused = false,
 	}
@@ -53,7 +59,12 @@ function SimulationLoop.StepOnce(self: SimulationLoop, dt: number): boolean
 end
 
 function SimulationLoop.SetPaused(self: SimulationLoop, isPaused: boolean): ()
+	if self._isPaused == isPaused then
+		return
+	end
+
 	self._isPaused = isPaused
+	self.PausedChanged:Fire(isPaused)
 end
 
 function SimulationLoop.IsPaused(self: SimulationLoop): boolean
@@ -61,6 +72,7 @@ function SimulationLoop.IsPaused(self: SimulationLoop): boolean
 end
 
 function SimulationLoop.Destroy(self: SimulationLoop): ()
+	self.PausedChanged:DisconnectAll()
 	table.clear(self._steps)
 	setmetatable(self :: any, nil)
 end

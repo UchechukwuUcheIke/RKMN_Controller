@@ -53,6 +53,20 @@ describe("SimulationLoop", function()
 		expect(log).toEqual({ "movement:0.5" })
 	end)
 
+	it("announces each change of pause state once", function()
+		local loop = SimulationLoop.new()
+		local changes = {}
+		loop.PausedChanged:Connect(function(isPaused)
+			table.insert(changes, isPaused)
+		end)
+
+		loop:SetPaused(true)
+		loop:SetPaused(true)
+		loop:SetPaused(false)
+
+		expect(changes).toEqual({ true, false })
+	end)
+
 	it("steps every step once while paused", function()
 		local loop, log, addLoggedStep = makeLoopWithLog()
 		addLoggedStep("movement")
