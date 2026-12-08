@@ -1,7 +1,12 @@
 --!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VolumeGroup = require(ReplicatedStorage.Core.Data.VolumeGroup)
+
 local VolumeChannel = {}
 VolumeChannel.__index = VolumeChannel
 VolumeChannel.ClassName = "VolumeChannel"
+
+type VolumeGroup = VolumeGroup.VolumeGroup
 
 type VolumeChannelData = {
 	_soundGroup: SoundGroup,
@@ -15,9 +20,9 @@ export type VolumeChannel = typeof(setmetatable(
 	{} :: VolumeChannelData,
 	{} :: VolumeChannelPrototype))
 
-function VolumeChannel.new(parent: Instance, groupName: string): VolumeChannel
+function VolumeChannel.new(parent: Instance, group: VolumeGroup): VolumeChannel
 	local soundGroup = Instance.new("SoundGroup")
-	soundGroup.Name = groupName
+	soundGroup.Name = group
 	soundGroup.Parent = parent
 
 	local data: VolumeChannelData = {

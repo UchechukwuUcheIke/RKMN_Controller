@@ -9,6 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local VolumeChannel = require(ReplicatedStorage.Core.VolumeChannel)
+local VolumeGroup = require(ReplicatedStorage.Core.Data.VolumeGroup)
 
 describe("VolumeChannel", function()
 	local parent
@@ -16,7 +17,7 @@ describe("VolumeChannel", function()
 
 	beforeEach(function()
 		parent = Instance.new("Folder")
-		channel = VolumeChannel.new(parent, "TestGroup")
+		channel = VolumeChannel.new(parent, VolumeGroup.Dialogue)
 	end)
 
 	afterEach(function()
@@ -25,7 +26,7 @@ describe("VolumeChannel", function()
 
 	it("should create its SoundGroup under the given parent", function()
 		expect(channel:GetSoundGroup().Parent).toBe(parent)
-		expect(channel:GetSoundGroup().Name).toBe("TestGroup")
+		expect(channel:GetSoundGroup().Name).toBe(VolumeGroup.Dialogue)
 	end)
 
 	it("should set the group's volume", function()

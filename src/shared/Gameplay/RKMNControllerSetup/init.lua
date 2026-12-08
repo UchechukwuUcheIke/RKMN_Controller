@@ -362,7 +362,8 @@ function RKMNControllerSetup.Setup(
     simulation: KinematicSimulation,
     combatSimulation: CombatSimulation,
     pauseRequester: PauseRequester,
-    stepRequester: StepRequester
+    stepRequester: StepRequester,
+    dialogueEntryPoint: ExclusiveScreenMediator.EntryPoint
 ): RKMNControllerFacade
     destroyScreenMediator()
     destroyTouchLayoutEditing()
@@ -409,6 +410,7 @@ function RKMNControllerSetup.Setup(
     screenMediator:AddScreen(bugReport)
     screenMediator:AddEntryPoint(bugReport)
     screenMediator:AddEntryPoint(touchGamepad)
+    screenMediator:AddEntryPoint(dialogueEntryPoint)
     activeScreenMediator = screenMediator
 
     local debugTool = DebugFacade.new(world, screenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)

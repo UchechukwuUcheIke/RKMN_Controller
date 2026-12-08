@@ -11,6 +11,7 @@ local SFXEmitterFolder = script.Parent
 local SFXRegistry = require(SFXEmitterFolder.SFXRegistry)
 local SoundObjectPool = require(SFXEmitterFolder.SoundObjectPool)
 local VolumeChannel = require(ReplicatedStorage.Core.VolumeChannel)
+local VolumeGroup = require(ReplicatedStorage.Core.Data.VolumeGroup)
 local SFXPlayer = require(SFXEmitterFolder.SFXPlayer)
 local SFXBinder = require(SFXEmitterFolder.SFXBinder)
 
@@ -80,7 +81,7 @@ function SFXEmitterFacade.new(config: SFXEmitterConfig?): SFXEmitterFacade
 	folder.Name = "SFX"
 	folder.Parent = parent
 
-	local volumeChannel = VolumeChannel.new(folder, "SFXGroup")
+	local volumeChannel = VolumeChannel.new(folder, VolumeGroup.SFX)
 	local pools = createPools(registry, folder, volumeChannel)
 	local player = SFXPlayer.new(registry, pools)
 
