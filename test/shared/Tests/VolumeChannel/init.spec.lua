@@ -8,15 +8,15 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local SFXMixer = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXMixer)
+local VolumeChannel = require(ReplicatedStorage.Core.VolumeChannel)
 
-describe("SFXMixer", function()
+describe("VolumeChannel", function()
 	local parent
-	local mixer
+	local channel
 
 	beforeEach(function()
 		parent = Instance.new("Folder")
-		mixer = SFXMixer.new(parent)
+		channel = VolumeChannel.new(parent, "TestGroup")
 	end)
 
 	afterEach(function()
@@ -24,46 +24,46 @@ describe("SFXMixer", function()
 	end)
 
 	it("should create its SoundGroup under the given parent", function()
-		expect(mixer:GetSoundGroup().Parent).toBe(parent)
-		expect(mixer:GetSoundGroup().Name).toBe("SFXGroup")
+		expect(channel:GetSoundGroup().Parent).toBe(parent)
+		expect(channel:GetSoundGroup().Name).toBe("TestGroup")
 	end)
 
 	it("should set the group's volume", function()
-		mixer:SetVolume(0.4)
+		channel:SetVolume(0.4)
 
-		expect(mixer:GetSoundGroup().Volume).toBeCloseTo(0.4)
+		expect(channel:GetSoundGroup().Volume).toBeCloseTo(0.4)
 	end)
 
 	it("should never set a negative volume", function()
-		mixer:SetVolume(-1)
+		channel:SetVolume(-1)
 
-		expect(mixer:GetSoundGroup().Volume).toBe(0)
+		expect(channel:GetSoundGroup().Volume).toBe(0)
 	end)
 
 	it("should silence the group while muted and restore the volume after", function()
-		mixer:SetVolume(0.6)
+		channel:SetVolume(0.6)
 
-		mixer:SetMuted(true)
-		expect(mixer:GetSoundGroup().Volume).toBe(0)
+		channel:SetMuted(true)
+		expect(channel:GetSoundGroup().Volume).toBe(0)
 
-		mixer:SetMuted(false)
-		expect(mixer:GetSoundGroup().Volume).toBeCloseTo(0.6)
+		channel:SetMuted(false)
+		expect(channel:GetSoundGroup().Volume).toBeCloseTo(0.6)
 	end)
 
 	it("should remember a volume set while muted", function()
-		mixer:SetMuted(true)
-		mixer:SetVolume(0.3)
-		expect(mixer:GetSoundGroup().Volume).toBe(0)
+		channel:SetMuted(true)
+		channel:SetVolume(0.3)
+		expect(channel:GetSoundGroup().Volume).toBe(0)
 
-		mixer:SetMuted(false)
+		channel:SetMuted(false)
 
-		expect(mixer:GetSoundGroup().Volume).toBeCloseTo(0.3)
+		expect(channel:GetSoundGroup().Volume).toBeCloseTo(0.3)
 	end)
 
 	it("should remove its SoundGroup when destroyed", function()
-		local group = mixer:GetSoundGroup()
+		local group = channel:GetSoundGroup()
 
-		mixer:Destroy()
+		channel:Destroy()
 
 		expect(group.Parent).toBeNil()
 	end)

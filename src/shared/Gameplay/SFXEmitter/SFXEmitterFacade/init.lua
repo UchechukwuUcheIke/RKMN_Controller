@@ -3,19 +3,20 @@ local SFXEmitterFacade = {}
 SFXEmitterFacade.__index = SFXEmitterFacade
 SFXEmitterFacade.ClassName = "SFXEmitterFacade"
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local ContentProvider = game:GetService("ContentProvider")
 
 local SFXEmitterFolder = script.Parent
 local SFXRegistry = require(SFXEmitterFolder.SFXRegistry)
 local SoundObjectPool = require(SFXEmitterFolder.SoundObjectPool)
-local SFXMixer = require(SFXEmitterFolder.SFXMixer)
+local VolumeChannel = require(ReplicatedStorage.Core.VolumeChannel)
 local SFXPlayer = require(SFXEmitterFolder.SFXPlayer)
 local SFXBinder = require(SFXEmitterFolder.SFXBinder)
 
 type SFXRegistry = SFXRegistry.SFXRegistry
 type SoundObjectPool = SoundObjectPool.SoundObjectPool
-type SFXMixer = SFXMixer.SFXMixer
+type VolumeChannel = VolumeChannel.VolumeChannel
 type SFXPlayer = SFXPlayer.SFXPlayer
 type SFXBinder = SFXBinder.SFXBinder
 type BindableSignal = SFXBinder.BindableSignal
@@ -28,7 +29,7 @@ export type SFXEmitterConfig = {
 type SFXEmitterFacadeData = {
 	_folder: Folder,
 	_pools: { [string]: SoundObjectPool },
-	_mixer: SFXMixer,
+	_volumeChannel: VolumeChannel,
 	_player: SFXPlayer,
 	_binder: SFXBinder,
 }
@@ -47,7 +48,7 @@ local function prewarmSounds(sounds: { Sound }): ()
 		end)
 	end
 end
-local function createPools(registry: SFXRegistry, folder: Folder, mixer: SFXMixer): { [string]: SoundObjectPool }
+local function createPools(registry: SFXRegistry, folder: Folder, volumeChannel: VolumeChannel): { [string]: SoundObjectPool }
 	local pools: { [string]: SoundObjectPool } = {}
 	local soundsToPrewarm: { Sound } = {}
 
@@ -57,7 +58,7 @@ local function createPools(registry: SFXRegistry, folder: Folder, mixer: SFXMixe
 			sound.SoundId = entry.SoundId
 			sound.Volume = entry.Volume
 			sound.PlaybackSpeed = entry.PlaybackSpeed
-			sound.SoundGroup = mixer:GetSoundGroup()
+			sound.SoundGroup = volumeChannel:GetSoundGroup()
 			sound.Parent = folder
 			if entry.SoundId ~= "" then
 				table.insert(soundsToPrewarm, sound)
@@ -79,14 +80,14 @@ function SFXEmitterFacade.new(config: SFXEmitterConfig?): SFXEmitterFacade
 	folder.Name = "SFX"
 	folder.Parent = parent
 
-	local mixer = SFXMixer.new(folder)
-	local pools = createPools(registry, folder, mixer)
+	local volumeChannel = VolumeChannel.new(folder, "SFXGroup")
+	local pools = createPools(registry, folder, volumeChannel)
 	local player = SFXPlayer.new(registry, pools)
 
 	local data: SFXEmitterFacadeData = {
 		_folder = folder,
 		_pools = pools,
-		_mixer = mixer,
+		_volumeChannel = volumeChannel,
 		_player = player,
 		_binder = SFXBinder.new(player),
 	}
@@ -108,11 +109,11 @@ function SFXEmitterFacade.Bind(
 end
 
 function SFXEmitterFacade.SetVolume(self: SFXEmitterFacade, volume: number): ()
-	self._mixer:SetVolume(volume)
+	self._volumeChannel:SetVolume(volume)
 end
 
 function SFXEmitterFacade.SetMuted(self: SFXEmitterFacade, isMuted: boolean): ()
-	self._mixer:SetMuted(isMuted)
+	self._volumeChannel:SetMuted(isMuted)
 end
 
 function SFXEmitterFacade.Destroy(self: SFXEmitterFacade): ()
@@ -120,7 +121,7 @@ function SFXEmitterFacade.Destroy(self: SFXEmitterFacade): ()
 	for _, pool in self._pools do
 		pool:Destroy()
 	end
-	self._mixer:Destroy()
+	self._volumeChannel:Destroy()
 	self._folder:Destroy()
 	setmetatable(self :: any, nil)
 	table.freeze(self)
