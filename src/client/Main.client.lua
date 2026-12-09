@@ -64,16 +64,6 @@ local function onCharacterAdded(character: Model)
     rkmnCamera:SetPlayerTarget(character)
 end
 
--- TEMPORARY: press T in Studio to play the test dialogue. Remove once tripwires trigger dialogue.
-if game:GetService("RunService"):IsStudio() then
-    game:GetService("UserInputService").InputBegan:Connect(function(input: InputObject, isProcessed: boolean)
-        if input.KeyCode == Enum.KeyCode.T and not isProcessed and dialogue then
-            dialogue:Play("Test")
-            print("[Dialogue] T pressed (Test only plays once per life)")
-        end
-    end)
-end
-
 LocalPlayer.CharacterAdded:Connect(onCharacterAdded)
 
 if LocalPlayer.Character then
