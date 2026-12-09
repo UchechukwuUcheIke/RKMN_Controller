@@ -5,14 +5,11 @@ local DialogueLine = require(DialogueFolder.Data.DialogueLine)
 local SubtitleSize = require(DialogueFolder.Data.SubtitleSize)
 local DialoguePlayer = require(DialogueFolder.DialoguePlayer)
 local SubtitlePreferences = require(DialogueFolder.SubtitlePreferences)
+local SubtitleLabel = require(DialogueFolder.SubtitleLabel)
+local SubtitlePanel = require(DialogueFolder.SubtitlePanel)
 local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
 
 local DISPLAY_ORDER = 5
-local TOP_MARGIN = 12
-local WIDTH_SCALE = 0.6
-local MAX_WIDTH = 700
-local PADDING = UDim.new(0, 10)
-local BACKGROUND_TRANSPARENCY = 0.35
 
 local TEXT_SIZES: { [SubtitleSize.SubtitleSize]: number } = {
 	[SubtitleSize.Small] = 16,
@@ -26,13 +23,15 @@ SubtitleView.__index = SubtitleView
 type DialogueLine = DialogueLine.DialogueLine
 type DialoguePlayer = DialoguePlayer.DialoguePlayer
 type SubtitlePreferences = SubtitlePreferences.SubtitlePreferences
+type SubtitlePanel = SubtitlePanel.SubtitlePanel
+type SubtitleLabel = SubtitleLabel.SubtitleLabel
 type Connection = { Disconnect: (self: any) -> () }
 
 type SubtitleViewData = {
 	_screenGui: ScreenGui,
-	_panel: Frame,
-	_speakerLabel: TextLabel,
-	_textLabel: TextLabel,
+	_panel: SubtitlePanel,
+	_speakerLabel: SubtitleLabel,
+	_textLabel: SubtitleLabel,
 	_preferences: SubtitlePreferences,
 	_connections: { Connection },
 	_hasLine: boolean,
@@ -55,54 +54,15 @@ local function createScreenGui(parent: Instance): ScreenGui
 	return screenGui
 end
 
-local function addPanelDecorations(panel: Frame): ()
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = panel
-
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = PADDING
-	padding.PaddingBottom = PADDING
-	padding.PaddingLeft = PADDING
-	padding.PaddingRight = PADDING
-	padding.Parent = panel
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UITheme.WindowCornerRadius
-	corner.Parent = panel
-
-	local widthLimit = Instance.new("UISizeConstraint")
-	widthLimit.MaxSize = Vector2.new(MAX_WIDTH, math.huge)
-	widthLimit.Parent = panel
+local function createSpeakerLabel(panel: SubtitlePanel): SubtitleLabel
+	local label = SubtitleLabel.new("Speaker", 1, UITheme.Fonts.Title, UITheme.Colors.FocusRing)
+	label:MountTo(panel:GetContentParent())
+	return label
 end
 
-local function createPanel(screenGui: ScreenGui): Frame
-	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
-	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.Position = UDim2.new(0.5, 0, 0, TOP_MARGIN)
-	panel.Size = UDim2.fromScale(WIDTH_SCALE, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.BackgroundColor3 = UITheme.Colors.Window
-	panel.BackgroundTransparency = BACKGROUND_TRANSPARENCY
-	panel.BorderSizePixel = 0
-	panel.Visible = false
-	addPanelDecorations(panel)
-	panel.Parent = screenGui
-	return panel
-end
-
-local function createLabel(panel: Frame, name: string, layoutOrder: number, font: Enum.Font): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.LayoutOrder = layoutOrder
-	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
-	label.BackgroundTransparency = 1
-	label.Font = font
-	label.TextColor3 = UITheme.Colors.Text
-	label.TextWrapped = true
-	label.Parent = panel
+local function createTextLabel(panel: SubtitlePanel): SubtitleLabel
+	local label = SubtitleLabel.new("Text", 2, UITheme.Fonts.Body, UITheme.Colors.Text)
+	label:MountTo(panel:GetContentParent())
 	return label
 end
 
@@ -112,15 +72,14 @@ function SubtitleView.new(
 	preferences: SubtitlePreferences
 ): SubtitleView
 	local screenGui = createScreenGui(parent)
-	local panel = createPanel(screenGui)
-	local speakerLabel = createLabel(panel, "Speaker", 1, UITheme.Fonts.Title)
-	speakerLabel.TextColor3 = UITheme.Colors.FocusRing
+	local panel = SubtitlePanel.new()
+	panel:MountTo(screenGui)
 
 	local data: SubtitleViewData = {
 		_screenGui = screenGui,
 		_panel = panel,
-		_speakerLabel = speakerLabel,
-		_textLabel = createLabel(panel, "Text", 2, UITheme.Fonts.Body),
+		_speakerLabel = createSpeakerLabel(panel),
+		_textLabel = createTextLabel(panel),
 		_preferences = preferences,
 		_connections = {},
 		_hasLine = false,
@@ -128,13 +87,13 @@ function SubtitleView.new(
 	}
 
 	local self = setmetatable(data, SubtitleView)
-	self:_listenTo(dialoguePlayer)
+	self:_bindConnections(dialoguePlayer)
 	self:_applyPreferences()
 
 	return self
 end
 
-function SubtitleView._listenTo(self: SubtitleView, dialoguePlayer: DialoguePlayer): ()
+function SubtitleView._bindConnections(self: SubtitleView, dialoguePlayer: DialoguePlayer): ()
 	table.insert(self._connections, dialoguePlayer.LineStarted:Connect(function(line: DialogueLine)
 		self:_showLine(line)
 	end))
@@ -147,19 +106,20 @@ function SubtitleView._listenTo(self: SubtitleView, dialoguePlayer: DialoguePlay
 end
 
 function SubtitleView._updateVisibility(self: SubtitleView): ()
-	self._panel.Visible = self._hasLine and self._preferences:IsEnabled() and not self._isMenuOpen
+	local isShown = self._hasLine and self._preferences:IsEnabled() and not self._isMenuOpen
+	self._panel:SetVisible(isShown)
 end
 
 function SubtitleView._applyPreferences(self: SubtitleView): ()
 	local textSize = TEXT_SIZES[self._preferences:GetSize()]
-	self._speakerLabel.TextSize = textSize
-	self._textLabel.TextSize = textSize
+	self._speakerLabel:SetTextSize(textSize)
+	self._textLabel:SetTextSize(textSize)
 	self:_updateVisibility()
 end
 
 function SubtitleView._showLine(self: SubtitleView, line: DialogueLine): ()
-	self._speakerLabel.Text = line.Speaker
-	self._textLabel.Text = line.Text
+	self._speakerLabel:SetText(line.Speaker)
+	self._textLabel:SetText(line.Text)
 	self._hasLine = true
 	self:_updateVisibility()
 end
@@ -174,11 +134,14 @@ function SubtitleView.SetMenuOpen(self: SubtitleView, isMenuOpen: boolean): ()
 	self:_updateVisibility()
 end
 
-function SubtitleView.Destroy(self: SubtitleView): ()
+function SubtitleView._unbindConnections(self: SubtitleView): ()
 	for _, connection in self._connections do
 		connection:Disconnect()
 	end
+end
 
+function SubtitleView.Destroy(self: SubtitleView): ()
+	self:_unbindConnections()
 	table.clear(self._connections)
 	self._screenGui:Destroy()
 	setmetatable(self :: any, nil)

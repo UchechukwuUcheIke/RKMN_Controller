@@ -88,5 +88,13 @@ function Panel.Destroy(self: Panel): ()
     table.freeze(self)
 end
 
+function Panel.MountTo(self: Panel, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
+function Panel.AddChild(self: Panel, child: Instance): ()
+    child.Parent = self:GetGuiObject()
+end
+
 table.freeze(Panel)
 return Panel
