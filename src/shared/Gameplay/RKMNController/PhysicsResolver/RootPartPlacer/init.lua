@@ -32,6 +32,10 @@ function RootPartPlacer.Place(self: RootPartPlacer, safeDelta: Vector3, facingDi
 	self._rootPart.CFrame = CFrame.lookAt(nextPosition, nextPosition + facingDirection)
 end
 
+function RootPartPlacer.GetPosition(self: RootPartPlacer): Vector3
+	return self._rootPart.CFrame.Position
+end
+
 function RootPartPlacer.Release(self: RootPartPlacer): ()
 	self._rootPart.Anchored = false
 end

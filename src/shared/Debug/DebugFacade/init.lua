@@ -15,6 +15,8 @@ local CombatEventVisualizer = require(DebuggerFolder.CombatEventVisualizer)
 local CombatRecorder = require(DebuggerFolder.CombatRecorder)
 local HitboxVisualizer = require(DebuggerFolder.HitboxVisualizer)
 local HurtboxVisualizer = require(DebuggerFolder.HurtboxVisualizer)
+local TripwireVisualizer = require(DebuggerFolder.TripwireVisualizer)
+local DialogueTripwireRegistry = require(ReplicatedStorage.Gameplay.Dialogue.DialogueTripwireRegistry)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local DiagnosticCollisionQuery = require(DebuggerFolder.DiagnosticCollisionQuery)
 local StepRequester = require(DebuggerFolder.StepRequester)
@@ -32,6 +34,7 @@ type CombatEventVisualizer = CombatEventVisualizer.CombatEventVisualizer
 type CombatRecorder = CombatRecorder.CombatRecorder
 type HitboxVisualizer = HitboxVisualizer.HitboxVisualizer
 type HurtboxVisualizer = HurtboxVisualizer.HurtboxVisualizer
+type TripwireVisualizer = TripwireVisualizer.TripwireVisualizer
 type CombatSimulation = CombatSimulation.CombatSimulation
 type Connection = { Disconnect: (self: any) -> () }
 
@@ -54,6 +57,7 @@ type DebugFacadeData = {
 	_worldVisualizer: DebugWorldVisualizer,
 	_hurtboxVisualizer: HurtboxVisualizer,
 	_hitboxVisualizer: HitboxVisualizer,
+	_tripwireVisualizer: TripwireVisualizer,
 	_combatRecorder: CombatRecorder,
 	_combatEventVisualizer: CombatEventVisualizer,
 	_connections: {Connection},
@@ -95,6 +99,7 @@ function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 	self._hurtboxVisualizer = HurtboxVisualizer.new(self._world, self._combatSimulation.HurtboxRegistry)
 	self._hitboxVisualizer = HitboxVisualizer.new(self._world, self._combatSimulation.HitboxRegistry)
 	self._combatEventVisualizer = CombatEventVisualizer.new(self._world, self._combatRecorder)
+	self._tripwireVisualizer = TripwireVisualizer.new(self._world, DialogueTripwireRegistry)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -173,6 +178,7 @@ function DebugFacade._disableSubmodules(self: DebugFacade): ()
 	self._hurtboxVisualizer:Hide()
 	self._hitboxVisualizer:Hide()
 	self._combatEventVisualizer:Hide()
+	self._tripwireVisualizer:Hide()
 end
 
 function DebugFacade.Disable(self: DebugFacade): ()
@@ -191,6 +197,7 @@ function DebugFacade.Update(self: DebugFacade, dt: number): ()
 	self._hurtboxVisualizer:Render()
 	self._hitboxVisualizer:Render()
 	self._combatEventVisualizer:Render()
+	self._tripwireVisualizer:Render()
 end
 
 function DebugFacade.Destroy(self: DebugFacade)
@@ -202,6 +209,7 @@ function DebugFacade.Destroy(self: DebugFacade)
 	self._hurtboxVisualizer:Destroy()
 	self._hitboxVisualizer:Destroy()
 	self._combatEventVisualizer:Destroy()
+	self._tripwireVisualizer:Destroy()
 	self._combatRecorder:Destroy()
 end
 

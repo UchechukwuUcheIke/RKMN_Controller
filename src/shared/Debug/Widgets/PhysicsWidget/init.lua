@@ -15,6 +15,7 @@ type PhysicsWidgetData = {
 	IsMounted: boolean,
 	_physicsResolver: PhysicsResolverFacade,
 	_canvas: Frame,
+	_positionXRow: DataRow,
 	_velocityXRow: DataRow,
 	_velocityYRow: DataRow,
 	_facingDirectionRow: DataRow
@@ -46,6 +47,7 @@ end
 
 function PhysicsWidget.Render(self: PhysicsWidget)
 	local physicsResolver: PhysicsResolverFacade = self._physicsResolver
+	self._positionXRow:UpdateValue(string.format("%.2f", physicsResolver:GetPosition().X))
 	self._velocityXRow:UpdateValue(string.format("%.2f", physicsResolver:GetVelocity().X))
 	self._velocityYRow:UpdateValue(string.format("%.2f", physicsResolver:GetVelocity().Y))
 	self._facingDirectionRow:UpdateValue(tostring(physicsResolver:GetFacingDirection()))
@@ -58,6 +60,8 @@ function PhysicsWidget:Destroy()
 end
 
 function PhysicsWidget._createDataRows(self: PhysicsWidget): ()
+	self._positionXRow = DataRow.new("Position X", "0.00")
+    self._positionXRow:MountTo(self._canvas)
 	self._velocityXRow = DataRow.new("Velocity X", "0.00")
     self._velocityXRow:MountTo(self._canvas)
     self._velocityYRow = DataRow.new("Velocity Y", "0.00")

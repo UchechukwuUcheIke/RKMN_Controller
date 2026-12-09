@@ -65,6 +65,10 @@ function PhysicsResolverFacade.GetVelocity(self: PhysicsResolverFacade): Vector3
 	return self._motionState.Velocity
 end
 
+function PhysicsResolverFacade.GetPosition(self: PhysicsResolverFacade): Vector3
+	return self._placer:GetPosition()
+end
+
 function PhysicsResolverFacade.GetFacingDirection(self: PhysicsResolverFacade): Direction
 	return self._motionState.FacingDirection
 end

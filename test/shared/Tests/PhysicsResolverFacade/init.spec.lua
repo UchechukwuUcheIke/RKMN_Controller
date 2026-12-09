@@ -115,6 +115,14 @@ describe("PhysicsResolverFacade", function()
 		end)
 	end)
 
+	describe("GetPosition", function()
+		it("should return the root part's position", function()
+			build(false)
+
+			expect(resolver:GetPosition()).toEqual(Vector3.new(0, 10, 0))
+		end)
+	end)
+
 	describe("Destroy", function()
 		it("should un-anchor the root part", function()
 			build(false)
