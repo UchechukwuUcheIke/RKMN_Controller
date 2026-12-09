@@ -55,7 +55,7 @@ local function onCharacterAdded(character: Model)
     if dialogue then
         dialogue:Destroy()
     end
-    dialogue = DialogueBuilder.Build(simulationLoop, voiceCache, subtitlePreferences)
+    dialogue = DialogueBuilder.Build(simulationLoop, voiceCache, subtitlePreferences, character)
     local controller = RKMNControllerSetup.Setup(character, kinematicSimulation, combatSimulation, pauseRequester, stepRequester, dialogue)
     if playerCombat then
         playerCombat:Destroy()

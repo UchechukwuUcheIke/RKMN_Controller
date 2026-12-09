@@ -145,13 +145,13 @@ function DialoguePlayer.Play(self: DialoguePlayer, sequenceId: string): ()
 	self:_startSequence(sequence)
 end
 
-function DialoguePlayer.Step(self: DialoguePlayer, dt: number): ()
+function DialoguePlayer.Step(self: DialoguePlayer, deltaTime: number): ()
 	local hasSequenceToPlay = self._sequence ~= nil
 	if not hasSequenceToPlay or self._isPaused then
 		return
 	end
 
-	self._secondsLeft -= dt
+	self._secondsLeft -= deltaTime
 	if self._secondsLeft > 0 then
 		return
 	end
