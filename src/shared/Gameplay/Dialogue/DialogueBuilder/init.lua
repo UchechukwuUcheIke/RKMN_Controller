@@ -19,7 +19,7 @@ type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
 type SimulationLoop = SimulationLoop.SimulationLoop
 type SubtitlePreferences = SubtitlePreferences.SubtitlePreferences
 
-local DialogueSetup = {}
+local DialogueBuilder = {}
 
 local function createSoundFactory(folder: Folder, volumeChannel: VolumeChannel.VolumeChannel)
 	return function(voiceAssetId: string): Sound
@@ -31,7 +31,7 @@ local function createSoundFactory(folder: Folder, volumeChannel: VolumeChannel.V
 	end
 end
 
-function DialogueSetup.CreateVoiceCache(): DialogueVoiceCache
+function DialogueBuilder.BuildVoiceCache(): DialogueVoiceCache
 	local folder = Instance.new("Folder")
 	folder.Name = "Dialogue"
 	folder.Parent = SoundService
@@ -43,7 +43,7 @@ function DialogueSetup.CreateVoiceCache(): DialogueVoiceCache
 	return voiceCache
 end
 
-function DialogueSetup.Setup(
+function DialogueBuilder.Build(
 	simulationLoop: SimulationLoop,
 	voiceCache: DialogueVoiceCache,
 	subtitlePreferences: SubtitlePreferences
@@ -58,4 +58,4 @@ function DialogueSetup.Setup(
 	return DialogueSession.new(player, voicePlayer, subtitleView, simulationLoop)
 end
 
-return DialogueSetup
+return DialogueBuilder
