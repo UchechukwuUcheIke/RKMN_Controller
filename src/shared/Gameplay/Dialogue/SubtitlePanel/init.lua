@@ -1,6 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 local TOP_MARGIN = 12
 local WIDTH_SCALE = 0.6

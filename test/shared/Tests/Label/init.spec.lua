@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Label = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.Label)
-local LabelStyle = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.LabelStyle)
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local Label = require(ReplicatedStorage.Core.UserInterface.Components.Label)
+local LabelStyle = require(ReplicatedStorage.Core.UserInterface.Components.LabelStyle)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 describe("Label", function()
 	it("wraps its text only when asked to", function()

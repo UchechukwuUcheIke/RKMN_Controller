@@ -1,13 +1,15 @@
 --!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ControlCustomizationView = {}
 ControlCustomizationView.__index = ControlCustomizationView
 
 local UIComponents = script.Parent.UIComponents
+local Components = ReplicatedStorage.Core.UserInterface.Components
 local BindingsScreen = require(UIComponents.BindingsScreen)
-local Label = require(UIComponents.Label)
-local Panel = require(UIComponents.Panel)
-local PanelTone = require(UIComponents.PanelTone)
-local LabelStyle = require(UIComponents.LabelStyle)
+local Label = require(Components.Label)
+local Panel = require(Components.Panel)
+local PanelTone = require(Components.PanelTone)
+local LabelStyle = require(Components.LabelStyle)
 
 type BindingsScreen = BindingsScreen.BindingsScreen
 type Label = Label.Label

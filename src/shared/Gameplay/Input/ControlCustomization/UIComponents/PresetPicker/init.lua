@@ -4,13 +4,13 @@ PresetPicker.__index = PresetPicker
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local UIComponents = script.Parent
-local Button = require(UIComponents.Button)
-local Label = require(UIComponents.Label)
-local LabelStyle = require(UIComponents.LabelStyle)
-local Panel = require(UIComponents.Panel)
-local PanelTone = require(UIComponents.PanelTone)
-local UITheme = require(UIComponents.UITheme)
+local Components = ReplicatedStorage.Core.UserInterface.Components
+local Button = require(Components.Button)
+local Label = require(Components.Label)
+local LabelStyle = require(Components.LabelStyle)
+local Panel = require(Components.Panel)
+local PanelTone = require(Components.PanelTone)
+local UITheme = require(Components.UITheme)
 
 type Signal = typeof(Signal)
 type Button = Button.Button

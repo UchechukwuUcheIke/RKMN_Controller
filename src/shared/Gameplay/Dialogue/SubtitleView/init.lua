@@ -7,7 +7,7 @@ local DialoguePlayer = require(DialogueFolder.DialoguePlayer)
 local SubtitlePreferences = require(DialogueFolder.SubtitlePreferences)
 local SubtitleLabel = require(DialogueFolder.SubtitleLabel)
 local SubtitlePanel = require(DialogueFolder.SubtitlePanel)
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 local DISPLAY_ORDER = 5
 

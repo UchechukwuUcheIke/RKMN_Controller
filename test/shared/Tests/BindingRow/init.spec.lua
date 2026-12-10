@@ -8,7 +8,7 @@ local expect = JestGlobals.expect
 
 local BindingRow = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.BindingRow)
 local InputAction = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputAction)
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 local function itemNames(row)
 	local names = {}

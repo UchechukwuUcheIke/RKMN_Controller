@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local DragTracker = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.DragTracker)
+local DragTracker = require(ReplicatedStorage.Core.UserInterface.Components.DragTracker)
 
 local function makeInput(inputType, x, y)
 	return { UserInputType = inputType, Position = Vector3.new(x or 0, y or 0, 0) }

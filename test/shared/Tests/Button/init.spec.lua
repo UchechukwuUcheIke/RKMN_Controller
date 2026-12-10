@@ -6,8 +6,8 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Button = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.Button)
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local Button = require(ReplicatedStorage.Core.UserInterface.Components.Button)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 -- Roblox does not let a script fire a GUI's real input events, so these specs call the handlers the events are wired to.
 describe("Button", function()

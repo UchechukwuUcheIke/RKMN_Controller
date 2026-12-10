@@ -2,13 +2,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local SubtitleSize = require(ReplicatedStorage.Gameplay.Dialogue.Data.SubtitleSize)
-local UIComponents = ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents
-local AppBar = require(UIComponents.AppBar)
-local Button = require(UIComponents.Button)
-local Label = require(UIComponents.Label)
-local Panel = require(UIComponents.Panel)
-local PanelTone = require(UIComponents.PanelTone)
-local Slider = require(UIComponents.Slider)
+local Components = ReplicatedStorage.Core.UserInterface.Components
+local AppBar = require(Components.AppBar)
+local Button = require(Components.Button)
+local Label = require(Components.Label)
+local Panel = require(Components.Panel)
+local PanelTone = require(Components.PanelTone)
+local Slider = require(Components.Slider)
 
 local SettingsScreen = {}
 SettingsScreen.__index = SettingsScreen

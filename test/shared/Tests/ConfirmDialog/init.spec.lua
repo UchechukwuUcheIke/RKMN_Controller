@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local ConfirmDialog = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.ConfirmDialog)
+local ConfirmDialog = require(ReplicatedStorage.Core.UserInterface.Components.ConfirmDialog)
 
 local function makeDialog()
 	return ConfirmDialog.new({

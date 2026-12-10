@@ -9,10 +9,10 @@ local InputAction = require(PlayerInputFolder.InputAction)
 local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
 local InputSchemeTypes = require(PlayerInputFolder.InputScheme)
 local BindingRow = require(script.Parent.BindingRow)
-local UIComponents = script.Parent
-local AppBar = require(UIComponents.AppBar)
-local Button = require(UIComponents.Button)
-local Label = require(UIComponents.Label)
+local Components = ReplicatedStorage.Core.UserInterface.Components
+local AppBar = require(Components.AppBar)
+local Button = require(Components.Button)
+local Label = require(Components.Label)
 
 type Signal = typeof(Signal)
 type ActionID = InputAction.ActionID

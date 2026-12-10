@@ -9,8 +9,8 @@ local TouchGamepadLayoutRegistry = require(TouchGamepadFolder.TouchGamepadLayout
 local ButtonTransformRules = require(TouchGamepadFolder.ButtonTransformRules)
 local MobileButtonPositioner = require(TouchGamepadFolder.MobileButtonPositioner)
 local TouchGamepadUI = require(TouchGamepadFolder.UserInterface.TouchGamepadUI)
-local DragTracker = require(script.Parent.DragTracker)
-local UITheme = require(script.Parent.UITheme)
+local DragTracker = require(ReplicatedStorage.Core.UserInterface.Components.DragTracker)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 type Signal = typeof(Signal)
 type ControlID = TouchGamepadLayoutRegistry.ControlID

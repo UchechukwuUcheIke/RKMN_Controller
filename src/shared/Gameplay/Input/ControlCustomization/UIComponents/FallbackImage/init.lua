@@ -1,10 +1,11 @@
 --!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FallbackImage = {}
 FallbackImage.__index = FallbackImage
 
-local UITheme = require(script.Parent.UITheme)
-local Panel = require(script.Parent.Panel)
-local PanelTone = require(script.Parent.PanelTone)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
+local Panel = require(ReplicatedStorage.Core.UserInterface.Components.Panel)
+local PanelTone = require(ReplicatedStorage.Core.UserInterface.Components.PanelTone)
 
 type Panel = Panel.Panel
 

@@ -6,9 +6,9 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local Panel = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.Panel)
-local PanelTone = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.PanelTone)
-local UITheme = require(ReplicatedStorage.Gameplay.Input.ControlCustomization.UIComponents.UITheme)
+local Panel = require(ReplicatedStorage.Core.UserInterface.Components.Panel)
+local PanelTone = require(ReplicatedStorage.Core.UserInterface.Components.PanelTone)
+local UITheme = require(ReplicatedStorage.Core.UserInterface.Components.UITheme)
 
 describe("Panel", function()
 	it("defaults to the Window tone, filling its parent and visible", function()

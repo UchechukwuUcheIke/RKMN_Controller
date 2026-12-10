@@ -5,11 +5,11 @@ ControlAdjustmentPanel.__index = ControlAdjustmentPanel
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local ButtonTransformRules = require(ReplicatedStorage.Gameplay.Input.TouchGamepad.ButtonTransformRules)
-local UIComponents = script.Parent
-local Label = require(UIComponents.Label)
-local Panel = require(UIComponents.Panel)
-local PanelTone = require(UIComponents.PanelTone)
-local Slider = require(UIComponents.Slider)
+local Components = ReplicatedStorage.Core.UserInterface.Components
+local Label = require(Components.Label)
+local Panel = require(Components.Panel)
+local PanelTone = require(Components.PanelTone)
+local Slider = require(Components.Slider)
 
 type Signal = typeof(Signal)
 type Label = Label.Label

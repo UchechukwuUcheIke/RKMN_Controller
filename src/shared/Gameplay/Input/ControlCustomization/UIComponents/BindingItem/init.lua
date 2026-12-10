@@ -7,11 +7,12 @@ local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local InputSchemeTypes = require(ReplicatedStorage.Gameplay.Input.PlayerInput.InputScheme)
 local BindingIcons = require(script.Parent.BindingIcons)
 local UIComponents = script.Parent
-local Button = require(UIComponents.Button)
+local Components = ReplicatedStorage.Core.UserInterface.Components
+local Button = require(Components.Button)
 local FallbackImage = require(UIComponents.FallbackImage)
-local Label = require(UIComponents.Label)
-local Panel = require(UIComponents.Panel)
-local PanelTone = require(UIComponents.PanelTone)
+local Label = require(Components.Label)
+local Panel = require(Components.Panel)
+local PanelTone = require(Components.PanelTone)
 
 type Signal = typeof(Signal)
 type InputBinding = InputSchemeTypes.InputBinding
