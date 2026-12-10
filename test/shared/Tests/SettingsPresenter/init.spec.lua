@@ -24,6 +24,9 @@ local function makeScreen()
 		SetVisible = function(self, isVisible)
 			self.Visible = isVisible
 		end,
+		Destroy = function(self)
+			self.IsDestroyed = true
+		end,
 		SetSubtitlesEnabled = function(self, isEnabled)
 			self.SubtitlesEnabled = isEnabled
 		end,
@@ -105,6 +108,14 @@ describe("SettingsPresenter", function()
 		screen.OnCloseRequested:Fire()
 		expect(screen.Visible).toBe(false)
 		expect(log).toEqual({ "suspend", "resume" })
+	end)
+
+	it("destroys its screen when destroyed", function()
+		local presenter, screen = makePresenter()
+
+		presenter:Destroy()
+
+		expect(screen.IsDestroyed).toBe(true)
 	end)
 
 	it("refuses to open while another screen is open", function()

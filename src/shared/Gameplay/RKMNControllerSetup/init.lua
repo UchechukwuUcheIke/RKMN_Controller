@@ -29,6 +29,14 @@ local DeviceDetector = require(PlayerInputFolder.DeviceDetector)
 local PlayerInputFacade = require(PlayerInputFolder.PlayerInputFacade)
 local BindingCapture = require(PlayerInputFolder.BindingCapture)
 local ExclusiveScreenMediator = require(ReplicatedStorage.Core.ExclusiveScreenMediator)
+local ScreenPauser = require(ReplicatedStorage.Gameplay.Pause.ScreenPauser)
+local MainMenuView = require(ReplicatedStorage.Gameplay.Menu.MainMenuView)
+local MainMenuPresenter = require(ReplicatedStorage.Gameplay.Menu.MainMenuPresenter)
+local SettingsScreen = require(ReplicatedStorage.Gameplay.Settings.SettingsScreen)
+local SettingsPresenter = require(ReplicatedStorage.Gameplay.Settings.SettingsPresenter)
+local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.SubtitlePreferences)
+local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
+local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
 local ControlCustomizationFolder = ReplicatedStorage.Gameplay.Input.ControlCustomization
 local ControlCustomizationUI = require(ControlCustomizationFolder.ControlCustomizationUI)
 local ControlCustomizationView = require(ControlCustomizationFolder.ControlCustomizationView)
@@ -50,7 +58,6 @@ local ControlPreferencePacket = require(ControlPreferencesFolder.ControlPreferen
 local ControlPreferenceReporter = require(ControlPreferencesFolder.ControlPreferenceReporter)
 local BugReportDraft = require(BugReportFolder.BugReportDraft)
 local BugReportPacket = require(BugReportFolder.BugReportPacket)
-local BugReportButton = require(BugReportFolder.UserInterface.BugReportButton)
 local BugReportScreen = require(BugReportFolder.UserInterface.BugReportScreen)
 local BugReportPresenter = require(BugReportFolder.BugReportPresenter)
 local PlatformDetector = require(BugReportFolder.PlatformDetector)
@@ -96,6 +103,14 @@ type CombatSimulation = CombatSimulation.CombatSimulation
 type PauseRequester = PauseRequester.PauseRequester
 type StepRequester = StepRequester.StepRequester
 type DebugFacade = DebugFacade.DebugFacade
+type ScreenPauser = ScreenPauser.ScreenPauser
+type MainMenuPresenter = MainMenuPresenter.MainMenuPresenter
+type SettingsPresenter = SettingsPresenter.SettingsPresenter
+
+export type Preferences = {
+    SubtitlePreferences: SubtitlePreferences.SubtitlePreferences,
+    VolumePreferences: VolumePreferences.VolumePreferences,
+}
 
 local function mountScreenGui(): ScreenGui
     local PlayerGui = LocalPlayer.PlayerGui
@@ -205,7 +220,6 @@ local bugReportInputLog = InputActionLog.new(
 local function makeBugReport(deviceDetector: DeviceDetector, playerInput: PlayerInputFacade): BugReportPresenter
     local playerGui = LocalPlayer:WaitForChild("PlayerGui")
     return BugReportPresenter.new({
-        Button = BugReportButton.new(playerGui),
         Screen = BugReportScreen.new(playerGui),
         InputLog = bugReportInputLog,
         DeviceDetector = deviceDetector,
@@ -217,6 +231,28 @@ local function makeBugReport(deviceDetector: DeviceDetector, playerInput: Player
             return BugReportPacket:Fire(draft)
         end,
         Delay = task.delay,
+    })
+end
+
+type Menu = {
+    MainMenu: MainMenuPresenter,
+    Settings: SettingsPresenter,
+}
+
+local function makeSettings(playerInput: PlayerInputFacade, preferences: Preferences): SettingsPresenter
+    return SettingsPresenter.new({
+        Screen = SettingsScreen.new(LocalPlayer:WaitForChild("PlayerGui")),
+        SubtitlePreferences = preferences.SubtitlePreferences,
+        VolumePreferences = preferences.VolumePreferences,
+        PlayerInput = playerInput,
+    })
+end
+
+local function makeMainMenu(playerInput: PlayerInputFacade, entries: {MainMenuPresenter.MenuEntry}): MainMenuPresenter
+    return MainMenuPresenter.new({
+        View = MainMenuView.new(LocalPlayer:WaitForChild("PlayerGui"), entries),
+        PlayerInput = playerInput,
+        Entries = entries,
     })
 end
 
@@ -283,13 +319,28 @@ local activeBugReport: BugReportPresenter? = nil
 local activeDebugFacade: DebugFacade? = nil
 local activeController: RKMNControllerFacade? = nil
 local activeScreenMediator: ExclusiveScreenMediator? = nil
+local activeScreenPauser: ScreenPauser? = nil
+local activeMenu: Menu? = nil
 local activeControlPreferenceReporter: ControlPreferenceReporter? = nil
 
 -- It goes before the screens it watches, which fire a closing signal as they are torn down.
 local function destroyScreenMediator(): ()
+    if activeScreenPauser then
+        activeScreenPauser:Destroy()
+        activeScreenPauser = nil
+    end
     if activeScreenMediator then
         activeScreenMediator:Destroy()
         activeScreenMediator = nil
+    end
+end
+
+-- Menu screens hold the player's input suspended while open, so they go before that input is replaced.
+local function destroyMenu(): ()
+    if activeMenu then
+        activeMenu.MainMenu:Destroy()
+        activeMenu.Settings:Destroy()
+        activeMenu = nil
     end
 end
 
@@ -363,9 +414,11 @@ function RKMNControllerSetup.Setup(
     combatSimulation: CombatSimulation,
     pauseRequester: PauseRequester,
     stepRequester: StepRequester,
-    dialogueEntryPoint: ExclusiveScreenMediator.EntryPoint
+    dialogueEntryPoint: ExclusiveScreenMediator.EntryPoint,
+    preferences: Preferences
 ): RKMNControllerFacade
     destroyScreenMediator()
+    destroyMenu()
     destroyTouchLayoutEditing()
 
     local screenGui = mountScreenGui()
@@ -403,15 +456,44 @@ function RKMNControllerSetup.Setup(
     replaceBugReport(bugReport)
     bugReport:Enable()
 
+    local settings = makeSettings(dependencies.PlayerInput, preferences)
+    local menuEntries: {MainMenuPresenter.MenuEntry} = {
+        {
+            Id = "Controls",
+            Label = "Controls",
+            Open = function()
+                local isTouch = deviceDetector:GetCurrentDevice() == InputDevice.Touch
+                if isTouch then
+                    touchLayoutEditing.Editor:Open()
+                else
+                    controlCustomization:Open()
+                end
+            end,
+        },
+        { Id = "Settings", Label = "Settings", Open = function() settings:Open() end },
+        { Id = "BugReport", Label = "Report a bug", Open = function() bugReport:Open() end },
+    }
+    local mainMenu = makeMainMenu(dependencies.PlayerInput, menuEntries)
+    activeMenu = { MainMenu = mainMenu, Settings = settings }
+
     -- Only one of these screens is ever open; while one is, the others refuse to open and every entry point hides.
     local screenMediator = ExclusiveScreenMediator.new()
     screenMediator:AddScreen(controlCustomization)
     screenMediator:AddScreen(touchLayoutEditing.Editor)
     screenMediator:AddScreen(bugReport)
-    screenMediator:AddEntryPoint(bugReport)
+    screenMediator:AddScreen(settings)
+    screenMediator:AddScreen(mainMenu)
+    screenMediator:AddEntryPoint(mainMenu)
     screenMediator:AddEntryPoint(touchGamepad)
     screenMediator:AddEntryPoint(dialogueEntryPoint)
     activeScreenMediator = screenMediator
+
+    -- The game stays paused from the first screen opening until the last one closes.
+    activeScreenPauser = ScreenPauser.new(
+        { controlCustomization, touchLayoutEditing.Editor, bugReport, settings, mainMenu },
+        pauseRequester,
+        task.defer
+    )
 
     local debugTool = DebugFacade.new(world, screenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
     replaceDebugFacade(debugTool)

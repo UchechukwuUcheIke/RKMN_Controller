@@ -13,6 +13,7 @@ local DialogueVoicePlayer = require(DialogueFolder.DialogueVoicePlayer)
 local SubtitlePreferences = require(DialogueFolder.SubtitlePreferences)
 local SubtitleView = require(DialogueFolder.SubtitleView)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
+local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
 local VolumeChannel = require(ReplicatedStorage.Core.VolumeChannel)
 local VolumeGroup = require(ReplicatedStorage.Core.Data.VolumeGroup)
 
@@ -20,6 +21,7 @@ type DialogueSession = DialogueSession.DialogueSession
 type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
 type SimulationLoop = SimulationLoop.SimulationLoop
 type SubtitlePreferences = SubtitlePreferences.SubtitlePreferences
+type VolumePreferences = VolumePreferences.VolumePreferences
 
 local DialogueBuilder = {}
 
@@ -38,12 +40,22 @@ local function getPlayerXCoordinate(character: Model): number?
 	return if rootPart then rootPart.Position.X else nil
 end
 
-function DialogueBuilder.BuildVoiceCache(): DialogueVoiceCache
+local function bindDialogueVolume(volumeChannel: VolumeChannel.VolumeChannel, volumePreferences: VolumePreferences): ()
+	local function applyVolume()
+		volumeChannel:SetVolume(volumePreferences:GetDialogueVolume())
+	end
+
+	applyVolume()
+	volumePreferences.Changed:Connect(applyVolume)
+end
+
+function DialogueBuilder.BuildVoiceCache(volumePreferences: VolumePreferences): DialogueVoiceCache
 	local folder = Instance.new("Folder")
 	folder.Name = "Dialogue"
 	folder.Parent = SoundService
 
 	local volumeChannel = VolumeChannel.new(folder, VolumeGroup.Dialogue)
+	bindDialogueVolume(volumeChannel, volumePreferences)
 	local voiceCache = DialogueVoiceCache.new(DialogueRegistry, createSoundFactory(folder, volumeChannel))
 	voiceCache:Preload()
 

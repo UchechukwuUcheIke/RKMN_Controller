@@ -131,6 +131,7 @@ function SettingsPresenter._unbindConnections(self: SettingsPresenter): ()
 	end
 	table.clear(self._connections)
 	self.IsOpenChanged:DisconnectAll()
+	self._screen:Destroy()
 end
 
 function SettingsPresenter.Destroy(self: SettingsPresenter): ()

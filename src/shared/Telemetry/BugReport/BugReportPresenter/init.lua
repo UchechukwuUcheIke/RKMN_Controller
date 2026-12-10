@@ -9,7 +9,6 @@ local BugReportDraft = require(BugReport.BugReportDraft)
 local Platform = require(BugReport.BugReportDraft.Platform)
 local InputDevice = require(ReplicatedStorage.Core.Data.InputDevice)
 local BugReportSubmitStatus = require(BugReport.BugReportSubmitStatus)
-local BugReportButton = require(BugReport.UserInterface.BugReportButton)
 local BugReportScreen = require(BugReport.UserInterface.BugReportScreen)
 local StringUtils = require(ReplicatedStorage.Core.Utility.StringUtils)
 local InputActionLog = require(ReplicatedStorage.Telemetry.InputActionLog)
@@ -22,7 +21,6 @@ type InputActionLogEntry = InputActionLogEntry.InputActionLogEntry
 type Platform = Platform.Platform
 type InputDevice = InputDevice.InputDevice
 type BugReportSubmitStatus = BugReportSubmitStatus.BugReportSubmitStatus
-type BugReportButton = BugReportButton.BugReportButton
 type BugReportScreen = BugReportScreen.BugReportScreen
 type InputActionLog = InputActionLog.InputActionLog
 type DeviceDetector = DeviceDetector.DeviceDetector
@@ -31,7 +29,6 @@ type Signal = typeof(Signal)
 type Connection = { Disconnect: (self: any) -> () }
 
 export type BugReportPresenterDependencies = {
-    Button: BugReportButton,
     Screen: BugReportScreen,
     InputLog: InputActionLog,
     DeviceDetector: DeviceDetector,
@@ -42,7 +39,6 @@ export type BugReportPresenterDependencies = {
 }
 
 type BugReportPresenterData = {
-    _button: BugReportButton,
     _screen: BugReportScreen,
     _inputLog: InputActionLog,
     _deviceDetector: DeviceDetector,
@@ -95,7 +91,6 @@ end
 function BugReportPresenter.new(dependencies: BugReportPresenterDependencies): BugReportPresenter
     local self = setmetatable({}, BugReportPresenter)
 
-    self._button = dependencies.Button
     self._screen = dependencies.Screen
     self._inputLog = dependencies.InputLog
     self._deviceDetector = dependencies.DeviceDetector
@@ -118,9 +113,6 @@ function BugReportPresenter.new(dependencies: BugReportPresenterDependencies): B
 end
 
 function BugReportPresenter._bindConnections(self: BugReportPresenter): ()
-    table.insert(self._connections, self._button.Activated:Connect(function()
-        self:Open()
-    end))
     table.insert(self._connections, self._screen.OnSubmitRequested:Connect(function(description: string)
         self:_handleSubmitRequested(description)
     end))
@@ -153,10 +145,6 @@ end
 
 function BugReportPresenter.SetOpenAllowed(self: BugReportPresenter, isAllowed: boolean): ()
     self._isOpenAllowed = isAllowed
-end
-
-function BugReportPresenter.SetEntryVisible(self: BugReportPresenter, isVisible: boolean): ()
-    self._button:SetVisible(isVisible)
 end
 
 function BugReportPresenter.Open(self: BugReportPresenter): ()
@@ -240,7 +228,6 @@ function BugReportPresenter.Destroy(self: BugReportPresenter): ()
     self:Disable()
     self._isDestroyed = true
     self._screen:Destroy()
-    self._button:Destroy()
     self.IsOpenChanged:DisconnectAll()
 
     setmetatable(self :: any, nil)
