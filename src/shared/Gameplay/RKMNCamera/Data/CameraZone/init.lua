@@ -53,7 +53,7 @@ const DEFAULT_VERTICAL_FOLLOW: VerticalFollow = VerticalFollow.Tracking
 const DEFAULT_DEADZONE_FRACTION = 0.3
 const DEFAULT_GROUNDED_SCROLL_SPEED = 10
 
-function CameraZone.createRail(
+function CameraZone.createRailCameraZone(
     id: string,
     center: Vector3,
     size: Vector3,
@@ -85,7 +85,7 @@ function CameraZone.createRail(
     return zone
 end
 
-function CameraZone.createLocked(id: string, center: Vector3, size: Vector3, focusCFrame: CFrame): LockedCameraZone
+function CameraZone.createLockedCameraZone(id: string, center: Vector3, size: Vector3, focusCFrame: CFrame): LockedCameraZone
     local bounds: SpatialBounds = {
         Center = center,
         Size = size,

@@ -32,7 +32,7 @@ end
 
 -- 200 wide, 100 tall, centered on the origin
 local function makeWideRail()
-	return CameraZone.createRail("Wide", Vector3.zero, Vector3.new(200, 100, 10), OFFSET)
+	return CameraZone.createRailCameraZone("Wide", Vector3.zero, Vector3.new(200, 100, 10), OFFSET)
 end
 
 describe("CameraTargetSolver", function()
@@ -46,7 +46,7 @@ describe("CameraTargetSolver", function()
 	describe("locked zone", function()
 		it("returns the fixed viewport regardless of the player", function()
 			local focus = CFrame.new(1, 2, 3) * CFrame.Angles(0, math.rad(45), 0)
-			local zone = CameraZone.createLocked("Boss", Vector3.zero, Vector3.new(50, 50, 50), focus)
+			local zone = CameraZone.createLockedCameraZone("Boss", Vector3.zero, Vector3.new(50, 50, 50), focus)
 			local result = solve(playerAt(40, 0), zone, view(WIDESCREEN))
 			expect(result).toBe(focus)
 		end)
@@ -100,26 +100,26 @@ describe("CameraTargetSolver", function()
 		end)
 
 		it("centers on the zone when it is narrower than the view", function()
-			local narrow = CameraZone.createRail("Narrow", Vector3.new(40, 0, 0), Vector3.new(20, 100, 10), OFFSET)
+			local narrow = CameraZone.createRailCameraZone("Narrow", Vector3.new(40, 0, 0), Vector3.new(20, 100, 10), OFFSET)
 			local result = solve(playerAt(500, 0), narrow, view(WIDESCREEN))
 			expect(result.Position.X).toBe(40)
 		end)
 
 		it("centers on the zone when it is shorter than the view", function()
-			local short = CameraZone.createRail("Short", Vector3.new(0, 20, 0), Vector3.new(200, 10, 10), OFFSET)
+			local short = CameraZone.createRailCameraZone("Short", Vector3.new(0, 20, 0), Vector3.new(200, 10, 10), OFFSET)
 			local result = solve(playerAt(0, 500), short, view(WIDESCREEN))
 			expect(result.Position.Y).toBe(20)
 		end)
 
 		it("pins the view flush against an edge when the zone is exactly the view size", function()
-			local exact = CameraZone.createRail("Exact", Vector3.zero, Vector3.new(HALF_WIDTH * 2, HALF_HEIGHT * 2, 10), OFFSET)
+			local exact = CameraZone.createRailCameraZone("Exact", Vector3.zero, Vector3.new(HALF_WIDTH * 2, HALF_HEIGHT * 2, 10), OFFSET)
 			local result = solve(playerAt(500, 500), exact, view(WIDESCREEN))
 			expect(result.Position.X).toBeCloseTo(0, 5)
 			expect(result.Position.Y).toBeCloseTo(0, 5)
 		end)
 
 		it("clamps a deeper offset with a wider view", function()
-			local deep = CameraZone.createRail("Deep", Vector3.zero, Vector3.new(200, 100, 10), Vector3.new(0, 0, 60))
+			local deep = CameraZone.createRailCameraZone("Deep", Vector3.zero, Vector3.new(200, 100, 10), Vector3.new(0, 0, 60))
 			local result = solve(playerAt(500, 0), deep, view(WIDESCREEN))
 			expect(result.Position.X).toBeCloseTo(100 - HALF_WIDTH * 2, 5)
 		end)
@@ -127,7 +127,7 @@ describe("CameraTargetSolver", function()
 
 	describe("vertical follow", function()
 		local function makeRail(options)
-			return CameraZone.createRail("Vertical", Vector3.zero, Vector3.new(200, 1000, 10), OFFSET, options)
+			return CameraZone.createRailCameraZone("Vertical", Vector3.zero, Vector3.new(200, 1000, 10), OFFSET, options)
 		end
 
 		it("seeds the state from the player when there is none", function()
@@ -160,7 +160,7 @@ describe("CameraTargetSolver", function()
 		end)
 
 		it("locked pins the focus to the zone center minus the offset", function()
-			local zone = CameraZone.createRail("Pinned", Vector3.new(0, 20, 0), Vector3.new(200, 1000, 10), Vector3.new(0, 4, 30), {
+			local zone = CameraZone.createRailCameraZone("Pinned", Vector3.new(0, 20, 0), Vector3.new(200, 1000, 10), Vector3.new(0, 4, 30), {
 				VerticalFollow = "Locked",
 			})
 			local result = solve(playerAt(0, 300), zone, view(WIDESCREEN), { FocusY = 0 })
@@ -168,16 +168,16 @@ describe("CameraTargetSolver", function()
 		end)
 	end)
 
-	describe("createRail", function()
+	describe("createRailCameraZone", function()
 		it("rejects an offset that is not in front of the player", function()
 			expect(function()
-				CameraZone.createRail("Bad", Vector3.zero, Vector3.new(10, 10, 10), Vector3.new(0, 0, -30))
+				CameraZone.createRailCameraZone("Bad", Vector3.zero, Vector3.new(10, 10, 10), Vector3.new(0, 0, -30))
 			end).toThrow()
 		end)
 
 		it("rejects a zero Z offset", function()
 			expect(function()
-				CameraZone.createRail("Bad", Vector3.zero, Vector3.new(10, 10, 10), Vector3.new(0, 4, 0))
+				CameraZone.createRailCameraZone("Bad", Vector3.zero, Vector3.new(10, 10, 10), Vector3.new(0, 4, 0))
 			end).toThrow()
 		end)
 	end)
