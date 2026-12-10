@@ -134,7 +134,7 @@ function CameraZoneTracker.Update(self: CameraZoneTracker, position: Vector3): (
 end
 
 function CameraZoneTracker.Destroy(self: CameraZoneTracker): ()
-	self._zoneChangedEvent:Destroy()
+	self._zoneChangedEvent:DisconnectAll()
 	table.clear(self._zones)
 	setmetatable(self :: any, nil)
 end
