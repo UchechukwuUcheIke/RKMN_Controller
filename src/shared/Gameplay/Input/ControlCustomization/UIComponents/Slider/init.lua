@@ -131,6 +131,10 @@ function Slider.GetGuiObject(self: Slider): GuiObject
     return self._root
 end
 
+function Slider.MountTo(self: Slider, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function Slider.GetValue(self: Slider): number
     return self._value
 end

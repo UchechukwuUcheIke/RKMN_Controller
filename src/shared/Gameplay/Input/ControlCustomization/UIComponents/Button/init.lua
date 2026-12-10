@@ -99,6 +99,10 @@ function Button.GetGuiObject(self: Button): GuiObject
     return self._textButton
 end
 
+function Button.MountTo(self: Button, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function Button.SetText(self: Button, text: string): ()
     self._textButton.Text = text
 end

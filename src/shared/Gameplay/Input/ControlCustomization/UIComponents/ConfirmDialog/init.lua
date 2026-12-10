@@ -145,6 +145,10 @@ function ConfirmDialog.GetGuiObject(self: ConfirmDialog): GuiObject
     return self._backdrop
 end
 
+function ConfirmDialog.MountTo(self: ConfirmDialog, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function ConfirmDialog.Show(self: ConfirmDialog): ()
     self._backdrop.Visible = true
 end
@@ -159,16 +163,16 @@ end
 
 function ConfirmDialog._assemble(self: ConfirmDialog): ()
     local panelObject = self._panel:GetGuiObject()
-    self._titleLabel:GetGuiObject().Parent = panelObject
-    self._messageLabel:GetGuiObject().Parent = panelObject
-    self._buttonRow.Parent = panelObject
-    panelObject.Parent = self._backdrop
+    self._titleLabel:MountTo(panelObject)
+    self._messageLabel:MountTo(panelObject)
+    self._panel:AddChild(self._buttonRow)
+    self._panel:MountTo(self._backdrop)
 end
 
 function ConfirmDialog._addChoiceButtons(self: ConfirmDialog, choices: {DialogChoice}): ()
     for order, choice in ipairs(choices) do
         local button = createChoiceButton(choice, order)
-        button:GetGuiObject().Parent = self._buttonRow
+        button:MountTo(self._buttonRow)
         button.Activated:Connect(function()
             self.ChoiceMade:Fire(choice.Id)
         end)

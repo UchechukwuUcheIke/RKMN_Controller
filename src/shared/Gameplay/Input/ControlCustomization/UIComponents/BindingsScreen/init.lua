@@ -172,7 +172,7 @@ function BindingsScreen._buildRows(self: BindingsScreen): ()
             LayoutOrder = index,
         }
         local row = BindingRow.new(rowProps)
-        row:GetGuiObject().Parent = self._root
+        row:MountTo(self._root)
         row.RebindRequested:Connect(function(requestedAction: ActionID)
             self.OnRebindRequested:Fire(requestedAction)
         end)
@@ -184,8 +184,8 @@ function BindingsScreen._buildRows(self: BindingsScreen): ()
 end
 
 function BindingsScreen._parentAppBarAndPrompt(self: BindingsScreen): ()
-    self._appBar:GetGuiObject().Parent = self._root
-    self._promptLabel:GetGuiObject().Parent = self._root
+    self._appBar:MountTo(self._root)
+    self._promptLabel:MountTo(self._root)
 end
 
 function BindingsScreen._addButtonsToAppBar(self: BindingsScreen): ()

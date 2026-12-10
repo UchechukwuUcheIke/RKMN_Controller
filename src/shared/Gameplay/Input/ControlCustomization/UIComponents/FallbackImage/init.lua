@@ -70,9 +70,8 @@ function FallbackImage.new(props: FallbackImageProps): FallbackImage
     self._imageLabel = createImageLabel(props.ImageId)
     self._fallbackLabel = createFallbackLabel(props.FallbackText)
 
-    local panelObject = self._panel:GetGuiObject()
-    self._imageLabel.Parent = panelObject
-    self._fallbackLabel.Parent = panelObject
+    self._panel:AddChild(self._imageLabel)
+    self._panel:AddChild(self._fallbackLabel)
 
     self._loadedConnection = self._imageLabel:GetPropertyChangedSignal("IsLoaded"):Connect(function()
         self:_renderCurrentState()
@@ -84,6 +83,10 @@ end
 
 function FallbackImage.GetGuiObject(self: FallbackImage): GuiObject
     return self._panel:GetGuiObject()
+end
+
+function FallbackImage.MountTo(self: FallbackImage, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
 end
 
 function FallbackImage.SetImageId(self: FallbackImage, imageId: string?): ()

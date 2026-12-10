@@ -105,6 +105,10 @@ function TextInput.GetGuiObject(self: TextInput): GuiObject
     return self._textBox
 end
 
+function TextInput.MountTo(self: TextInput, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function TextInput.GetText(self: TextInput): string
     return self._textBox.Text
 end

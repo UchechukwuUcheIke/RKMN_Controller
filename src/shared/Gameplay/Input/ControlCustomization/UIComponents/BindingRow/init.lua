@@ -149,6 +149,10 @@ function BindingRow.GetGuiObject(self: BindingRow): GuiObject
     return self._panel:GetGuiObject()
 end
 
+function BindingRow.MountTo(self: BindingRow, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function BindingRow.SetBindings(self: BindingRow, bindings: {[any]: boolean}?): ()
     self:_clearBindingDisplay()
 
@@ -170,9 +174,9 @@ end
 
 function BindingRow._parentChildrenToPanel(self: BindingRow): ()
     local panelObject = self._panel:GetGuiObject()
-    self._nameLabel:GetGuiObject().Parent = panelObject
-    self._itemsContainer.Parent = panelObject
-    self._rebindButton:GetGuiObject().Parent = panelObject
+    self._nameLabel:MountTo(panelObject)
+    self._panel:AddChild(self._itemsContainer)
+    self._rebindButton:MountTo(panelObject)
 end
 
 function BindingRow._forwardRebindPresses(self: BindingRow): ()
@@ -187,7 +191,7 @@ function BindingRow._addItem(self: BindingRow, binding: InputBinding, order: num
         LayoutOrder = order,
     }
     local item = BindingItem.new(itemProps)
-    item:GetGuiObject().Parent = self._itemsContainer
+    item:MountTo(self._itemsContainer)
     item.DeleteRequested:Connect(function(deletedBinding: InputBinding)
         self.BindingDeleteRequested:Fire(self._actionName, deletedBinding)
     end)
@@ -196,7 +200,7 @@ end
 
 function BindingRow._showUnboundLabel(self: BindingRow): ()
     local unboundLabel = createUnboundLabel()
-    unboundLabel:GetGuiObject().Parent = self._itemsContainer
+    unboundLabel:MountTo(self._itemsContainer)
     self._unboundLabel = unboundLabel
 end
 

@@ -77,6 +77,10 @@ function Label.GetGuiObject(self: Label): GuiObject
     return self._textLabel
 end
 
+function Label.MountTo(self: Label, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function Label.SetText(self: Label, text: string): ()
     self._textLabel.Text = text
 end

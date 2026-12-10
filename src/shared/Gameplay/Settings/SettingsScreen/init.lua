@@ -146,11 +146,11 @@ end
 
 function SettingsScreen._mountUIElements(self: SettingsScreen): ()
 	self._appBar:AddAction(self._closeButton:GetGuiObject())
-	self._appBar:GetGuiObject().Parent = self._content
-	self._subtitlesButton:GetGuiObject().Parent = self._content
-	self._subtitleSizeButton:GetGuiObject().Parent = self._content
-	self._volumeLabel:GetGuiObject().Parent = self._content
-	self._volumeSlider:GetGuiObject().Parent = self._content
+	self._appBar:MountTo(self._content)
+	self._subtitlesButton:MountTo(self._content)
+	self._subtitleSizeButton:MountTo(self._content)
+	self._volumeLabel:MountTo(self._content)
+	self._volumeSlider:MountTo(self._content)
 end
 
 function SettingsScreen._forwardButtonInputToSignals(self: SettingsScreen): ()

@@ -66,7 +66,7 @@ local function createPanel(screenGui: ScreenGui): Panel
         Visible = false,
     }
     local panel = Panel.new(panelProps)
-    panel:GetGuiObject().Parent = screenGui
+    panel:MountTo(screenGui)
     return panel
 end
 
@@ -75,7 +75,7 @@ local function createContent(panel: Panel): Frame
     content.Name = "Content"
     content.BackgroundTransparency = 1
     content.Size = UDim2.fromScale(1, 1)
-    content.Parent = panel:GetGuiObject()
+    panel:AddChild(content)
 
     local padding = Instance.new("UIPadding")
     padding.PaddingLeft = UDim.new(0, PANEL_PADDING)
@@ -189,9 +189,9 @@ function BugReportScreen.Clear(self: BugReportScreen): ()
 end
 
 function BugReportScreen._parentElements(self: BugReportScreen): ()
-    self._appBar:GetGuiObject().Parent = self._content
-    self._descriptionInput:GetGuiObject().Parent = self._content
-    self._statusLabel:GetGuiObject().Parent = self._content
+    self._appBar:MountTo(self._content)
+    self._descriptionInput:MountTo(self._content)
+    self._statusLabel:MountTo(self._content)
 end
 
 function BugReportScreen._addButtonsToAppBar(self: BugReportScreen): ()

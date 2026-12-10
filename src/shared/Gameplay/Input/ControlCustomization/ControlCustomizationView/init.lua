@@ -64,9 +64,9 @@ function ControlCustomizationView.new(parent: LayerCollector): ControlCustomizat
     self._content = createContent()
 
     local panelObject = self._panel:GetGuiObject()
-    self._titleLabel:GetGuiObject().Parent = panelObject
-    self._content.Parent = panelObject
-    panelObject.Parent = parent
+    self._titleLabel:MountTo(panelObject)
+    self._panel:AddChild(self._content)
+    self._panel:MountTo(parent)
 
     self._bindingsScreen = BindingsScreen.new(self._content)
 

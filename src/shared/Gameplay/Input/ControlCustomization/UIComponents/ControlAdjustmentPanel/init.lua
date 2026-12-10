@@ -113,6 +113,10 @@ function ControlAdjustmentPanel.GetGuiObject(self: ControlAdjustmentPanel): GuiO
     return self._panel:GetGuiObject()
 end
 
+function ControlAdjustmentPanel.MountTo(self: ControlAdjustmentPanel, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 -- Shows a control's current values without announcing them, so showing a selection is never mistaken for an edit.
 function ControlAdjustmentPanel.ShowControl(self: ControlAdjustmentPanel, controlName: string, scale: number, transparency: number): ()
     local opacity = ButtonTransformRules.TransparencyToOpacity(transparency)
@@ -140,11 +144,11 @@ end
 
 function ControlAdjustmentPanel._parentChildrenToPanel(self: ControlAdjustmentPanel): ()
     local panelObject = self._panel:GetGuiObject()
-    self._titleLabel:GetGuiObject().Parent = panelObject
-    self._sizeLabel:GetGuiObject().Parent = panelObject
-    self._sizeSlider:GetGuiObject().Parent = panelObject
-    self._opacityLabel:GetGuiObject().Parent = panelObject
-    self._opacitySlider:GetGuiObject().Parent = panelObject
+    self._titleLabel:MountTo(panelObject)
+    self._sizeLabel:MountTo(panelObject)
+    self._sizeSlider:MountTo(panelObject)
+    self._opacityLabel:MountTo(panelObject)
+    self._opacitySlider:MountTo(panelObject)
 end
 
 function ControlAdjustmentPanel._forwardSliderEvents(self: ControlAdjustmentPanel): ()

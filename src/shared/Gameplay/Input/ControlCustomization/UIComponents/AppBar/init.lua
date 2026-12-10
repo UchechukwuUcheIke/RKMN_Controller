@@ -78,14 +78,18 @@ function AppBar.new(props: AppBarProps): AppBar
     self._actionsContainer = createActionsContainer()
 
     local panelObject = self._panel:GetGuiObject()
-    self._titleLabel:GetGuiObject().Parent = panelObject
-    self._actionsContainer.Parent = panelObject
+    self._titleLabel:MountTo(panelObject)
+    self._panel:AddChild(self._actionsContainer)
 
     return self :: AppBar
 end
 
 function AppBar.GetGuiObject(self: AppBar): GuiObject
     return self._panel:GetGuiObject()
+end
+
+function AppBar.MountTo(self: AppBar, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
 end
 
 function AppBar.SetTitle(self: AppBar, title: string): ()

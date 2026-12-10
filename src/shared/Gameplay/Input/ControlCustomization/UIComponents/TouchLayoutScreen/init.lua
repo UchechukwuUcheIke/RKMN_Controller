@@ -244,10 +244,10 @@ function TouchLayoutScreen._assembleChrome(self: TouchLayoutScreen): ()
     self._appBar:AddAction(self._presetsButton:GetGuiObject())
     self._appBar:AddAction(self._saveButton:GetGuiObject())
 
-    self._appBar:GetGuiObject().Parent = self._chromeGui
-    self._adjustmentPanel:GetGuiObject().Parent = self._chromeGui
-    self._presetPicker:GetGuiObject().Parent = self._chromeGui
-    self._unsavedPrompt:GetGuiObject().Parent = self._chromeGui
+    self._appBar:MountTo(self._chromeGui)
+    self._adjustmentPanel:MountTo(self._chromeGui)
+    self._presetPicker:MountTo(self._chromeGui)
+    self._unsavedPrompt:MountTo(self._chromeGui)
 end
 
 function TouchLayoutScreen._forwardEvents(self: TouchLayoutScreen): ()

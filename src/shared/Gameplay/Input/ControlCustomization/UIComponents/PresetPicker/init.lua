@@ -153,6 +153,10 @@ function PresetPicker.GetGuiObject(self: PresetPicker): GuiObject
     return self._backdrop
 end
 
+function PresetPicker.MountTo(self: PresetPicker, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function PresetPicker.Show(self: PresetPicker): ()
     self._backdrop.Visible = true
 end
@@ -167,16 +171,16 @@ end
 
 function PresetPicker._assemble(self: PresetPicker): ()
     local panelObject = self._panel:GetGuiObject()
-    self._titleLabel:GetGuiObject().Parent = panelObject
-    self._list.Parent = panelObject
-    self._cancelButton:GetGuiObject().Parent = panelObject
-    panelObject.Parent = self._backdrop
+    self._titleLabel:MountTo(panelObject)
+    self._panel:AddChild(self._list)
+    self._cancelButton:MountTo(panelObject)
+    self._panel:MountTo(self._backdrop)
 end
 
 function PresetPicker._addOptionButtons(self: PresetPicker, options: {PresetOption}): ()
     for order, option in ipairs(options) do
         local button = createOptionButton(option, order)
-        button:GetGuiObject().Parent = self._list
+        button:MountTo(self._list)
         button.Activated:Connect(function()
             self.PresetChosen:Fire(option.Id)
         end)

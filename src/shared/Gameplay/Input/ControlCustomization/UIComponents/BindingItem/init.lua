@@ -142,17 +142,21 @@ function BindingItem.GetGuiObject(self: BindingItem): GuiObject
     return self._panel:GetGuiObject()
 end
 
+function BindingItem.MountTo(self: BindingItem, parent: Instance): ()
+    self:GetGuiObject().Parent = parent
+end
+
 function BindingItem.GetBinding(self: BindingItem): InputBinding
     return self._binding
 end
 
 function BindingItem._parentChildren(self: BindingItem): ()
-    self._image:GetGuiObject().Parent = self._content
-    self._nameLabel:GetGuiObject().Parent = self._content
+    self._image:MountTo(self._content)
+    self._nameLabel:MountTo(self._content)
 
     local panelObject = self._panel:GetGuiObject()
-    self._content.Parent = panelObject
-    self._deleteButton:GetGuiObject().Parent = panelObject
+    self._panel:AddChild(self._content)
+    self._deleteButton:MountTo(panelObject)
 end
 
 function BindingItem._subscribeToHover(self: BindingItem): ()
