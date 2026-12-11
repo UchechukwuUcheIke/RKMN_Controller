@@ -30,9 +30,9 @@ function DiagnosticCastRecord.new(success: boolean, castVolume): DiagnosticCastR
     return self
 end
 
-local function getCastVolumeFromOriginAndDirection(origin: Vector3, direction: Vector3): CastVolume
+local function getCastVolumeFromRaycast(origin: Vector3, direction: Vector3): CastVolume
     local endPosition: Vector3 = origin + direction
-    local distance = (origin - endPosition).Magnitude
+    local distance = direction.Magnitude
     local size: Vector3 = Vector3.new(0.2, 0.2, distance)
     local cframe: CFrame = CFrame.lookAt(origin, endPosition) * CFrame.new(0, 0, -distance / 2)
 
@@ -46,7 +46,7 @@ end
 
 
 function DiagnosticCastRecord.fromRaycast(success: boolean, origin: Vector3, direction: Vector3): DiagnosticCastRecord
-    local castVolume: CastVolume = getCastVolumeFromOriginAndDirection(origin, direction)
+    local castVolume: CastVolume = getCastVolumeFromRaycast(origin, direction)
     return DiagnosticCastRecord.new(success, castVolume)
 end
 
