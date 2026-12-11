@@ -8,7 +8,7 @@ local WidgetsFolder = DebugModuleFolder.Widgets
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local MovementStateMachineWidget = require(WidgetsFolder.MovementStateMachineWidget)
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
-local MockerUtils = require(ReplicatedStorage.TestUtils.MockUtils)
+local MockerUtils = require(ReplicatedStorage.Tests.TestUtils.MockUtils)
 
 local describe = JestGlobals.describe
 local it = JestGlobals.it

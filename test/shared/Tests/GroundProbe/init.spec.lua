@@ -14,6 +14,8 @@ local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local GroundProbe = require(CollisionQueryFolder.GroundProbe)
 local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
+local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
+local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
 local function makeBody(character)
 	local body = CollisionBody.new(character)
@@ -36,7 +38,6 @@ describe("GroundProbe", function()
 	local character
 	local probe
 
-	-- Flat floor whose top face is at `topY`
 	local function spawnFloor(topY)
 		return world:SpawnPart({
 			Size = Vector3.new(20, 1, 20),
@@ -56,12 +57,6 @@ describe("GroundProbe", function()
 			Size = Vector3.new(20, thickness, 20),
 			CFrame = CFrame.new(center) * CFrame.Angles(0, 0, angle),
 		})
-	end
-
-	local function expectVector(actual, expected)
-		expect(actual.X).toBeCloseTo(expected.X, 3)
-		expect(actual.Y).toBeCloseTo(expected.Y, 3)
-		expect(actual.Z).toBeCloseTo(expected.Z, 3)
 	end
 
 	beforeEach(function()
@@ -111,7 +106,7 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(true)
 			expect(probe.CurrentFloorPart).toBe(floor)
-			expectVector(probe:GetFloorNormal(), Vector3.yAxis)
+			expectVector3CloseTo(probe:GetFloorNormal(), Vector3.yAxis)
 		end)
 
 		it("should include the skin width in the ground check distance", function()
@@ -195,7 +190,7 @@ describe("GroundProbe", function()
 		it("should update the floor normal when moving from a flat floor to a slope", function()
 			local floor = spawnFloor(-1.3)
 			probe:Update()
-			expectVector(probe:GetFloorNormal(), Vector3.yAxis)
+			expectVector3CloseTo(probe:GetFloorNormal(), Vector3.yAxis)
 
 			floor.Position = Vector3.new(0, -100, 0)
 			spawnSlab(Vector3.new(0, -1.4, 0), 30)

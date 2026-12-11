@@ -14,6 +14,8 @@ local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local SweepResolver = require(CollisionQueryFolder.SweepResolver)
 local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
+local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
+local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
 local tolerances = table.freeze({
 	GroundCheckDistance = 0.5,
@@ -57,14 +59,8 @@ describe("SweepResolver", function()
 		})
 	end
 
-	local function expectVector(actual, expected)
-		expect(actual.X).toBeCloseTo(expected.X, 3)
-		expect(actual.Y).toBeCloseTo(expected.Y, 3)
-		expect(actual.Z).toBeCloseTo(expected.Z, 3)
-	end
-
 	local function expectResolution(resolution, expectedDelta, expectedHitFloor, expectedHitWall)
-		expectVector(resolution.SafeDelta, expectedDelta)
+		expectVector3CloseTo(resolution.SafeDelta, expectedDelta)
 		expect(resolution.SurfaceHits.HitFloor).toBe(expectedHitFloor)
 		expect(resolution.SurfaceHits.HitWall).toBe(expectedHitWall)
 	end
@@ -156,7 +152,7 @@ describe("SweepResolver", function()
 
 			local resolution = resolver:Resolve(delta)
 
-			expectVector(resolution.SafeDelta, Vector3.new(0, 0.9, 0))
+			expectVector3CloseTo(resolution.SafeDelta, Vector3.new(0, 0.9, 0))
 			expect(resolution.SurfaceHits.HitCeiling).toBe(true)
 			expect(resolution.SurfaceHits.HitFloor).toBe(false)
 			expect(resolution.SurfaceHits.HitWall).toBe(false)

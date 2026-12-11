@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
+local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
 local describe = JestGlobals.describe
 local it = JestGlobals.it
@@ -11,12 +13,6 @@ local expect = JestGlobals.expect
 
 local PRECISION = 3
 local MIN_VOLUME_THICKNESS = 0.1
-
-local function expectVector3CloseTo(actual: Vector3, expected: Vector3)
-	expect(actual.X).toBeCloseTo(expected.X, PRECISION)
-	expect(actual.Y).toBeCloseTo(expected.Y, PRECISION)
-	expect(actual.Z).toBeCloseTo(expected.Z, PRECISION)
-end
 
 -- Verifies the invariants every fromRaycast result should satisfy, for any origin/direction.
 local function expectVolumeMatchesRay(record, origin: Vector3, direction: Vector3)
