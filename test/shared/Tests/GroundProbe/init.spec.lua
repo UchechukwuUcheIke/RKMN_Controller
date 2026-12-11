@@ -91,7 +91,7 @@ describe("GroundProbe", function()
 		it("should start in a not-grounded state", function()
 			expect(probe:IsGrounded()).toBe(false)
 			expect(probe.CurrentFloorPart).toBeNil()
-			expect(probe.FloorNormal == Vector3.zero).toBe(true)
+			expect(probe:GetFloorNormal() == Vector3.zero).toBe(true)
 		end)
 	end)
 
@@ -101,7 +101,7 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(false)
 			expect(probe.CurrentFloorPart).toBeNil()
-			expect(probe.FloorNormal == Vector3.zero).toBe(true)
+			expect(probe:GetFloorNormal() == Vector3.zero).toBe(true)
 		end)
 
 		it("should be grounded on a floor within check distance", function()
@@ -111,7 +111,7 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(true)
 			expect(probe.CurrentFloorPart).toBe(floor)
-			expectVector(probe.FloorNormal, Vector3.yAxis)
+			expectVector(probe:GetFloorNormal(), Vector3.yAxis)
 		end)
 
 		it("should include the skin width in the ground check distance", function()
@@ -140,8 +140,8 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(true)
 			expect(probe.CurrentFloorPart).toBe(slope)
-			expect(probe.FloorNormal.X).toBeCloseTo(-math.sin(math.rad(30)), 3)
-			expect(probe.FloorNormal.Y).toBeCloseTo(math.cos(math.rad(30)), 3)
+			expect(probe:GetFloorNormal().X).toBeCloseTo(-math.sin(math.rad(30)), 3)
+			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(30)), 3)
 		end)
 
 		it("should not be grounded on a slope steeper than the max slope angle", function()
@@ -151,7 +151,7 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(false)
 			expect(probe.CurrentFloorPart).toBeNil()
-			expect(probe.FloorNormal == Vector3.zero).toBe(true)
+			expect(probe:GetFloorNormal() == Vector3.zero).toBe(true)
 		end)
 
 		it("should ignore parts that belong to the character model", function()
@@ -175,7 +175,7 @@ describe("GroundProbe", function()
 			probe:Update()
 
 			expect(probe:IsGrounded()).toBe(false)
-			expect(probe.FloorNormal == Vector3.zero).toBe(true)
+			expect(probe:GetFloorNormal() == Vector3.zero).toBe(true)
 			expect(probe.CurrentFloorPart).toBeNil()
 		end)
 
@@ -195,13 +195,13 @@ describe("GroundProbe", function()
 		it("should update the floor normal when moving from a flat floor to a slope", function()
 			local floor = spawnFloor(-1.3)
 			probe:Update()
-			expectVector(probe.FloorNormal, Vector3.yAxis)
+			expectVector(probe:GetFloorNormal(), Vector3.yAxis)
 
 			floor.Position = Vector3.new(0, -100, 0)
 			spawnSlab(Vector3.new(0, -1.4, 0), 30)
 			probe:Update()
 
-			expect(probe.FloorNormal.Y).toBeCloseTo(math.cos(math.rad(30)), 3)
+			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(30)), 3)
 		end)
 	end)
 

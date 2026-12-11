@@ -14,7 +14,7 @@ type SlopeClassifier = SlopeClassifier.SlopeClassifier
 
 type GroundProbeData = {
 	CurrentFloorPart: BasePart?,
-	FloorNormal: Vector3,
+	_floorNormal: Vector3,
 	_isGrounded: boolean,
 	_world: WorldRoot,
 	_body: CollisionBody,
@@ -38,7 +38,7 @@ function GroundProbe.new(
 
 	local data: GroundProbeData = {
 		CurrentFloorPart = nil,
-		FloorNormal = Vector3.zero,
+		_floorNormal = Vector3.zero,
 		_isGrounded = false,
 		_world = world,
 		_body = body,
@@ -66,13 +66,13 @@ end
 
 function GroundProbe._markNotGrounded(self: GroundProbe): ()
 	self._isGrounded = false
-	self.FloorNormal = Vector3.zero
+	self._floorNormal = Vector3.zero
 	self.CurrentFloorPart = nil
 end
 
 function GroundProbe._markGrounded(self: GroundProbe, raycastResult: RaycastResult<BasePart>): ()
 	self._isGrounded = true
-	self.FloorNormal = raycastResult.Normal
+	self._floorNormal = raycastResult.Normal
 	self.CurrentFloorPart = raycastResult.Instance :: BasePart
 end
 
@@ -89,6 +89,10 @@ end
 
 function GroundProbe.IsGrounded(self: GroundProbe): boolean
 	return self._isGrounded
+end
+
+function GroundProbe.GetFloorNormal(self: GroundProbe): Vector3
+	return self._floorNormal
 end
 
 function GroundProbe.HasWalkableGroundAt(self: GroundProbe, offset: Vector3): boolean
