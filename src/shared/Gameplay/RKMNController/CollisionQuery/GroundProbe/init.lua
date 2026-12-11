@@ -67,6 +67,7 @@ end
 function GroundProbe._markNotGrounded(self: GroundProbe): ()
 	self._isGrounded = false
 	self.FloorNormal = Vector3.zero
+	self.CurrentFloorPart = nil
 end
 
 function GroundProbe._markGrounded(self: GroundProbe, raycastResult: RaycastResult<BasePart>): ()

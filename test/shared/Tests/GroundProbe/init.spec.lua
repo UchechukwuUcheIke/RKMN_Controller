@@ -176,7 +176,6 @@ describe("GroundProbe", function()
 
 			expect(probe:IsGrounded()).toBe(false)
 			expect(probe.FloorNormal == Vector3.zero).toBe(true)
-			-- NOTE: this currently fails: leaving the ground doesn't reset CurrentFloorPart
 			expect(probe.CurrentFloorPart).toBeNil()
 		end)
 
