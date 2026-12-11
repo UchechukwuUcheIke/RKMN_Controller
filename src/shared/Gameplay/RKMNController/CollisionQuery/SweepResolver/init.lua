@@ -51,22 +51,26 @@ function SweepResolver.new(
 	return setmetatable(data, SweepResolver)
 end
 
-function SweepResolver._clampToHit(
+function SweepResolver._calculateSafeDistanceDeltaBeforeHit(
 	self: SweepResolver,
-	castRecord: DiagnosticCastRecord,
 	velocityDelta: Vector3,
-	raycastResult: RaycastResult<BasePart>): SweepResolution
+	raycastResult: RaycastResult<BasePart>): Vector3
 
 	local safeDistance = math.max(raycastResult.Distance - self._tolerances.SkinWidth, 0)
-	local direction = velocityDelta.Unit
-	local safeDelta = direction * safeDistance
+	return velocityDelta.Unit * safeDistance
+end
+
+function SweepResolver._classifyHit(
+	self: SweepResolver,
+	velocityDelta: Vector3,
+	raycastResult: RaycastResult<BasePart>): SurfaceHits
 
 	local normal = raycastResult.Normal
 	local hitFloor = self._slopeClassifier:IsSurfaceWalkable(normal)
 	local hitCeiling = velocityDelta.Y > 0 and self._slopeClassifier:IsSurfaceCeiling(normal)
 	local hitWall = not hitFloor and not hitCeiling
 
-	return SweepResolution.new(castRecord, safeDelta, SurfaceHits.new(hitFloor, hitWall, hitCeiling))
+	return SurfaceHits.new(hitFloor, hitWall, hitCeiling)
 end
 
 function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, originOffset: Vector3): SweepResolution
@@ -91,7 +95,9 @@ function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, origi
 	end
 
 	local castRecord = DiagnosticCastRecord.fromBlockcast(true, origin, size, velocityDelta)
-	return self:_clampToHit(castRecord, velocityDelta, raycastResult)
+	local safeDistanceDelta = self:_calculateSafeDistanceDeltaBeforeHit(velocityDelta, raycastResult)
+	local surfaceHits = self:_classifyHit(velocityDelta, raycastResult)
+	return SweepResolution.new(castRecord, safeDistanceDelta, surfaceHits)
 end
 
 local function mergeResolutions(vertical: SweepResolution, horizontal: SweepResolution): SweepResolution

@@ -59,6 +59,10 @@ function CollisionBody.GetBodyCFrame(self: CollisionBody): CFrame
     return self._rootPart.CFrame * self._bodyOffset
 end
 
+function CollisionBody.GetBodyCenterPosition(self: CollisionBody): Vector3
+    return self:GetBodyCFrame().Position
+end
+
 function CollisionBody.GetHalfExtentAlongDirection(self: CollisionBody, direction: Vector3): number
     local localDirection = self:GetBodyCFrame():VectorToObjectSpace(direction)
     local halfSize = self._bodySize / 2

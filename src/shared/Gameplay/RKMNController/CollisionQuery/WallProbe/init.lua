@@ -51,7 +51,7 @@ end
 function WallProbe.CheckContact(self: WallProbe, direction: Direction): DiagnosticCastRecord
 	local halfWidth: number = self._body:GetHalfExtentAlongDirection(direction)
 	local castDistance: number = self._tolerances.WallCheckDistance + self._tolerances.SkinWidth
-	local origin: Vector3 = self._body:GetBodyCFrame().Position
+	local origin: Vector3 = self._body:GetBodyCenterPosition()
 
 	local rayOrigin: Vector3 = origin + direction * halfWidth
 	local raycastResult: RaycastResult<BasePart>? = self._world:Raycast(rayOrigin, direction * castDistance, self._raycastParams)

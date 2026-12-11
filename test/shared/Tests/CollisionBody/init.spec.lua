@@ -95,6 +95,16 @@ describe("CollisionBody", function()
         end)
     end)
 
+    describe("GetBodyCenterPosition", function()
+        it("follows the root part", function()
+            local body = CollisionBody.new(model)
+
+            rootPart.CFrame = CFrame.new(10, 20, 30)
+
+            expect(body:GetBodyCenterPosition()).toEqual(Vector3.new(10, 20, 30))
+        end)
+    end)
+
     describe("GetFootCFrame", function()
         it("sits at the bottom of the body", function()
             local body = CollisionBody.new(model)
