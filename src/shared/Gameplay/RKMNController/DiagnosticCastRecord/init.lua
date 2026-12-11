@@ -2,10 +2,9 @@
 local DiagnosticCastRecord = {}
 DiagnosticCastRecord.__index = DiagnosticCastRecord
 
-export type CastVolume = {
-    Size: Vector3,
-    CFrame: CFrame
-}
+local CastVolume = require(script.Parent.CastVolume)
+
+export type CastVolume = CastVolume.CastVolume
 
 type DiagnosticCastRecordData = {
     Success: boolean,
@@ -19,7 +18,7 @@ export type DiagnosticCastRecord = typeof(setmetatable(
     {} :: DiagnosticCastRecordPrototype
 ))
 
-function DiagnosticCastRecord.new(success: boolean, castVolume): DiagnosticCastRecord
+function DiagnosticCastRecord.new(success: boolean, castVolume: CastVolume): DiagnosticCastRecord
     local data = {
         Success = success,
         CastVolume = castVolume,
@@ -30,43 +29,13 @@ function DiagnosticCastRecord.new(success: boolean, castVolume): DiagnosticCastR
     return self
 end
 
-local function getCastVolumeFromRaycast(origin: Vector3, direction: Vector3): CastVolume
-    local endPosition: Vector3 = origin + direction
-    local distance = direction.Magnitude
-    local size: Vector3 = Vector3.new(0.2, 0.2, distance)
-    local cframe: CFrame = CFrame.lookAt(origin, endPosition) * CFrame.new(0, 0, -distance / 2)
-
-    local castVolume: CastVolume = {
-        Size = size,
-        CFrame = cframe,
-    }
-
-    return castVolume
-end
-
-
 function DiagnosticCastRecord.fromRaycast(success: boolean, origin: Vector3, direction: Vector3): DiagnosticCastRecord
-    local castVolume: CastVolume = getCastVolumeFromRaycast(origin, direction)
+    local castVolume: CastVolume = CastVolume.fromRaycast(origin, direction)
     return DiagnosticCastRecord.new(success, castVolume)
 end
 
-local function getCastVolumeFromBlockcast(origin: CFrame, size: Vector3, direction: Vector3): CastVolume
-    local localDir = origin:VectorToObjectSpace(direction)
-    local sweptSize = size + Vector3.new(
-        math.abs(localDir.X),
-        math.abs(localDir.Y),
-        math.abs(localDir.Z)
-    )
-
-    local castVolume: CastVolume = {
-        Size = sweptSize,
-        CFrame = origin + direction / 2,
-    }
-    return castVolume
-end
-
 function DiagnosticCastRecord.fromBlockcast(success: boolean, origin: CFrame, size: Vector3, direction: Vector3): DiagnosticCastRecord
-    local castVolume: CastVolume = getCastVolumeFromBlockcast(origin, size, direction)
+    local castVolume: CastVolume = CastVolume.fromBlockcast(origin, size, direction)
     return DiagnosticCastRecord.new(success, castVolume)
 end
 
