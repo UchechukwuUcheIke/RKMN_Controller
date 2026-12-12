@@ -17,8 +17,8 @@ local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
 local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
 local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
-local FOOT_SIZE = Vector3.new(0.2, 0.1, 0.2)
-local FOOT_OFFSET = CFrame.new(0, -0.95, 0)
+const FOOT_SIZE = Vector3.new(0.2, 0.1, 0.2)
+const FOOT_OFFSET = CFrame.new(0, -0.95, 0)
 
 local function buildFootStub(character)
 	local rootPart = character.PrimaryPart
@@ -45,6 +45,26 @@ local tolerances = table.freeze({
 	SkinWidth = 0.1,
 	MaxSlopeAngle = 45,
 })
+
+const FOOT_BOTTOM_Y = FOOT_OFFSET.Y - FOOT_SIZE.Y / 2
+
+const GAP_IN_RANGE = 0.3
+const GAP_LOWER = 0.4
+const GAP_INSIDE_SKIN_WIDTH = tolerances.GroundCheckDistance + tolerances.SkinWidth / 2
+const GAP_BEYOND_SKIN_WIDTH = tolerances.GroundCheckDistance + tolerances.SkinWidth + 0.1
+
+const WALKABLE_SLOPE_DEGREES = 30
+const STEEP_SLOPE_DEGREES = 70
+
+const FAR_BELOW_Y = -100
+const OFFSET_PAST_FLOOR_EDGE = 15
+const NORMAL_PRECISION = 3
+
+const ACCESSORY_SIZE = Vector3.new(4, 1, 4)
+
+local function surfaceBelowFoot(gap: number): number
+	return FOOT_BOTTOM_Y - gap
+end
 
 describe("GroundProbe", function()
 	local world
@@ -89,7 +109,7 @@ describe("GroundProbe", function()
 		end)
 
 		it("should be grounded on a floor within check distance", function()
-			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 
 			probe:Update()
 
@@ -99,8 +119,7 @@ describe("GroundProbe", function()
 		end)
 
 		it("should include the skin width in the ground check distance", function()
-			-- Gap of 0.55: beyond GroundCheckDistance (0.5) but inside GroundCheckDistance + SkinWidth (0.6)
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.55)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_INSIDE_SKIN_WIDTH))
 
 			probe:Update()
 
@@ -108,8 +127,7 @@ describe("GroundProbe", function()
 		end)
 
 		it("should not be grounded when the floor is beyond check distance plus skin width", function()
-			-- Gap of 0.7 > 0.6
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.7)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_BEYOND_SKIN_WIDTH))
 
 			probe:Update()
 
@@ -118,18 +136,18 @@ describe("GroundProbe", function()
 		end)
 
 		it("should be grounded on a slope below the max slope angle", function()
-			local slope = WorldFixtures.spawnSlab(world, Vector3.new(0, -1.4, 0), 30)
+			local slope = WorldFixtures.spawnSlab(world, Vector3.new(0, surfaceBelowFoot(GAP_LOWER), 0), WALKABLE_SLOPE_DEGREES)
 
 			probe:Update()
 
 			expect(probe:IsGrounded()).toBe(true)
 			expect(probe.CurrentFloorPart).toBe(slope)
-			expect(probe:GetFloorNormal().X).toBeCloseTo(-math.sin(math.rad(30)), 3)
-			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(30)), 3)
+			expect(probe:GetFloorNormal().X).toBeCloseTo(-math.sin(math.rad(WALKABLE_SLOPE_DEGREES)), NORMAL_PRECISION)
+			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(WALKABLE_SLOPE_DEGREES)), NORMAL_PRECISION)
 		end)
 
 		it("should not be grounded on a slope steeper than the max slope angle", function()
-			WorldFixtures.spawnSlab(world, Vector3.new(0, -1.4, 0), 70)
+			WorldFixtures.spawnSlab(world, Vector3.new(0, surfaceBelowFoot(GAP_LOWER), 0), STEEP_SLOPE_DEGREES)
 
 			probe:Update()
 
@@ -140,8 +158,8 @@ describe("GroundProbe", function()
 
 		it("should ignore parts that belong to the character model", function()
 			local accessory = world:SpawnPart({
-				Size = Vector3.new(4, 1, 4),
-				Position = Vector3.new(0, -1.8, 0), -- top at -1.3, would be in range
+				Size = ACCESSORY_SIZE,
+				Position = Vector3.new(0, surfaceBelowFoot(GAP_IN_RANGE) - ACCESSORY_SIZE.Y / 2, 0),
 			})
 			accessory.Parent = character
 
@@ -151,11 +169,11 @@ describe("GroundProbe", function()
 		end)
 
 		it("should clear grounded state when the floor goes away", function()
-			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 			probe:Update()
 			expect(probe:IsGrounded()).toBe(true)
 
-			floor.Position = Vector3.new(0, -100, 0)
+			floor.Position = Vector3.new(0, FAR_BELOW_Y, 0)
 			probe:Update()
 
 			expect(probe:IsGrounded()).toBe(false)
@@ -164,12 +182,12 @@ describe("GroundProbe", function()
 		end)
 
 		it("should track a new floor part when the floor changes", function()
-			local platformA = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			local platformA = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 			probe:Update()
 			expect(probe.CurrentFloorPart).toBe(platformA)
 
-			platformA.Position = Vector3.new(0, -100, 0)
-			local platformB = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.4)
+			platformA.Position = Vector3.new(0, FAR_BELOW_Y, 0)
+			local platformB = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_LOWER))
 			probe:Update()
 
 			expect(probe:IsGrounded()).toBe(true)
@@ -177,39 +195,39 @@ describe("GroundProbe", function()
 		end)
 
 		it("should update the floor normal when moving from a flat floor to a slope", function()
-			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			local floor = WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 			probe:Update()
 			expectVector3CloseTo(probe:GetFloorNormal(), Vector3.yAxis)
 
-			floor.Position = Vector3.new(0, -100, 0)
-			WorldFixtures.spawnSlab(world, Vector3.new(0, -1.4, 0), 30)
+			floor.Position = Vector3.new(0, FAR_BELOW_Y, 0)
+			WorldFixtures.spawnSlab(world, Vector3.new(0, surfaceBelowFoot(GAP_LOWER), 0), WALKABLE_SLOPE_DEGREES)
 			probe:Update()
 
-			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(30)), 3)
+			expect(probe:GetFloorNormal().Y).toBeCloseTo(math.cos(math.rad(WALKABLE_SLOPE_DEGREES)), NORMAL_PRECISION)
 		end)
 	end)
 
 	describe("HasWalkableGroundAt", function()
 		it("should find ground directly below with a zero offset", function()
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 
 			expect(probe:HasWalkableGroundAt(Vector3.zero)).toBe(true)
 		end)
 
 		it("should not find ground past the edge of the floor", function()
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3) -- spans x in [-10, 10]
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 
-			expect(probe:HasWalkableGroundAt(Vector3.new(15, 0, 0))).toBe(false)
+			expect(probe:HasWalkableGroundAt(Vector3.new(OFFSET_PAST_FLOOR_EDGE, 0, 0))).toBe(false)
 		end)
 
 		it("should not find ground on a too-steep slope", function()
-			WorldFixtures.spawnSlab(world, Vector3.new(0, -1.4, 0), 70)
+			WorldFixtures.spawnSlab(world, Vector3.new(0, surfaceBelowFoot(GAP_LOWER), 0), STEEP_SLOPE_DEGREES)
 
 			expect(probe:HasWalkableGroundAt(Vector3.zero)).toBe(false)
 		end)
 
 		it("should not change the probe's grounded state", function()
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 
 			probe:HasWalkableGroundAt(Vector3.zero)
 
@@ -220,7 +238,7 @@ describe("GroundProbe", function()
 
 	describe("Reset", function()
 		it("should clear the current floor part", function()
-			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, surfaceBelowFoot(GAP_IN_RANGE))
 			probe:Update()
 			expect(probe.CurrentFloorPart).toBeDefined()
 
