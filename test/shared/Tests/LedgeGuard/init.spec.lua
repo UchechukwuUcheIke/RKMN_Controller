@@ -9,6 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local WorldFixtures = require(ReplicatedStorage.Tests.TestUtils.WorldFixtures)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local LedgeGuard = require(CollisionQueryFolder.LedgeGuard)
@@ -38,14 +39,6 @@ describe("LedgeGuard", function()
 		return body
 	end
 
-	-- Flat floor spanning x in [-10, 10], top face at `topY`
-	local function spawnFloor(topY)
-		return world:SpawnPart({
-			Size = Vector3.new(20, 1, 20),
-			Position = Vector3.new(0, topY - 0.5, 0),
-		})
-	end
-
 	local function makeResolution(safeDelta)
 		local castRecord = DiagnosticCastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
 		return SweepResolution.new(castRecord, safeDelta, SurfaceHits.new())
@@ -53,7 +46,7 @@ describe("LedgeGuard", function()
 
 	beforeEach(function()
 		world = MockWorld.new()
-		character = world:SpawnCharacter()
+		character = WorldFixtures.spawnCharacter(world)
 
 		local raycastParams = RaycastParams.new()
 		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -77,7 +70,7 @@ describe("LedgeGuard", function()
 
 	describe("Apply", function()
 		it("should return the resolution unchanged while disabled", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			local resolution = makeResolution(Vector3.new(15, 0, 0))
 
@@ -92,7 +85,7 @@ describe("LedgeGuard", function()
 		end)
 
 		it("should return the resolution unchanged when ground continues under the move", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
 			local resolution = makeResolution(Vector3.new(3, 0, 0))
@@ -101,7 +94,7 @@ describe("LedgeGuard", function()
 		end)
 
 		it("should return the resolution unchanged for a purely vertical move", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
 			local resolution = makeResolution(Vector3.new(0, 3, 0))
@@ -110,7 +103,7 @@ describe("LedgeGuard", function()
 		end)
 
 		it("should clamp the horizontal delta and flag HitLedge when the move leaves the ground", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
 
@@ -123,7 +116,7 @@ describe("LedgeGuard", function()
 		end)
 
 		it("should keep the other surface hits when flagging HitLedge", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
 			local castRecord = DiagnosticCastRecord.fromBlockcast(true, CFrame.new(), Vector3.one, Vector3.new(15, 0, 0))
@@ -138,7 +131,7 @@ describe("LedgeGuard", function()
 
 	describe("SetEnabled", function()
 		it("should stop clamping once disabled again", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
 			guard:SetEnabled(false)

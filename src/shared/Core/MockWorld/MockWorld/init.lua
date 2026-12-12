@@ -64,22 +64,9 @@ function MockWorld.new(): MockWorld
 end
 
 function MockWorld.SpawnPart(self: MockWorld, properties: Properties?): Part    
-    local part: Part = self:_spawnInstance("Part", properties) :: Part
+    local part: Part = self:SpawnInstance("Part", properties) :: Part
     part.Anchored = true
     return part
-end
-
-function MockWorld.SpawnCharacter(self: MockWorld): Model
-    local characterModel: Model = self:_spawnInstance("Model") :: Model
-    local properties: Properties = { Size = Vector3.new(2, 2, 1) }
-    local humanoidRootPart = self:_spawnHumanoidRootPart(properties)
-    humanoidRootPart.Parent = characterModel
-    characterModel.PrimaryPart = humanoidRootPart
-    
-    local humanoid = self:_spawnInstance("Humanoid")
-    humanoid.Parent = characterModel
-    
-    return characterModel
 end
 
 function MockWorld.Clear(self: MockWorld): ()
@@ -90,12 +77,6 @@ function MockWorld.Destroy(self: MockWorld): ()
     if self._surface_part then
         self._surface_part:Destroy()
     end
-end
-
-function MockWorld._spawnHumanoidRootPart(self: MockWorld, properties: Properties): Part
-    local humanoidRootPart = self:SpawnPart(properties)
-    humanoidRootPart.Name = "HumanoidRootPart"
-    return humanoidRootPart
 end
 
 local function setInstanceProperties(instance: Instance, properties: Properties): ()
@@ -114,7 +95,7 @@ function MockWorld._addInstanceToWorld(self: MockWorld, instance: Instance): ()
     instance.Parent = self._world
 end
 
-function MockWorld._spawnInstance(self: MockWorld, className: string, properties: Properties?): Instance
+function MockWorld.SpawnInstance(self: MockWorld, className: string, properties: Properties?): Instance
     local instance: Instance = Instance.new(className)
     
     if properties then

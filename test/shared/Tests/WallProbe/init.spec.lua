@@ -9,6 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local WorldFixtures = require(ReplicatedStorage.Tests.TestUtils.WorldFixtures)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local WallProbe = require(CollisionQueryFolder.WallProbe)
@@ -28,28 +29,6 @@ describe("WallProbe", function()
 	local character
 	local probe
 
-	-- Wall whose face nearest the character is at x = faceX (extends away from origin)
-	local function spawnWall(faceX)
-		local sign = if faceX >= 0 then 1 else -1
-		return world:SpawnPart({
-			Size = Vector3.new(1, 10, 10),
-			Position = Vector3.new(faceX + sign * 0.5, 0, 0),
-		})
-	end
-
-	-- Slab tilted about Z whose top face passes through `surfacePoint`.
-	local function spawnSlab(surfacePoint, angleDegrees)
-		local angle = math.rad(angleDegrees)
-		local thickness = 1
-		local normal = Vector3.new(-math.sin(angle), math.cos(angle), 0)
-		local center = surfacePoint - normal * (thickness / 2)
-
-		return world:SpawnPart({
-			Size = Vector3.new(20, thickness, 20),
-			CFrame = CFrame.new(center) * CFrame.Angles(0, 0, angle),
-		})
-	end
-
 	-- CheckContact returns a DiagnosticCastRecord, not a boolean;
 	-- the contact result lives in its Success field.
 	local function hasContact(castRecord)
@@ -58,7 +37,7 @@ describe("WallProbe", function()
 
 	beforeEach(function()
 		world = MockWorld.new()
-		character = world:SpawnCharacter()
+		character = WorldFixtures.spawnCharacter(world)
 
 		local raycastParams = RaycastParams.new()
 		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -88,58 +67,58 @@ describe("WallProbe", function()
 		end)
 
 		it("should detect a wall on the right", function()
-			spawnWall(1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(true)
 		end)
 
 		it("should detect a wall on the left", function()
-			spawnWall(-1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, -1.3)
 
 			expect(hasContact(probe:CheckContact(Direction.Left))).toBe(true)
 		end)
 
 		it("should only check the requested direction", function()
-			spawnWall(1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 
 			expect(hasContact(probe:CheckContact(Direction.Left))).toBe(false)
 		end)
 
 		it("should return no contact when the wall is beyond check distance", function()
-			spawnWall(3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 3)
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(false)
 		end)
 
 		it("should include the skin width in the wall check distance", function()
 			-- Gap of 0.55 from the ray origin: beyond WallCheckDistance (0.5), inside +SkinWidth (0.6)
-			spawnWall(1.55)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.55)
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(true)
 		end)
 
 		it("should return no contact for Direction.None", function()
-			spawnWall(1.3)
-			spawnWall(-1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, -1.3)
 
 			expect(hasContact(probe:CheckContact(Direction.None))).toBe(false)
 		end)
 
 		it("should not treat a walkable slope as a wall", function()
 			-- Gentle slope whose top face crosses the +X ray at x = 1.3
-			spawnSlab(Vector3.new(1.3, 0, 0), 30)
+			WorldFixtures.spawnSlab(world, Vector3.new(1.3, 0, 0), 30)
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(false)
 		end)
 
 		it("should treat a too-steep slope as a wall", function()
-			spawnSlab(Vector3.new(1.3, 0, 0), 70)
+			WorldFixtures.spawnSlab(world, Vector3.new(1.3, 0, 0), 70)
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(true)
 		end)
 
 		it("should ignore parts that belong to the character model", function()
-			local accessory = spawnWall(1.3)
+			local accessory = WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 			accessory.Parent = character
 
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(false)

@@ -9,6 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local WorldFixtures = require(ReplicatedStorage.Tests.TestUtils.WorldFixtures)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
@@ -28,24 +29,9 @@ describe("CollisionQueryFacade", function()
 	local body
 	local query
 
-	local function spawnFloor(topY)
-		return world:SpawnPart({
-			Size = Vector3.new(20, 1, 20),
-			Position = Vector3.new(0, topY - 0.5, 0),
-		})
-	end
-
-	local function spawnWall(faceX)
-		local sign = if faceX >= 0 then 1 else -1
-		return world:SpawnPart({
-			Size = Vector3.new(1, 10, 10),
-			Position = Vector3.new(faceX + sign * 0.5, 0, 0),
-		})
-	end
-
 	beforeEach(function()
 		world = MockWorld.new()
-		character = world:SpawnCharacter()
+		character = WorldFixtures.spawnCharacter(world)
 		body = CollisionBody.new(character)
 		body._footSize = Vector3.new(0.2, 0.1, 0.2)
 		query = CollisionQueryFacade.new(world, character, body, tolerances)
@@ -76,7 +62,7 @@ describe("CollisionQueryFacade", function()
 		end)
 
 		it("should become grounded after UpdateState with a floor below", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 
 			query:UpdateState()
 
@@ -86,7 +72,7 @@ describe("CollisionQueryFacade", function()
 
 	describe("CheckWallContact", function()
 		it("should report contact with a nearby wall", function()
-			spawnWall(1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 
 			expect(query:CheckWallContact(Direction.Right).Success).toBe(true)
 		end)
@@ -94,7 +80,7 @@ describe("CollisionQueryFacade", function()
 
 	describe("GetSweepResolution", function()
 		it("should stop short of a wall", function()
-			spawnWall(2)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 2)
 
 			local resolution = query:GetSweepResolution(Vector3.new(3, 0, 0))
 
@@ -111,7 +97,7 @@ describe("CollisionQueryFacade", function()
 		end)
 
 		it("should only apply the ledge guard once enabled", function()
-			spawnFloor(-1.3)
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			query:UpdateState()
 
 			local unguarded = query:GetSweepResolution(Vector3.new(15, 0, 0))

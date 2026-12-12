@@ -9,6 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
+local WorldFixtures = require(ReplicatedStorage.Tests.TestUtils.WorldFixtures)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local SweepResolver = require(CollisionQueryFolder.SweepResolver)
@@ -29,36 +30,6 @@ describe("SweepResolver", function()
 	local character
 	local resolver
 
-	-- Flat floor whose top face is at `topY`
-	local function spawnFloor(topY)
-		return world:SpawnPart({
-			Size = Vector3.new(20, 1, 20),
-			Position = Vector3.new(0, topY - 0.5, 0),
-		})
-	end
-
-	-- Wall whose face nearest the character is at x = faceX (extends away from origin)
-	local function spawnWall(faceX)
-		local sign = if faceX >= 0 then 1 else -1
-		return world:SpawnPart({
-			Size = Vector3.new(1, 10, 10),
-			Position = Vector3.new(faceX + sign * 0.5, 0, 0),
-		})
-	end
-
-	-- Slab tilted about Z whose top face passes through `surfacePoint`.
-	local function spawnSlab(surfacePoint, angleDegrees)
-		local angle = math.rad(angleDegrees)
-		local thickness = 1
-		local normal = Vector3.new(-math.sin(angle), math.cos(angle), 0)
-		local center = surfacePoint - normal * (thickness / 2)
-
-		return world:SpawnPart({
-			Size = Vector3.new(20, thickness, 20),
-			CFrame = CFrame.new(center) * CFrame.Angles(0, 0, angle),
-		})
-	end
-
 	local function expectResolution(resolution, expectedDelta, expectedHitFloor, expectedHitWall)
 		expectVector3CloseTo(resolution.SafeDelta, expectedDelta)
 		expect(resolution.SurfaceHits.HitFloor).toBe(expectedHitFloor)
@@ -67,7 +38,7 @@ describe("SweepResolver", function()
 
 	beforeEach(function()
 		world = MockWorld.new()
-		character = world:SpawnCharacter()
+		character = WorldFixtures.spawnCharacter(world)
 
 		local raycastParams = RaycastParams.new()
 		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -90,7 +61,7 @@ describe("SweepResolver", function()
 
 	describe("Resolve", function()
 		it("should return the default resolution for a zero delta", function()
-			spawnWall(1.3)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 
 			local resolution = resolver:Resolve(Vector3.zero)
 
@@ -106,7 +77,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should pass the full delta through when the obstacle is out of reach", function()
-			spawnWall(6) -- 5 studs of gap, sweeping only 1
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 6) -- 5 studs of gap, sweeping only 1
 			local delta = Vector3.new(1, 0, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -115,7 +86,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should stop short of a wall by the skin width and flag HitWall", function()
-			spawnWall(2) -- hitbox face at x = 1 -> 1 stud of gap
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 2) -- hitbox face at x = 1 -> 1 stud of gap
 			local delta = Vector3.new(3, 0, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -125,7 +96,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should stop short of a wall on the left side", function()
-			spawnWall(-2)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, -2)
 			local delta = Vector3.new(-3, 0, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -134,7 +105,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should stop short of a floor by the skin width and flag HitFloor", function()
-			spawnFloor(-2) -- hitbox bottom at y = -1 -> 1 stud of gap
+			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -2) -- hitbox bottom at y = -1 -> 1 stud of gap
 			local delta = Vector3.new(0, -3, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -159,7 +130,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should flag HitFloor when sweeping down onto a walkable slope", function()
-			spawnSlab(Vector3.new(0, -2, 0), 30)
+			WorldFixtures.spawnSlab(world, Vector3.new(0, -2, 0), 30)
 			local delta = Vector3.new(0, -3, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -171,7 +142,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should flag HitWall when sweeping down onto a too-steep slope", function()
-			spawnSlab(Vector3.new(0, -2, 0), 70)
+			WorldFixtures.spawnSlab(world, Vector3.new(0, -2, 0), 70)
 			local delta = Vector3.new(0, -3, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -181,7 +152,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should not move when the gap is smaller than the skin width", function()
-			spawnWall(1.05) -- 0.05 gap < 0.1 skin
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.05) -- 0.05 gap < 0.1 skin
 			local delta = Vector3.new(1, 0, 0)
 
 			local resolution = resolver:Resolve(delta)
@@ -190,7 +161,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should clamp along the direction of travel for diagonal deltas", function()
-			spawnWall(2)
+			WorldFixtures.spawnWallWithNearFaceAtX(world, 2)
 			local delta = Vector3.new(3, 0, 3)
 
 			local resolution = resolver:Resolve(delta)
@@ -203,7 +174,7 @@ describe("SweepResolver", function()
 		end)
 
 		it("should ignore parts that belong to the character model", function()
-			local accessory = spawnWall(2)
+			local accessory = WorldFixtures.spawnWallWithNearFaceAtX(world, 2)
 			accessory.Parent = character
 			local delta = Vector3.new(3, 0, 0)
 

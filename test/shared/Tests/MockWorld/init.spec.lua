@@ -38,22 +38,16 @@ describe("MockWorld Class", function()
         expect(part.Position).toEqual(expectedPosition)
     end)
 
-    it("should spawn a fully rigged character dummy", function()
-        local character = world:SpawnCharacter()
+    it("should spawn an instance of the given class inside the world", function()
+        local model = world:SpawnInstance("Model")
 
-        expect(character).toBeDefined()
-        expect(character.ClassName).toBe("Model")
-
-        expect(character.PrimaryPart).toBeDefined()
-        expect(character.PrimaryPart.Name).toBe("HumanoidRootPart")
-
-        local humanoid = character:FindFirstChildOfClass("Humanoid")
-        expect(humanoid).toBeDefined()
+        expect(model.ClassName).toBe("Model")
+        expect(#world:GetChildren()).toBe(1)
     end)
 
     it("should clear all spawned instances", function()
         world:SpawnPart()
-        world:SpawnCharacter()
+        world:SpawnInstance("Model")
 
         expect(#world:GetChildren()).toBeGreaterThan(0)
 
