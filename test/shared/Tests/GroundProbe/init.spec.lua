@@ -14,17 +14,29 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFolder = RKMNControllerFolder.CollisionQuery
 local GroundProbe = require(CollisionQueryFolder.GroundProbe)
 local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
-local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
 local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
-local function makeBody(character)
-	local body = CollisionBody.new(character)
+local FOOT_SIZE = Vector3.new(0.2, 0.1, 0.2)
+local FOOT_OFFSET = CFrame.new(0, -0.95, 0)
 
-	-- Narrow foot at the bottom of the body, so slopes under it do not overlap the foot box
-	body._footSize = Vector3.new(0.2, 0.1, 0.2)
+local function buildFootStub(character)
+	local rootPart = character.PrimaryPart
+	return {
+		GetFootCFrame = function()
+			return rootPart.CFrame * FOOT_OFFSET
+		end,
+		GetFootSize = function()
+			return FOOT_SIZE
+		end,
+	}
+end
 
-	return body
+local function buildRaycastParams(character: Model)
+	local raycastParams = RaycastParams.new()
+	raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+	raycastParams.FilterDescendantsInstances = { character }
+	return raycastParams
 end
 
 local tolerances = table.freeze({
@@ -42,14 +54,11 @@ describe("GroundProbe", function()
 	beforeEach(function()
 		world = MockWorld.new()
 		character = WorldFixtures.spawnCharacter(world)
-
-		local raycastParams = RaycastParams.new()
-		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
-		raycastParams.FilterDescendantsInstances = { character }
+		local raycastParams = buildRaycastParams(character)
 
 		probe = GroundProbe.new(
 			world,
-			makeBody(character),
+			buildFootStub(character),
 			tolerances,
 			SlopeClassifier.new(tolerances.MaxSlopeAngle),
 			raycastParams
