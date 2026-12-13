@@ -78,7 +78,7 @@ function CollisionQueryFacade.UpdateState(self: CollisionQueryFacade): ()
 end
 
 function CollisionQueryFacade.IsGrounded(self: CollisionQueryFacade): boolean
-	return self._groundProbe:IsGrounded()
+	return self._groundProbe:IsCharacterGrounded()
 end
 
 function CollisionQueryFacade.CheckWallContact(self: CollisionQueryFacade, direction: Direction): DiagnosticCastRecord

@@ -39,7 +39,7 @@ function LedgeGuard.SetEnabled(self: LedgeGuard, enabled: boolean): ()
 end
 
 function LedgeGuard._isActive(self: LedgeGuard): boolean
-	return self._isEnabled and self._groundProbe:IsGrounded()
+	return self._isEnabled and self._groundProbe:IsCharacterGrounded()
 end
 
 function LedgeGuard._findSupportedFraction(self: LedgeGuard, horizontal: Vector3): number

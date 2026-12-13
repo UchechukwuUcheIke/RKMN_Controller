@@ -87,7 +87,7 @@ function GroundProbe.Update(self: GroundProbe): ()
 	self:_markGrounded(raycastResult)
 end
 
-function GroundProbe.IsGrounded(self: GroundProbe): boolean
+function GroundProbe.IsCharacterGrounded(self: GroundProbe): boolean
 	return self._isGrounded
 end
 
