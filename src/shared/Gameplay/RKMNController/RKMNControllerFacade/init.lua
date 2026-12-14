@@ -80,6 +80,10 @@ function RKMNControllerFacade.Reset(self: RKMNControllerFacade): ()
 	self.TimerRegistry:FlushAll()
 end
 
+function RKMNControllerFacade.Stun(self: RKMNControllerFacade): ()
+	self.MovementStateMachine:ChangeState(MovementState.Stun)
+end
+
 function RKMNControllerFacade.RespawnAt(self: RKMNControllerFacade, position: Vector3): ()
 	self:Reset()
 	self.PhysicsResolver:TeleportTo(position)

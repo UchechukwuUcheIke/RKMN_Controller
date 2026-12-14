@@ -13,6 +13,7 @@ local KinematicSimulation = require(GameplayFolder.KinematicSimulation)
 local PauseRequester = require(GameplayFolder.Pause.PauseRequester)
 local PlayerCharacter = require(GameplayFolder.Player.PlayerCharacter)
 local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
+local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
 local RKMNCameraFacade = require(GameplayFolder.RKMNCamera.RKMNCameraFacade)
 local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControllerFacade)
 local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
@@ -40,6 +41,7 @@ type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type PauseRequester = PauseRequester.PauseRequester
 type PlayerCharacter = PlayerCharacter.PlayerCharacter
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
+type InvincibilityBlink = InvincibilityBlink.InvincibilityBlink
 type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
@@ -122,6 +124,12 @@ local function buildHurtbox(dependencies: PlayerBuilderDependencies, character: 
 	)
 end
 
+local function buildBlink(character: Model, hurtbox: PlayerHurtbox): InvincibilityBlink
+	return InvincibilityBlink.new(character, function()
+		return hurtbox:IsInvincible()
+	end)
+end
+
 local function buildRespawn(
 	dependencies: PlayerBuilderDependencies,
 	character: Model,
@@ -184,6 +192,9 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 	local checkpoints = buildCheckpointDetector(dependencies.CheckpointTracker, character)
 	local deathCutscene = buildDeathCutscene(dependencies, character)
 	local hurtbox = buildHurtbox(dependencies, character)
+	hurtbox.Hurt:Connect(function()
+		controller:Stun()
+	end)
 	local respawn =
 		buildRespawn(dependencies, character, controller, dialogue, checkpoints, deathCutscene, hurtbox)
 	presentDeaths(respawn, deathCutscene)
@@ -195,6 +206,7 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		Checkpoints = checkpoints,
 		Hurtbox = hurtbox,
 		Respawn = respawn,
+		Blink = buildBlink(character, hurtbox),
 		DeathCutscene = deathCutscene,
 	})
 end

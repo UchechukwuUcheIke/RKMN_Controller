@@ -3,6 +3,7 @@ local BaseState = require(RKMNControllerFolder.BaseState)
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
 local TimerID = require(RKMNControllerFolder.TimerIDs)
 local StateMachine = require(RKMNControllerFolder.StateMachine)
+local MovementConfig = require(RKMNControllerFolder.MovementConfig)
 
 local StunState = setmetatable({}, BaseState)
 StunState.__index = StunState
@@ -14,35 +15,42 @@ export type StunState = BaseState
 function StunState.new(): StunState
     local base = BaseState.new(MovementStateID.Stun) :: BaseState
     local self = setmetatable(base, StunState)
-	return self :: StunState
+    return self :: StunState
 end
 
-local function beginStun(stateMachine: StateMachine): ()
-    stateMachine.Context.Input:SetEnabled(false)
-    stateMachine.Context.Timers:StartTimer(TimerID.Stun)
+function StunState.OnEnter(self: StunState, stateMachine: StateMachine): ()
+    local context = stateMachine.Context
+    context.TimerRegistry:StartTimer(TimerID.Stun, MovementConfig.StunDuration)
+    context.PhysicsResolver:CutRise()
 end
 
-function StunState.onEnter(self: StunState, stateMachine: StateMachine): ()
-	beginStun(stateMachine)
-end
-
-local function attemptExitStunState(stateMachine: StateMachine, dt: number): ()
-    local hasStunExpired: boolean = stateMachine.Context.Timers:IsComplete(TimerID.Stun)
-    if hasStunExpired then
-        stateMachine:ChangeState(MovementStateID.Idle)
+local function attemptExitStunState(stateMachine: StateMachine): boolean
+    local context = stateMachine.Context
+    if not context.TimerRegistry:IsComplete(TimerID.Stun) then
+        return false
     end
+
+    local nextStateId = if context.CollisionQuery:IsGrounded() then MovementStateID.Idle else MovementStateID.Freefall
+    stateMachine:ChangeState(nextStateId)
+    return true
+end
+
+local function driveKnockback(stateMachine: StateMachine): ()
+    local physicsResolver = stateMachine.Context.PhysicsResolver
+    local facing = physicsResolver:GetFacingDirection()
+    physicsResolver:SetTargetXVelocity(-facing.X * MovementConfig.KnockbackSpeed, facing)
 end
 
 function StunState.OnStep(self: StunState, stateMachine: StateMachine, dt: number): ()
-	attemptExitStunState(stateMachine, dt)
-end
+    if attemptExitStunState(stateMachine) then
+        return
+    end
 
-local function restorePlayerControls(stateMachine: StateMachine): ()
-    stateMachine.Context.Input:SetEnabled(true)
+    driveKnockback(stateMachine)
 end
 
 function StunState.OnExit(self: StunState, stateMachine: StateMachine): ()
-    restorePlayerControls(stateMachine)
+    stateMachine.Context.TimerRegistry:Cancel(TimerID.Stun)
 end
 
 table.freeze(StunState)

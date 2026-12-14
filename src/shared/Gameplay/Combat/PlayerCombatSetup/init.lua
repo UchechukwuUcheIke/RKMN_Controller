@@ -6,6 +6,7 @@ local DataFolder = CombatFolder.Data
 local WeaponFolder = CombatFolder.Weapon
 local CombatSimulation = require(CombatFolder.CombatSimulation)
 local XBuster = require(WeaponFolder.XBuster)
+local MovementStateID = require(ReplicatedStorage.Gameplay.RKMNController.MovementStateIDs)
 local RKMNControllerFacade = require(ReplicatedStorage.Gameplay.RKMNController.RKMNControllerFacade)
 local Team = require(DataFolder.Team)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
@@ -56,12 +57,17 @@ function PlayerCombatSetup.Setup(
 		weapon:ReleaseTrigger()
 	end)
 
+	local stateConnection = controller.MovementStateMachine.OnStateChanged:Connect(function(stateId: string)
+		weapon:SetEnabled(stateId ~= MovementStateID.Stun)
+	end)
+
 	local combat: PlayerCombat
 	combat = {
 		Weapon = weapon,
 		Destroy = function()
 			pressConnection:Disconnect()
 			releaseConnection:Disconnect()
+			stateConnection:Disconnect()
 			simulation.Weapons:Unregister(weapon)
 		end,
 	}

@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameplayFolder = ReplicatedStorage.Gameplay
 local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
 local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
+local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
 local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
@@ -12,6 +13,7 @@ type DeathCutscene = DeathCutscene.DeathCutscene
 type DialogueSession = DialogueSession.DialogueSession
 type PlayerCombat = PlayerCombatSetup.PlayerCombat
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
+type InvincibilityBlink = InvincibilityBlink.InvincibilityBlink
 type RespawnSequence = RespawnSequence.RespawnSequence
 type TripwireCrossingDetector = TripwireCrossingDetector.TripwireCrossingDetector
 
@@ -24,6 +26,7 @@ export type PlayerCharacterParts = {
 	Checkpoints: TripwireCrossingDetector,
 	Hurtbox: PlayerHurtbox,
 	Respawn: RespawnSequence,
+	Blink: InvincibilityBlink,
 	DeathCutscene: DeathCutscene,
 }
 
@@ -51,6 +54,7 @@ function PlayerCharacter.Step(self: PlayerCharacter, dt: number): ()
 	self._parts.Checkpoints:Step()
 	self._parts.Hurtbox:Step(dt)
 	self._parts.Respawn:Step()
+	self._parts.Blink:Step(dt)
 	self._parts.DeathCutscene:Step(dt)
 end
 
@@ -60,6 +64,7 @@ function PlayerCharacter.Destroy(self: PlayerCharacter): ()
 	self._parts.Checkpoints:Destroy()
 	self._parts.Hurtbox:Destroy()
 	self._parts.Respawn:Destroy()
+	self._parts.Blink:Destroy()
 	self._parts.DeathCutscene:Destroy()
 	setmetatable(self :: any, nil)
 end

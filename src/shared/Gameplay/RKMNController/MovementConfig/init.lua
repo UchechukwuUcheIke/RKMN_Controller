@@ -11,6 +11,8 @@ local MovementConfig = {
 	FallSpeed = 30,
 	WallCoyoteTime = 0.1,
 	DoubleTapWindow = 0.25,
+	StunDuration = 0.35,
+	KnockbackSpeed = 8,
 }
 
 table.freeze(MovementConfig)

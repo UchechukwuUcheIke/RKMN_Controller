@@ -12,6 +12,7 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 
 local TimerRegistry = require(RKMNControllerFolder.TimerRegistry)
+local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
 local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.PlayerInputFacade)
 local CollisionQuery = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
@@ -51,6 +52,18 @@ describe("RKMNControllerFacade", function()
 		end
 
 		controller = RKMNControllerFacade.new(instances)
+	end)
+
+	describe("Stun", function()
+		it("should put the player in the stun state", function()
+			local stateMachineMocks = MockerUtils.createMockClass(MovementStateMachine)
+			instances.MovementStateMachine = stateMachineMocks.Instance
+			controller = RKMNControllerFacade.new(instances)
+
+			controller:Stun()
+
+			expect(stateMachineMocks.Mocks.ChangeState.mock.calls[1][2]).toEqual(MovementStateID.Stun)
+		end)
 	end)
 
 	describe("RespawnAt", function()

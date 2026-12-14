@@ -58,6 +58,29 @@ describe("PlayerHurtbox", function()
 		expect(health.Current).toBe(MAX_HEALTH - DAMAGE)
 	end)
 
+	it("should announce a hit the player survives", function()
+		local hurtCount = 0
+		playerHurtbox.Hurt:Connect(function()
+			hurtCount += 1
+		end)
+
+		hit(DAMAGE)
+
+		expect(hurtCount).toBe(1)
+		expect(playerHurtbox:IsInvincible()).toBe(true)
+	end)
+
+	it("should not announce a lethal hit as a hurt", function()
+		local hurtCount = 0
+		playerHurtbox.Hurt:Connect(function()
+			hurtCount += 1
+		end)
+
+		hit(LETHAL_DAMAGE)
+
+		expect(hurtCount).toBe(0)
+	end)
+
 	it("should be out of reach until the invincibility ends", function()
 		hit(DAMAGE)
 

@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DataFolder = CombatFolder.Data
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local HurtboxFolder = CombatFolder.Hurtbox
 local DamagePayload = require(DataFolder.DamagePayload)
 local Health = require(CombatFolder.Health)
@@ -15,6 +16,7 @@ type Health = Health.Health
 type HitResult = HitResult.HitResult
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type ModelHurtbox = ModelHurtbox.ModelHurtbox
+type Signal = typeof(Signal.new())
 
 local PlayerHurtbox = {}
 PlayerHurtbox.__index = PlayerHurtbox
@@ -22,6 +24,8 @@ PlayerHurtbox.__index = PlayerHurtbox
 PlayerHurtbox.InvincibilitySeconds = 1
 
 type PlayerHurtboxData = {
+	Hurt: Signal,
+
 	_health: Health,
 	_hurtboxRegistry: HurtboxRegistry,
 	_modelHurtbox: ModelHurtbox,
@@ -52,6 +56,7 @@ function PlayerHurtbox.new(
 	})
 
 	local data: PlayerHurtboxData = {
+		Hurt = Signal.new(),
 		_health = health,
 		_hurtboxRegistry = hurtboxRegistry,
 		_modelHurtbox = modelHurtbox,
@@ -71,6 +76,7 @@ function PlayerHurtbox._receive(self: PlayerHurtbox, damage: DamagePayload): Hit
 	end
 
 	self:_startInvincibility()
+	self.Hurt:Fire()
 	return HitResult.Applied :: HitResult
 end
 
@@ -93,6 +99,10 @@ end
 function PlayerHurtbox.Step(self: PlayerHurtbox, dt: number): ()
 	self._modelHurtbox:Update()
 	self:_countDownInvincibility(dt)
+end
+
+function PlayerHurtbox.IsInvincible(self: PlayerHurtbox): boolean
+	return self._invincibleSecondsLeft > 0
 end
 
 function PlayerHurtbox.IsHealthDepleted(self: PlayerHurtbox): boolean
@@ -118,6 +128,7 @@ end
 
 function PlayerHurtbox.Destroy(self: PlayerHurtbox): ()
 	self._hurtboxRegistry:Unregister(self._modelHurtbox.Hurtbox)
+	self.Hurt:DisconnectAll()
 	setmetatable(self :: any, nil)
 end
 

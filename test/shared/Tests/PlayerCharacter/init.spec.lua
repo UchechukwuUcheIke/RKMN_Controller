@@ -33,6 +33,7 @@ describe("PlayerCharacter", function()
 			Checkpoints = makeRecorder(calls, "checkpoints", { "Step", "Destroy" }),
 			Hurtbox = makeRecorder(calls, "hurtbox", { "Step", "Destroy" }),
 			Respawn = makeRecorder(calls, "respawn", { "Step", "Destroy" }),
+			Blink = makeRecorder(calls, "blink", { "Step", "Destroy" }),
 			DeathCutscene = makeRecorder(calls, "cutscene", { "Step", "Destroy" }),
 		})
 	end)
@@ -45,6 +46,7 @@ describe("PlayerCharacter", function()
 			"checkpoints.Step nil",
 			`hurtbox.Step {FRAME}`,
 			"respawn.Step nil",
+			`blink.Step {FRAME}`,
 			`cutscene.Step {FRAME}`,
 		})
 	end)
@@ -58,6 +60,7 @@ describe("PlayerCharacter", function()
 			"checkpoints.Destroy nil",
 			"hurtbox.Destroy nil",
 			"respawn.Destroy nil",
+			"blink.Destroy nil",
 			"cutscene.Destroy nil",
 		})
 	end)
