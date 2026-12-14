@@ -12,7 +12,7 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 local stats = table.freeze({
@@ -39,7 +39,7 @@ local function createCharacterModel()
 end
 
 local function makeResolution(safeDelta, hits)
-	local castRecord = DiagnosticCastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
+	local castRecord = CastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
 	return SweepResolution.new(castRecord, safeDelta, hits)
 end
 

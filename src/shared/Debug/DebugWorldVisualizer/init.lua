@@ -9,10 +9,10 @@ local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local BoxColors = require(DebugFolder.Data.BoxColors)
 local DiagnosticCollisionQuery = require(DebugFolder.DiagnosticCollisionQuery)
 local CollisionQuerySnapshot = require(DebugFolder.Data.CollisionQuerySnapshot)
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
-type DiagnosticCastRecord = DiagnosticCastRecord.DiagnosticCastRecord
+type CastRecord = CastRecord.CastRecord
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type CollisionQuerySnapshot = CollisionQuerySnapshot.CollisionQuerySnapshot
 
@@ -105,7 +105,7 @@ function DebugWorldVisualizer._hideAllVisualizations(self: DebugWorldVisualizer)
 	self.SweepResolutionHitbox.Visible = false
 end
 
-local function renderCastRecord(hitbox: BoxHandleAdornment, castRecord: DiagnosticCastRecord)
+local function renderCastRecord(hitbox: BoxHandleAdornment, castRecord: CastRecord)
 	hitbox.Visible = true
 	hitbox.Size = castRecord.CastVolume.Size
 	hitbox.CFrame = castRecord.CastVolume.CFrame

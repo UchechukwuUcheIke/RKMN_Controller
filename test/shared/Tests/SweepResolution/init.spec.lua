@@ -2,7 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local DiagnosticCastRecord = require(ReplicatedStorage.Gameplay.RKMNController.DiagnosticCastRecord)
+local CastRecord = require(ReplicatedStorage.Gameplay.RKMNController.CastRecord)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local TestUtilsFolder = ReplicatedStorage.Tests.TestUtils
@@ -15,7 +15,7 @@ local beforeEach = JestGlobals.beforeEach
 local jest = JestGlobals.jest
 
 local function makeCastRecordMock(success: boolean?)
-	local mock = MockerUtils.createMockClass(DiagnosticCastRecord, {
+	local mock = MockerUtils.createMockClass(CastRecord, {
 		Success = if success == nil then true else success,
 		CastVolume = {
 			Size = Vector3.new(0.2, 0.2, 10),

@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 
@@ -14,7 +14,7 @@ local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 type SweepResolution = SweepResolution.SweepResolution
 type Direction = Direction.Direction
-type DiagnosticCastRecord = DiagnosticCastRecord.DiagnosticCastRecord
+type CastRecord = CastRecord.CastRecord
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type CollisionQuerySnapshot = CollisionQuerySnapshot.CollisionQuerySnapshot
 type CollisionBody = CollisionBody.CollisionBody
@@ -58,7 +58,7 @@ function DiagnosticCollisionQuery.UpdateState(self: DiagnosticCollisionQuery): (
 	self._inner:UpdateState()
 
 	local castDistance: number = self._tolerances.GroundCheckDistance + self._tolerances.SkinWidth
-	self.Snapshot.GroundContactCheck = DiagnosticCastRecord.fromBlockcast(
+	self.Snapshot.GroundContactCheck = CastRecord.fromBlockcast(
 		self._inner:IsGrounded(),
 		self._body:GetFootCFrame(),
 		self._body:GetFootSize(),
@@ -70,8 +70,8 @@ function DiagnosticCollisionQuery.IsGrounded(self: DiagnosticCollisionQuery): bo
 	return self._inner:IsGrounded()
 end
 
-function DiagnosticCollisionQuery.CheckWallContact(self: DiagnosticCollisionQuery, direction: Direction): DiagnosticCastRecord
-	local wallContactHitResult: DiagnosticCastRecord = self._inner:CheckWallContact(direction)
+function DiagnosticCollisionQuery.CheckWallContact(self: DiagnosticCollisionQuery, direction: Direction): CastRecord
+	local wallContactHitResult: CastRecord = self._inner:CheckWallContact(direction)
 	self.Snapshot.WallContactCheck = wallContactHitResult
 
 	return wallContactHitResult

@@ -6,16 +6,17 @@ SweepResolver.ClassName = "SweepResolver"
 local RKMNControllerFolder = script.Parent.Parent
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
 local SlopeClassifier = require(script.Parent.SlopeClassifier)
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances
-type DiagnosticCastRecord = DiagnosticCastRecord.DiagnosticCastRecord
+type CastRecord = CastRecord.CastRecord
 type SweepResolution = SweepResolution.SweepResolution
 type SlopeClassifier = SlopeClassifier.SlopeClassifier
+type SurfaceHits = SurfaceHits.SurfaceHitss
 
 const MIN_SWEEP_DISTANCE = 1e-6
 
@@ -78,7 +79,7 @@ function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, origi
 	local size = self._body:GetBodySize()
 
 	if velocityDelta.Magnitude < MIN_SWEEP_DISTANCE then
-		local castRecord = DiagnosticCastRecord.fromBlockcast(false, origin, size, velocityDelta)
+		local castRecord = CastRecord.fromBlockcast(false, origin, size, velocityDelta)
 		return SweepResolution.new(castRecord, velocityDelta)
 	end
 
@@ -90,11 +91,11 @@ function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, origi
 	)
 
 	if not raycastResult then
-		local castRecord = DiagnosticCastRecord.fromBlockcast(false, origin, size, velocityDelta)
+		local castRecord = CastRecord.fromBlockcast(false, origin, size, velocityDelta)
 		return SweepResolution.new(castRecord, velocityDelta)
 	end
 
-	local castRecord = DiagnosticCastRecord.fromBlockcast(true, origin, size, velocityDelta)
+	local castRecord = CastRecord.fromBlockcast(true, origin, size, velocityDelta)
 	local safeDistanceDelta = self:_calculateSafeDistanceDeltaBeforeHit(velocityDelta, raycastResult)
 	local surfaceHits = self:_classifyHit(velocityDelta, raycastResult)
 	return SweepResolution.new(castRecord, safeDistanceDelta, surfaceHits)

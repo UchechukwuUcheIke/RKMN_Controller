@@ -6,13 +6,13 @@ WallProbe.ClassName = "WallProbe"
 local RKMNControllerFolder = script.Parent.Parent
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local SlopeClassifier = require(script.Parent.SlopeClassifier)
 local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances
-type DiagnosticCastRecord = DiagnosticCastRecord.DiagnosticCastRecord
+type CastRecord = CastRecord.CastRecord
 type SlopeClassifier = SlopeClassifier.SlopeClassifier
 type Direction = Direction.Direction
 
@@ -48,7 +48,7 @@ function WallProbe.new(
 	return setmetatable(data, WallProbe)
 end
 
-function WallProbe.CheckContact(self: WallProbe, direction: Direction): DiagnosticCastRecord
+function WallProbe.CheckContact(self: WallProbe, direction: Direction): CastRecord
 	local halfWidth: number = self._body:GetHalfExtentAlongDirection(direction)
 	local castDistance: number = self._tolerances.WallCheckDistance + self._tolerances.SkinWidth
 	local origin: Vector3 = self._body:GetBodyCenterPosition()
@@ -57,7 +57,7 @@ function WallProbe.CheckContact(self: WallProbe, direction: Direction): Diagnost
 	local raycastResult: RaycastResult<BasePart>? = self._world:Raycast(rayOrigin, direction * castDistance, self._raycastParams)
 	local hasContact: boolean = (raycastResult ~= nil) and not self._slopeClassifier:IsSurfaceWalkable(raycastResult.Normal)
 
-	return DiagnosticCastRecord.fromRaycast(hasContact, rayOrigin, direction)
+	return CastRecord.fromRaycast(hasContact, rayOrigin, direction)
 end
 
 table.freeze(WallProbe)

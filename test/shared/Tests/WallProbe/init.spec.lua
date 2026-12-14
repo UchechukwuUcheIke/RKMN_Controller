@@ -29,7 +29,7 @@ describe("WallProbe", function()
 	local character
 	local probe
 
-	-- CheckContact returns a DiagnosticCastRecord, not a boolean;
+	-- CheckContact returns a CastRecord, not a boolean;
 	-- the contact result lives in its Success field.
 	local function hasContact(castRecord)
 		return castRecord.Success

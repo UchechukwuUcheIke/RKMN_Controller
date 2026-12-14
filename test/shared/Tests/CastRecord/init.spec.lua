@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local ExpectUtils = require(ReplicatedStorage.Tests.TestUtils.ExpectUtils)
 local expectVector3CloseTo = ExpectUtils.expectVector3CloseTo
 
@@ -36,7 +36,7 @@ local function expectVolumeMatchesRay(record, origin: Vector3, direction: Vector
 	expectVector3CloseTo(volume.CFrame.Position + volume.CFrame.LookVector * halfLength, origin + direction)
 end
 
-describe("DiagnosticCastRecord", function()
+describe("CastRecord", function()
 	describe("new", function()
 		local castVolume = {
 			Size = Vector3.new(1, 2, 3),
@@ -44,27 +44,27 @@ describe("DiagnosticCastRecord", function()
 		}
 
 		it("returns a table", function()
-			local record = DiagnosticCastRecord.new(true, castVolume)
+			local record = CastRecord.new(true, castVolume)
 			expect(typeof(record)).toBe("table")
 		end)
 
-		it("uses DiagnosticCastRecord as its metatable", function()
-			local record = DiagnosticCastRecord.new(true, castVolume)
-			expect(getmetatable(record)).toBe(DiagnosticCastRecord)
+		it("uses CastRecord as its metatable", function()
+			local record = CastRecord.new(true, castVolume)
+			expect(getmetatable(record)).toBe(CastRecord)
 		end)
 
 		it("stores Success = true", function()
-			local record = DiagnosticCastRecord.new(true, castVolume)
+			local record = CastRecord.new(true, castVolume)
 			expect(record.Success).toBe(true)
 		end)
 
 		it("stores Success = false", function()
-			local record = DiagnosticCastRecord.new(false, castVolume)
+			local record = CastRecord.new(false, castVolume)
 			expect(record.Success).toBe(false)
 		end)
 
 		it("stores the cast volume as given", function()
-			local record = DiagnosticCastRecord.new(true, castVolume)
+			local record = CastRecord.new(true, castVolume)
 
 			expect(record.CastVolume).toBe(castVolume)
 			expect(record.CastVolume.Size).toBe(castVolume.Size)
@@ -76,7 +76,7 @@ describe("DiagnosticCastRecord", function()
 				Size = Vector3.new(1, 2, 3),
 				CFrame = CFrame.new(4, 5, 6),
 			}
-			DiagnosticCastRecord.new(true, volume)
+			CastRecord.new(true, volume)
 
 			expect(volume.Size).toBe(Vector3.new(1, 2, 3))
 			expect(volume.CFrame).toBe(CFrame.new(4, 5, 6))
@@ -86,8 +86,8 @@ describe("DiagnosticCastRecord", function()
 			local volumeA = { Size = Vector3.new(1, 1, 1), CFrame = CFrame.new() }
 			local volumeB = { Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(1, 1, 1) }
 
-			local recordA = DiagnosticCastRecord.new(true, volumeA)
-			local recordB = DiagnosticCastRecord.new(false, volumeB)
+			local recordA = CastRecord.new(true, volumeA)
+			local recordB = CastRecord.new(false, volumeB)
 
 			expect(recordA).never.toBe(recordB)
 			expect(recordA.Success).toBe(true)
@@ -97,8 +97,8 @@ describe("DiagnosticCastRecord", function()
 		end)
 
 		it("allows fields to be changed on one record without affecting another", function()
-			local recordA = DiagnosticCastRecord.new(true, castVolume)
-			local recordB = DiagnosticCastRecord.new(true, castVolume)
+			local recordA = CastRecord.new(true, castVolume)
+			local recordB = CastRecord.new(true, castVolume)
 
 			recordA.Success = false
 
@@ -109,27 +109,27 @@ describe("DiagnosticCastRecord", function()
 
 	describe("fromRaycast", function()
 		it("returns a table", function()
-			local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+			local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 			expect(typeof(record)).toBe("table")
 		end)
 
-		it("returns a DiagnosticCastRecord", function()
-			local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
-			expect(getmetatable(record)).toBe(DiagnosticCastRecord)
+		it("returns a CastRecord", function()
+			local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+			expect(getmetatable(record)).toBe(CastRecord)
 		end)
 
 		it("stores Success = true", function()
-			local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+			local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 			expect(record.Success).toBe(true)
 		end)
 
 		it("stores Success = false", function()
-			local record = DiagnosticCastRecord.fromRaycast(false, Vector3.zero, Vector3.new(0, 0, -10))
+			local record = CastRecord.fromRaycast(false, Vector3.zero, Vector3.new(0, 0, -10))
 			expect(record.Success).toBe(false)
 		end)
 
 		it("creates a cast volume with Size and CFrame", function()
-			local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+			local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 
 			expect(typeof(record.CastVolume)).toBe("table")
 			expect(typeof(record.CastVolume.Size)).toBe("Vector3")
@@ -138,12 +138,12 @@ describe("DiagnosticCastRecord", function()
 
 		describe("size", function()
 			it("has a length equal to the ray length", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 				expect(record.CastVolume.Size.Z).toBeCloseTo(10, PRECISION)
 			end)
 
 			it("is at least the minimum thickness on X and Y", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 
 				expect(record.CastVolume.Size.X).toBeGreaterThanOrEqual(MIN_VOLUME_THICKNESS)
 				expect(record.CastVolume.Size.Y).toBeGreaterThanOrEqual(MIN_VOLUME_THICKNESS)
@@ -151,14 +151,14 @@ describe("DiagnosticCastRecord", function()
 
 			it("uses the magnitude of the direction as its length", function()
 				-- 3-4-5 triangle, so the length is exactly 5
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(3, 4, 0))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(3, 4, 0))
 				expect(record.CastVolume.Size.Z).toBeCloseTo(5, PRECISION)
 			end)
 
 			it("does not depend on the origin", function()
 				local direction = Vector3.new(0, 0, -10)
-				local atZero = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, direction)
-				local farAway = DiagnosticCastRecord.fromRaycast(true, Vector3.new(100, -50, 25), direction)
+				local atZero = CastRecord.fromRaycast(true, Vector3.zero, direction)
+				local farAway = CastRecord.fromRaycast(true, Vector3.new(100, -50, 25), direction)
 
 				expect(farAway.CastVolume.Size.Z).toBeCloseTo(atZero.CastVolume.Size.Z, PRECISION)
 				expect(farAway.CastVolume.Size.X).toBeGreaterThanOrEqual(MIN_VOLUME_THICKNESS)
@@ -166,8 +166,8 @@ describe("DiagnosticCastRecord", function()
 			end)
 
 			it("keeps the thickness above the minimum regardless of ray length", function()
-				local short = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -0.5))
-				local long = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -500))
+				local short = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -0.5))
+				local long = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -500))
 
 				expect(short.CastVolume.Size.X).toBeGreaterThanOrEqual(MIN_VOLUME_THICKNESS)
 				expect(short.CastVolume.Size.Y).toBeGreaterThanOrEqual(MIN_VOLUME_THICKNESS)
@@ -176,16 +176,16 @@ describe("DiagnosticCastRecord", function()
 			end)
 
 			it("scales the length with the ray length", function()
-				local short = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -5))
-				local long = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -50))
+				local short = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -5))
+				local long = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -50))
 
 				expect(short.CastVolume.Size.Z).toBeCloseTo(5, PRECISION)
 				expect(long.CastVolume.Size.Z).toBeCloseTo(50, PRECISION)
 			end)
 
 			it("is the same for opposite directions", function()
-				local forward = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
-				local backward = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, 10))
+				local forward = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+				local backward = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, 10))
 
 				expect(backward.CastVolume.Size.Z).toBeCloseTo(forward.CastVolume.Size.Z, PRECISION)
 			end)
@@ -193,14 +193,14 @@ describe("DiagnosticCastRecord", function()
 
 		describe("position", function()
 			it("is centered on the midpoint of the ray", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 				expectVector3CloseTo(record.CastVolume.CFrame.Position, Vector3.new(0, 0, -5))
 			end)
 
 			it("offsets the midpoint by the origin", function()
 				local origin = Vector3.new(10, 20, 30)
 				local direction = Vector3.new(0, 0, -10)
-				local record = DiagnosticCastRecord.fromRaycast(true, origin, direction)
+				local record = CastRecord.fromRaycast(true, origin, direction)
 
 				expectVector3CloseTo(record.CastVolume.CFrame.Position, Vector3.new(10, 20, 25))
 			end)
@@ -208,7 +208,7 @@ describe("DiagnosticCastRecord", function()
 			it("handles diagonal directions", function()
 				local origin = Vector3.new(1, 2, 3)
 				local direction = Vector3.new(4, 6, 8)
-				local record = DiagnosticCastRecord.fromRaycast(true, origin, direction)
+				local record = CastRecord.fromRaycast(true, origin, direction)
 
 				expectVector3CloseTo(record.CastVolume.CFrame.Position, Vector3.new(3, 5, 7))
 			end)
@@ -216,35 +216,35 @@ describe("DiagnosticCastRecord", function()
 
 		describe("orientation", function()
 			it("faces along the ray direction", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(10, 0, 0))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(10, 0, 0))
 				expectVector3CloseTo(record.CastVolume.CFrame.LookVector, Vector3.new(1, 0, 0))
 			end)
 
 			it("faces along -Z for a -Z ray", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
 				expectVector3CloseTo(record.CastVolume.CFrame.LookVector, Vector3.new(0, 0, -1))
 			end)
 
 			it("faces along +Z for a +Z ray", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, 10))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, 10))
 				expectVector3CloseTo(record.CastVolume.CFrame.LookVector, Vector3.new(0, 0, 1))
 			end)
 
 			it("faces along the unit direction regardless of ray length", function()
-				local short = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(1, 1, 0))
-				local long = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(100, 100, 0))
+				local short = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(1, 1, 0))
+				local long = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(100, 100, 0))
 
 				expectVector3CloseTo(short.CastVolume.CFrame.LookVector, Vector3.new(1, 1, 0).Unit)
 				expectVector3CloseTo(long.CastVolume.CFrame.LookVector, Vector3.new(1, 1, 0).Unit)
 			end)
 
 			it("faces straight down for a downward ray", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.new(0, 10, 0), Vector3.new(0, -10, 0))
+				local record = CastRecord.fromRaycast(true, Vector3.new(0, 10, 0), Vector3.new(0, -10, 0))
 				expectVector3CloseTo(record.CastVolume.CFrame.LookVector, Vector3.new(0, -1, 0))
 			end)
 
 			it("faces straight up for an upward ray", function()
-				local record = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 10, 0))
+				local record = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 10, 0))
 				expectVector3CloseTo(record.CastVolume.CFrame.LookVector, Vector3.new(0, 1, 0))
 			end)
 		end)
@@ -253,49 +253,49 @@ describe("DiagnosticCastRecord", function()
 			it("matches a ray along -Z from the origin", function()
 				local origin = Vector3.zero
 				local direction = Vector3.new(0, 0, -10)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a ray along +X from a non-zero origin", function()
 				local origin = Vector3.new(5, 5, 5)
 				local direction = Vector3.new(20, 0, 0)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a diagonal ray", function()
 				local origin = Vector3.new(-3, 7, 12)
 				local direction = Vector3.new(4, -8, 6)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a ray with all-negative components", function()
 				local origin = Vector3.new(-50, -50, -50)
 				local direction = Vector3.new(-10, -20, -30)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a vertical ray", function()
 				local origin = Vector3.new(0, 50, 0)
 				local direction = Vector3.new(0, -100, 0)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a very short ray", function()
 				local origin = Vector3.new(1, 1, 1)
 				local direction = Vector3.new(0, 0, -0.01)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 
 			it("matches a very long ray", function()
 				local origin = Vector3.zero
 				local direction = Vector3.new(1000, 500, -2000)
-				expectVolumeMatchesRay(DiagnosticCastRecord.fromRaycast(true, origin, direction), origin, direction)
+				expectVolumeMatchesRay(CastRecord.fromRaycast(true, origin, direction), origin, direction)
 			end)
 		end)
 
 		it("produces records independent of each other", function()
-			local first = DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
-			local second = DiagnosticCastRecord.fromRaycast(false, Vector3.new(1, 1, 1), Vector3.new(5, 0, 0))
+			local first = CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -10))
+			local second = CastRecord.fromRaycast(false, Vector3.new(1, 1, 1), Vector3.new(5, 0, 0))
 
 			expect(first).never.toBe(second)
 			expect(first.CastVolume).never.toBe(second.CastVolume)
@@ -307,19 +307,19 @@ describe("DiagnosticCastRecord", function()
 
 		it("is callable with dot syntax", function()
 			expect(function()
-				DiagnosticCastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -1))
+				CastRecord.fromRaycast(true, Vector3.zero, Vector3.new(0, 0, -1))
 			end).never.toThrow()
 		end)
 	end)
 
-	describe("DiagnosticCastRecord class", function()
+	describe("CastRecord class", function()
 		it("is frozen", function()
-			expect(table.isfrozen(DiagnosticCastRecord)).toBe(true)
+			expect(table.isfrozen(CastRecord)).toBe(true)
 		end)
 
 		it("exposes the public API", function()
-			expect(typeof(DiagnosticCastRecord.new)).toBe("function")
-			expect(typeof(DiagnosticCastRecord.fromRaycast)).toBe("function")
+			expect(typeof(CastRecord.new)).toBe("function")
+			expect(typeof(CastRecord.fromRaycast)).toBe("function")
 		end)
 
 	end)

@@ -3,15 +3,15 @@ CollisionQuerySnapshot.__index = CollisionQuerySnapshot
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
-local DiagnosticCastRecord = require(RKMNControllerFolder.DiagnosticCastRecord)
+local CastRecord = require(RKMNControllerFolder.CastRecord)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 
-type DiagnosticCastRecord = DiagnosticCastRecord.DiagnosticCastRecord
+type CastRecord = CastRecord.CastRecord
 type SweepResolution = SweepResolution.SweepResolution
 
 type CollisionQuerySnapshotData = {
-    GroundContactCheck: DiagnosticCastRecord?,
-	WallContactCheck: DiagnosticCastRecord?,
+    GroundContactCheck: CastRecord?,
+	WallContactCheck: CastRecord?,
 	SweepResolution: SweepResolution?
 }
 
