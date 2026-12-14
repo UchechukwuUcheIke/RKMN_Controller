@@ -42,20 +42,20 @@ function LedgeGuard._isActive(self: LedgeGuard): boolean
 	return self._isEnabled and self._groundProbe:IsCharacterGrounded()
 end
 
-function LedgeGuard._findSupportedFraction(self: LedgeGuard, horizontal: Vector3): number
-	local supportedFraction = 0
-	local unsupportedFraction = 1
+function LedgeGuard._findFurthestWalkableFractionOfMovementDelta(self: LedgeGuard, movementDelta: Vector3): number
+	local walkableFraction = 0
+	local unwalkableFraction = 1
 
 	for _ = 1, LEDGE_BISECT_STEPS do
-		local midFraction = (supportedFraction + unsupportedFraction) / 2
-		if self._groundProbe:HasWalkableGroundAt(horizontal * midFraction) then
-			supportedFraction = midFraction
+		local midFraction = (walkableFraction + unwalkableFraction) / 2
+		if self._groundProbe:HasWalkableGroundAtOffsetFromCharacter(movementDelta * midFraction) then
+			walkableFraction = midFraction
 		else
-			unsupportedFraction = midFraction
+			unwalkableFraction = midFraction
 		end
 	end
 
-	return supportedFraction
+	return walkableFraction
 end
 
 local function withLedgeHit(resolution: SweepResolution, clampedDelta: Vector3): SweepResolution
@@ -67,18 +67,21 @@ local function withLedgeHit(resolution: SweepResolution, clampedDelta: Vector3):
 	)
 end
 
-function LedgeGuard.Apply(self: LedgeGuard, resolution: SweepResolution): SweepResolution
+function LedgeGuard.ConstrainSweepResolutionToLedge(self: LedgeGuard, resolution: SweepResolution): SweepResolution
 	if not self:_isActive() then
 		return resolution
 	end
 
 	local safeDelta = resolution.SafeDelta
-	local horizontal = Vector3.new(safeDelta.X, 0, safeDelta.Z)
-	if horizontal.Magnitude < MIN_LEDGE_CHECK_DISTANCE or self._groundProbe:HasWalkableGroundAt(horizontal) then
+	local movementDelta = Vector3.new(safeDelta.X, 0, safeDelta.Z)
+
+	local isMovementTooSmall = movementDelta.Magnitude < MIN_LEDGE_CHECK_DISTANCE 
+	local isPlayerInAirAfterMovement = not self._groundProbe:HasWalkableGroundAtOffsetFromCharacter(movementDelta)
+	if isMovementTooSmall or not isPlayerInAirAfterMovement then
 		return resolution
 	end
 
-	local fraction = self:_findSupportedFraction(horizontal)
+	local fraction = self:_findFurthestWalkableFractionOfMovementDelta(movementDelta)
 	local clampedDelta = Vector3.new(safeDelta.X * fraction, safeDelta.Y, safeDelta.Z * fraction)
 	return withLedgeHit(resolution, clampedDelta)
 end

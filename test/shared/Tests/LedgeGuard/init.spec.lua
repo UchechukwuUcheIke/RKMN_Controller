@@ -74,14 +74,14 @@ describe("LedgeGuard", function()
 			groundProbe:Update()
 			local resolution = makeResolution(Vector3.new(15, 0, 0))
 
-			expect(guard:Apply(resolution)).toBe(resolution)
+			expect(guard:ConstrainSweepResolutionToLedge(resolution)).toBe(resolution)
 		end)
 
 		it("should return the resolution unchanged while enabled but not grounded", function()
 			guard:SetEnabled(true)
 			local resolution = makeResolution(Vector3.new(15, 0, 0))
 
-			expect(guard:Apply(resolution)).toBe(resolution)
+			expect(guard:ConstrainSweepResolutionToLedge(resolution)).toBe(resolution)
 		end)
 
 		it("should return the resolution unchanged when ground continues under the move", function()
@@ -90,7 +90,7 @@ describe("LedgeGuard", function()
 			guard:SetEnabled(true)
 			local resolution = makeResolution(Vector3.new(3, 0, 0))
 
-			expect(guard:Apply(resolution)).toBe(resolution)
+			expect(guard:ConstrainSweepResolutionToLedge(resolution)).toBe(resolution)
 		end)
 
 		it("should return the resolution unchanged for a purely vertical move", function()
@@ -99,7 +99,7 @@ describe("LedgeGuard", function()
 			guard:SetEnabled(true)
 			local resolution = makeResolution(Vector3.new(0, 3, 0))
 
-			expect(guard:Apply(resolution)).toBe(resolution)
+			expect(guard:ConstrainSweepResolutionToLedge(resolution)).toBe(resolution)
 		end)
 
 		it("should clamp the horizontal delta and flag HitLedge when the move leaves the ground", function()
@@ -107,7 +107,7 @@ describe("LedgeGuard", function()
 			groundProbe:Update()
 			guard:SetEnabled(true)
 
-			local result = guard:Apply(makeResolution(Vector3.new(15, 2, 0)))
+			local result = guard:ConstrainSweepResolutionToLedge(makeResolution(Vector3.new(15, 2, 0)))
 
 			expect(result.SurfaceHits.HitLedge).toBe(true)
 			expect(result.SafeDelta.X).toBeGreaterThan(0)
@@ -122,7 +122,7 @@ describe("LedgeGuard", function()
 			local castRecord = DiagnosticCastRecord.fromBlockcast(true, CFrame.new(), Vector3.one, Vector3.new(15, 0, 0))
 			local resolution = SweepResolution.new(castRecord, Vector3.new(15, 0, 0), SurfaceHits.new(false, true, false))
 
-			local result = guard:Apply(resolution)
+			local result = guard:ConstrainSweepResolutionToLedge(resolution)
 
 			expect(result.SurfaceHits.HitWall).toBe(true)
 			expect(result.SurfaceHits.HitLedge).toBe(true)
@@ -137,7 +137,7 @@ describe("LedgeGuard", function()
 			guard:SetEnabled(false)
 			local resolution = makeResolution(Vector3.new(15, 0, 0))
 
-			expect(guard:Apply(resolution)).toBe(resolution)
+			expect(guard:ConstrainSweepResolutionToLedge(resolution)).toBe(resolution)
 		end)
 	end)
 end)

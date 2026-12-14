@@ -227,12 +227,12 @@ describe("GroundProbe", function()
 		end)
 	end)
 
-	describe("HasWalkableGroundAt", function()
+	describe("HasWalkableGroundAtOffsetFromCharacter", function()
 		it("should find ground directly below with a zero offset", function()
 			local topSurfaceYCoordinate = calculateYCoordinateOfSurfaceBelowFoot(GAP_WITHIN_DETECTION_RANGE)
 			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, topSurfaceYCoordinate)
 
-			expect(probe:HasWalkableGroundAt(Vector3.zero)).toBe(true)
+			expect(probe:HasWalkableGroundAtOffsetFromCharacter(Vector3.zero)).toBe(true)
 		end)
 
 		it("should not find ground past the edge of the floor", function()
@@ -240,7 +240,7 @@ describe("GroundProbe", function()
 			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, topSurfaceYCoordinate)
 			local offsetPastFloorEdge = Vector3.new(OFFSET_PAST_FLOOR_EDGE, 0, 0)
 
-			expect(probe:HasWalkableGroundAt(offsetPastFloorEdge)).toBe(false)
+			expect(probe:HasWalkableGroundAtOffsetFromCharacter(offsetPastFloorEdge)).toBe(false)
 		end)
 
 		it("should not find ground on a too-steep slope", function()
@@ -248,14 +248,14 @@ describe("GroundProbe", function()
 			local surfacePoint = Vector3.new(0, surfaceYCoordinate, 0)
 			WorldFixtures.spawnSlab(world, surfacePoint, STEEP_SLOPE_DEGREES)
 
-			expect(probe:HasWalkableGroundAt(Vector3.zero)).toBe(false)
+			expect(probe:HasWalkableGroundAtOffsetFromCharacter(Vector3.zero)).toBe(false)
 		end)
 
 		it("should not change the probe's grounded state", function()
 			local topSurfaceYCoordinate = calculateYCoordinateOfSurfaceBelowFoot(GAP_WITHIN_DETECTION_RANGE)
 			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, topSurfaceYCoordinate)
 
-			probe:HasWalkableGroundAt(Vector3.zero)
+			probe:HasWalkableGroundAtOffsetFromCharacter(Vector3.zero)
 
 			expect(probe:IsCharacterGrounded()).toBe(false)
 			expect(probe.CurrentFloorPart).toBeNil()

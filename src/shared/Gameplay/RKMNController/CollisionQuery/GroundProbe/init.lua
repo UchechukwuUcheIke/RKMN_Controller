@@ -95,7 +95,7 @@ function GroundProbe.GetFloorNormal(self: GroundProbe): Vector3
 	return self._floorNormal
 end
 
-function GroundProbe.HasWalkableGroundAt(self: GroundProbe, offset: Vector3): boolean
+function GroundProbe.HasWalkableGroundAtOffsetFromCharacter(self: GroundProbe, offset: Vector3): boolean
 	local raycastResult = self:_castDown(offset)
 	return raycastResult ~= nil and self._slopeClassifier:IsSurfaceWalkable(raycastResult.Normal)
 end

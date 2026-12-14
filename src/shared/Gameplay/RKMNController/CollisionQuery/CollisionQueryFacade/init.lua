@@ -90,7 +90,7 @@ function CollisionQueryFacade.SetLedgeGuard(self: CollisionQueryFacade, enabled:
 end
 
 function CollisionQueryFacade.GetSweepResolution(self: CollisionQueryFacade, velocityDelta: Vector3): SweepResolution
-	local resolution: SweepResolution = self._ledgeGuard:Apply(self._sweepResolver:Resolve(velocityDelta))
+	local resolution: SweepResolution = self._ledgeGuard:ConstrainSweepResolutionToLedge(self._sweepResolver:Resolve(velocityDelta))
 	self._lastSweepResolution = resolution
 	return resolution
 end
