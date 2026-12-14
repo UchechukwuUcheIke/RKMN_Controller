@@ -32,6 +32,7 @@ export type HitboxConfig = {
 	Direction: Direction,
 	OnHit: OnHitCallback?,
 	Enabled: boolean?,
+	HitsRepeatedly: boolean?,
 }
 
 type HitboxData = {
@@ -43,6 +44,7 @@ type HitboxData = {
 	Direction: Direction,
 	OnHit: OnHitCallback?,
 	ReachFraction: number,
+	HitsRepeatedly: boolean,
 
 	_center: Vector2,
 	_previousCenter: Vector2,
@@ -68,6 +70,7 @@ function Hitbox.new(config: HitboxConfig): Hitbox
 		Direction = config.Direction,
 		OnHit = config.OnHit,
 		ReachFraction = 1,
+		HitsRepeatedly = config.HitsRepeatedly == true,
 
 		_center = config.Center,
 		_previousCenter = config.Center,
@@ -114,7 +117,9 @@ function Hitbox.HasHit(self: Hitbox, hurtbox: Hurtbox): boolean
 end
 
 function Hitbox.RecordHit(self: Hitbox, hurtbox: Hurtbox): ()
-	self._hitTargets[hurtbox] = true
+	if not self.HitsRepeatedly then
+		self._hitTargets[hurtbox] = true
+	end
 end
 
 return Hitbox

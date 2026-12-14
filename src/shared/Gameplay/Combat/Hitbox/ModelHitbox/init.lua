@@ -14,12 +14,9 @@ type Hitbox = Hitbox.Hitbox
 type ModelBox = ModelBox.ModelBox
 type Team = Team.Team
 
--- A hitbox that is the size of a model and stays on it, such as an enemy that hurts on contact.
--- It does not register the hitbox: the caller registers `Hitbox` and calls `Update` each frame.
 local ModelHitbox = {}
 ModelHitbox.__index = ModelHitbox
 
--- A HitboxConfig without Center and Size, which come from the model.
 export type ModelHitboxConfig = {
 	OwnerId: number,
 	Team: Team,
@@ -27,6 +24,7 @@ export type ModelHitboxConfig = {
 	Direction: Direction,
 	OnHit: Hitbox.OnHitCallback?,
 	Enabled: boolean?,
+	HitsRepeatedly: boolean?,
 }
 
 type ModelHitboxData = {
@@ -55,6 +53,7 @@ function ModelHitbox.new(model: Model, config: ModelHitboxConfig): ModelHitbox
 			Direction = config.Direction,
 			OnHit = config.OnHit,
 			Enabled = config.Enabled,
+			HitsRepeatedly = config.HitsRepeatedly,
 		}),
 
 		_box = box,
@@ -63,7 +62,6 @@ function ModelHitbox.new(model: Model, config: ModelHitboxConfig): ModelHitbox
 	return setmetatable(data, ModelHitbox)
 end
 
--- Moves the hitbox to where the model is now. Call it every frame, after the model has moved.
 function ModelHitbox.Update(self: ModelHitbox): ()
 	self.Hitbox:MoveTo(self._box:GetCenter())
 end

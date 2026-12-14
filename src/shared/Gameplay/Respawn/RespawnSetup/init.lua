@@ -15,6 +15,14 @@ type RespawnSequence = RespawnSequence.RespawnSequence
 
 local RespawnSetup = {}
 
+export type RespawnSetupDependencies = {
+	GetKillZoneBounds: () -> { Bounds },
+	CheckpointTracker: CheckpointTracker,
+	IsHealthDepleted: () -> boolean,
+	IsDeathCutsceneFinished: () -> boolean,
+	Spawner: PlayerSpawner.PlayerSpawnerDependencies,
+}
+
 local function getBodyBounds(body: CollisionBody): Bounds
 	local center = body:GetBodyCenterPosition()
 	local size = body:GetBodySize()
@@ -22,28 +30,22 @@ local function getBodyBounds(body: CollisionBody): Bounds
 	return Bounds.new(Vector2.new(center.X, center.Y), Vector2.new(size.X, size.Y))
 end
 
-function RespawnSetup.Setup(
-	character: Model,
-	getKillZoneBounds: () -> { Bounds },
-	checkpointTracker: CheckpointTracker,
-	isDeathCutsceneFinished: () -> boolean,
-	spawnerDependencies: PlayerSpawner.PlayerSpawnerDependencies
-): RespawnSequence
+function RespawnSetup.Setup(character: Model, dependencies: RespawnSetupDependencies): RespawnSequence
 	local body = CollisionBody.new(character)
 	local startPosition = (character.PrimaryPart :: BasePart).Position
 	local detector = KillZoneDetector.new(function()
 		return getBodyBounds(body)
-	end, getKillZoneBounds)
+	end, dependencies.GetKillZoneBounds)
 
 	return RespawnSequence.new({
-		IsPlayerInKillZone = function()
-			return detector:IsPlayerInKillZone()
+		HasPlayerDied = function()
+			return dependencies.IsHealthDepleted() or detector:IsPlayerInKillZone()
 		end,
-		IsDeathCutsceneFinished = isDeathCutsceneFinished,
+		IsDeathCutsceneFinished = dependencies.IsDeathCutsceneFinished,
 		GetRespawnPosition = function()
-			return checkpointTracker:GetRespawnPosition() or startPosition
+			return dependencies.CheckpointTracker:GetRespawnPosition() or startPosition
 		end,
-		Spawner = PlayerSpawner.new(spawnerDependencies),
+		Spawner = PlayerSpawner.new(dependencies.Spawner),
 	})
 end
 

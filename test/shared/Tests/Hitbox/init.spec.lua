@@ -181,6 +181,15 @@ describe("Hitbox hit memory", function()
 		expect(makeHitbox():HasHit(makeHurtbox())).toBe(false)
 	end)
 
+	it("forgets its hits when it hits repeatedly", function()
+		local hitbox = makeHitbox({ HitsRepeatedly = true })
+		local struck = makeHurtbox()
+
+		hitbox:RecordHit(struck)
+
+		expect(hitbox:HasHit(struck)).toBe(false)
+	end)
+
 	it("remembers a hurtbox it recorded", function()
 		local hitbox = makeHitbox()
 		local struck = makeHurtbox()

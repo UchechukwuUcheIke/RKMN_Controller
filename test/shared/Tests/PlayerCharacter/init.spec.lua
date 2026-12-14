@@ -31,6 +31,7 @@ describe("PlayerCharacter", function()
 			Dialogue = makeRecorder(calls, "dialogue", { "Step", "Destroy" }),
 			Combat = makeRecorder(calls, "combat", { "Destroy" }),
 			Checkpoints = makeRecorder(calls, "checkpoints", { "Step", "Destroy" }),
+			Hurtbox = makeRecorder(calls, "hurtbox", { "Step", "Destroy" }),
 			Respawn = makeRecorder(calls, "respawn", { "Step", "Destroy" }),
 			DeathCutscene = makeRecorder(calls, "cutscene", { "Step", "Destroy" }),
 		})
@@ -42,6 +43,7 @@ describe("PlayerCharacter", function()
 		expect(calls).toEqual({
 			`dialogue.Step {FRAME}`,
 			"checkpoints.Step nil",
+			`hurtbox.Step {FRAME}`,
 			"respawn.Step nil",
 			`cutscene.Step {FRAME}`,
 		})
@@ -54,6 +56,7 @@ describe("PlayerCharacter", function()
 			"dialogue.Destroy nil",
 			"combat.Destroy nil",
 			"checkpoints.Destroy nil",
+			"hurtbox.Destroy nil",
 			"respawn.Destroy nil",
 			"cutscene.Destroy nil",
 		})

@@ -2,29 +2,34 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
+local EnemyContactHitboxTracker = require(CombatFolder.EnemyContactHitboxTracker)
 local EnemyHurtboxTracker = require(CombatFolder.EnemyHurtboxTracker)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
+local HitboxRegistry = require(CombatFolder.Hitbox.HitboxRegistry)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 
+type HitboxRegistry = HitboxRegistry.HitboxRegistry
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type Step = SimulationLoop.Step
 
-local EnemyHurtboxTrackerSetup = {}
+local EnemyTrackingSetup = {}
 
--- Returns the step that moves the hurtboxes to where their enemies are. It should run before combat does, so shots are tested against the enemies as they are now.
-function EnemyHurtboxTrackerSetup.Setup(hurtboxRegistry: HurtboxRegistry): Step
-	local tracker = EnemyHurtboxTracker.new(hurtboxRegistry)
+function EnemyTrackingSetup.Setup(hurtboxRegistry: HurtboxRegistry, hitboxRegistry: HitboxRegistry): Step
+	local hurtboxes = EnemyHurtboxTracker.new(hurtboxRegistry)
+	local contactHitboxes = EnemyContactHitboxTracker.new(hitboxRegistry)
 
 	local function track(instance: Instance)
 		if instance:IsA("Model") then
-			tracker:Track(instance)
+			hurtboxes:Track(instance)
+			contactHitboxes:Track(instance)
 		end
 	end
 
 	CollectionService:GetInstanceAddedSignal(EnemyMarkers.Tag):Connect(track)
 	CollectionService:GetInstanceRemovedSignal(EnemyMarkers.Tag):Connect(function(instance: Instance)
-		tracker:Untrack(instance :: Model)
+		hurtboxes:Untrack(instance :: Model)
+		contactHitboxes:Untrack(instance :: Model)
 	end)
 
 	for _, instance in CollectionService:GetTagged(EnemyMarkers.Tag) do
@@ -32,8 +37,9 @@ function EnemyHurtboxTrackerSetup.Setup(hurtboxRegistry: HurtboxRegistry): Step
 	end
 
 	return function()
-		tracker:UpdateHurtboxes()
+		hurtboxes:UpdateHurtboxes()
+		contactHitboxes:UpdateHitboxes()
 	end
 end
 
-return EnemyHurtboxTrackerSetup
+return EnemyTrackingSetup

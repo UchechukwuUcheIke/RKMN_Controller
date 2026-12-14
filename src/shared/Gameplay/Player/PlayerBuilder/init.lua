@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local GameplayFolder = ReplicatedStorage.Gameplay
 local Bounds = require(GameplayFolder.Combat.Data.Bounds)
 local CombatSimulation = require(GameplayFolder.Combat.CombatSimulation)
+local Health = require(GameplayFolder.Combat.Health)
 local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
 local DialogueBuilder = require(GameplayFolder.Dialogue.DialogueBuilder)
 local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
@@ -11,6 +12,7 @@ local DialogueVoiceCache = require(GameplayFolder.Dialogue.DialogueVoiceCache)
 local KinematicSimulation = require(GameplayFolder.KinematicSimulation)
 local PauseRequester = require(GameplayFolder.Pause.PauseRequester)
 local PlayerCharacter = require(GameplayFolder.Player.PlayerCharacter)
+local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
 local RKMNCameraFacade = require(GameplayFolder.RKMNCamera.RKMNCameraFacade)
 local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControllerFacade)
 local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
@@ -37,6 +39,7 @@ type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type PauseRequester = PauseRequester.PauseRequester
 type PlayerCharacter = PlayerCharacter.PlayerCharacter
+type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
 type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
@@ -58,6 +61,8 @@ export type PlayerBuilderDependencies = {
 	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
 	GetKillZoneBounds: () -> { Bounds },
 }
+
+const PLAYER_MAX_HEALTH = 16
 
 local PlayerBuilder = {}
 
@@ -108,32 +113,46 @@ local function buildDeathCutscene(dependencies: PlayerBuilderDependencies, chara
 	})
 end
 
+local function buildHurtbox(dependencies: PlayerBuilderDependencies, character: Model): PlayerHurtbox
+	return PlayerHurtbox.new(
+		character,
+		Players.LocalPlayer.UserId,
+		Health.new(PLAYER_MAX_HEALTH),
+		dependencies.CombatSimulation.HurtboxRegistry
+	)
+end
+
 local function buildRespawn(
 	dependencies: PlayerBuilderDependencies,
 	character: Model,
 	controller: RKMNControllerFacade,
 	dialogue: DialogueSession,
 	checkpoints: TripwireCrossingDetector,
-	deathCutscene: DeathCutscene
+	deathCutscene: DeathCutscene,
+	hurtbox: PlayerHurtbox
 ): RespawnSequence
-	local respawn = RespawnSetup.Setup(
-		character,
-		dependencies.GetKillZoneBounds,
-		dependencies.CheckpointTracker,
-		function()
+	local respawn = RespawnSetup.Setup(character, {
+		GetKillZoneBounds = dependencies.GetKillZoneBounds,
+		CheckpointTracker = dependencies.CheckpointTracker,
+		IsHealthDepleted = function()
+			return hurtbox:IsHealthDepleted()
+		end,
+		IsDeathCutsceneFinished = function()
 			return deathCutscene:IsFinished()
 		end,
-		{
+		Spawner = {
 			Controller = controller,
 			KinematicSimulation = dependencies.KinematicSimulation,
-		}
-	)
+		},
+	})
 
 	respawn.PlayerDied:Connect(function()
+		hurtbox:Disable()
 		dependencies.DeathPenalty:TakeLifeForDeath()
 	end)
 
 	respawn.PlayerRespawned:Connect(function()
+		hurtbox:Revive()
 		dependencies.Camera:SnapToPlayer()
 		dialogue:ResetTripwires()
 		checkpoints:Reset()
@@ -164,7 +183,9 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 	dependencies.Camera:SetPlayerTarget(character)
 	local checkpoints = buildCheckpointDetector(dependencies.CheckpointTracker, character)
 	local deathCutscene = buildDeathCutscene(dependencies, character)
-	local respawn = buildRespawn(dependencies, character, controller, dialogue, checkpoints, deathCutscene)
+	local hurtbox = buildHurtbox(dependencies, character)
+	local respawn =
+		buildRespawn(dependencies, character, controller, dialogue, checkpoints, deathCutscene, hurtbox)
 	presentDeaths(respawn, deathCutscene)
 	controller.SFXEmitter:Bind(respawn.PlayerDied, SFXIDs.Death)
 
@@ -172,6 +193,7 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		Dialogue = dialogue,
 		Combat = combat,
 		Checkpoints = checkpoints,
+		Hurtbox = hurtbox,
 		Respawn = respawn,
 		DeathCutscene = deathCutscene,
 	})

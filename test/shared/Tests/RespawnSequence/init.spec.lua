@@ -13,18 +13,18 @@ local RespawnSequence = require(ReplicatedStorage.Gameplay.Respawn.RespawnSequen
 const RESPAWN_POSITION = Vector3.new(3, 4, 0)
 
 describe("RespawnSequence", function()
-	local isInKillZone
+	local hasDied
 	local isCutsceneFinished
 	local spawnerMock
 	local sequence
 
 	beforeEach(function()
-		isInKillZone = false
+		hasDied = false
 		isCutsceneFinished = false
 		spawnerMock = { Despawn = jest.fn(), Spawn = jest.fn() }
 		sequence = RespawnSequence.new({
-			IsPlayerInKillZone = function()
-				return isInKillZone
+			HasPlayerDied = function()
+				return hasDied
 			end,
 			IsDeathCutsceneFinished = function()
 				return isCutsceneFinished
@@ -37,24 +37,24 @@ describe("RespawnSequence", function()
 	end)
 
 	local function die()
-		isInKillZone = true
+		hasDied = true
 		sequence:Step()
 	end
 
 	local function finishCutscene()
-		isInKillZone = false
+		hasDied = false
 		isCutsceneFinished = true
 		sequence:Step()
 		isCutsceneFinished = false
 	end
 
-	it("should leave a player outside every kill zone alone", function()
+	it("should leave a living player alone", function()
 		sequence:Step()
 
 		expect(spawnerMock.Despawn).never.toHaveBeenCalled()
 	end)
 
-	it("should despawn the player on entering a kill zone", function()
+	it("should despawn the player once they die", function()
 		die()
 
 		expect(spawnerMock.Despawn).toHaveBeenCalledTimes(1)

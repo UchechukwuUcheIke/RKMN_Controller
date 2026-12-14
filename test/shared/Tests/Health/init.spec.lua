@@ -24,6 +24,17 @@ describe("Health.new", function()
 	end)
 end)
 
+describe("Health:Refill", function()
+	it("returns a depleted health to its max", function()
+		local health = Health.new(3)
+		health:TakeDamage(3)
+
+		health:Refill()
+
+		expect(health.Current).toBe(3)
+	end)
+end)
+
 describe("Health:TakeDamage", function()
 	it("lowers the current health and leaves the max alone", function()
 		local health = Health.new(5)

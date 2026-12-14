@@ -30,6 +30,10 @@ function Health.TakeDamage(self: Health, amount: number): ()
 	self.Current = math.max(0, self.Current - amount)
 end
 
+function Health.Refill(self: Health): ()
+	self.Current = self.Max
+end
+
 function Health.IsDepleted(self: Health): boolean
 	return self.Current == 0
 end

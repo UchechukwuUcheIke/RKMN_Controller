@@ -10,7 +10,7 @@ local RespawnSequence = {}
 RespawnSequence.__index = RespawnSequence
 
 export type RespawnSequenceDependencies = {
-	IsPlayerInKillZone: () -> boolean,
+	HasPlayerDied: () -> boolean,
 	IsDeathCutsceneFinished: () -> boolean,
 	GetRespawnPosition: () -> Vector3,
 	Spawner: PlayerSpawner,
@@ -58,7 +58,7 @@ function RespawnSequence.Step(self: RespawnSequence): ()
 		if self._dependencies.IsDeathCutsceneFinished() then
 			self:_respawn()
 		end
-	elseif self._dependencies.IsPlayerInKillZone() then
+	elseif self._dependencies.HasPlayerDied() then
 		self:_startDeath()
 	end
 end
