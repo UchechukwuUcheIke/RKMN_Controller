@@ -1,16 +1,16 @@
 --!strict
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local DialogueTripwire = require(ReplicatedStorage.Gameplay.Dialogue.Data.DialogueTripwire)
-
 local TripwireCrossingDetector = {}
 TripwireCrossingDetector.__index = TripwireCrossingDetector
 
-type DialogueTripwire = DialogueTripwire.DialogueTripwire
+-- A vertical line: anything with an X coordinate.
+export type Tripwire = {
+	xCoordinate: number,
+}
 export type GetPlayerXCoordinate = () -> number?
-export type OnPlayerCrossedTripwire = (sequenceId: string) -> ()
+export type OnPlayerCrossedTripwire = (tripwire: any) -> ()
 
 type TripwireCrossingDetectorData = {
-	_tripwires: { DialogueTripwire },
+	_tripwires: { Tripwire },
 	_getPlayerXCoordinate: GetPlayerXCoordinate,
 	_onPlayerCrossedTripwire: OnPlayerCrossedTripwire,
 	_playerLastXCoordinate: number?,
@@ -34,8 +34,15 @@ local function hasCrossed(
 	return wasLeftOfLine ~= isLeftOfLine
 end
 
+function TripwireCrossingDetector.readXCoordinateOf(character: Model): GetPlayerXCoordinate
+	return function(): number?
+		local rootPart = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return if rootPart then rootPart.Position.X else nil
+	end
+end
+
 function TripwireCrossingDetector.new(
-	tripwires: { DialogueTripwire },
+	tripwires: { Tripwire },
 	getPlayerXCoordinate: GetPlayerXCoordinate,
 	onPlayerCrossedTripwire: OnPlayerCrossedTripwire
 ): TripwireCrossingDetector
@@ -60,7 +67,7 @@ function TripwireCrossingDetector._reportCrossings(
 ): ()
 	for _, tripwire in self._tripwires do
 		if hasCrossed(playerLastXCoordinate, playerCurrentXCoordinate, tripwire.xCoordinate) then
-			self._onPlayerCrossedTripwire(tripwire.SequenceId)
+			self._onPlayerCrossedTripwire(tripwire)
 		end
 	end
 end

@@ -1,9 +1,9 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
-local PlayerRespawner = require(ReplicatedStorage.Gameplay.Respawn.PlayerRespawner)
+local PlayerSpawner = require(ReplicatedStorage.Gameplay.Respawn.PlayerSpawner)
 
-type PlayerRespawner = PlayerRespawner.PlayerRespawner
+type PlayerSpawner = PlayerSpawner.PlayerSpawner
 type Signal = typeof(Signal.new())
 
 local RespawnSequence = {}
@@ -14,7 +14,7 @@ RespawnSequence.DelaySeconds = 1
 export type RespawnSequenceDependencies = {
 	IsPlayerInKillZone: () -> boolean,
 	GetRespawnPosition: () -> Vector3,
-	Respawner: PlayerRespawner,
+	Spawner: PlayerSpawner,
 }
 
 type RespawnSequenceData = {
@@ -44,7 +44,7 @@ end
 
 function RespawnSequence._startDeath(self: RespawnSequence): ()
 	self._secondsUntilRespawn = RespawnSequence.DelaySeconds
-	self._dependencies.Respawner:Despawn()
+	self._dependencies.Spawner:Despawn()
 	self.PlayerDied:Fire()
 end
 
@@ -56,7 +56,7 @@ function RespawnSequence._countDown(self: RespawnSequence, secondsUntilRespawn: 
 	end
 
 	self._secondsUntilRespawn = nil
-	self._dependencies.Respawner:Spawn(self._dependencies.GetRespawnPosition())
+	self._dependencies.Spawner:Spawn(self._dependencies.GetRespawnPosition())
 	self.PlayerRespawned:Fire()
 end
 

@@ -4,7 +4,7 @@ local DialogueFolder = ReplicatedStorage.Gameplay.Dialogue
 local DialoguePlayer = require(DialogueFolder.DialoguePlayer)
 local DialogueVoicePlayer = require(DialogueFolder.DialogueVoicePlayer)
 local SubtitleView = require(DialogueFolder.SubtitleView)
-local TripwireCrossingDetector = require(DialogueFolder.TripwireCrossingDetector)
+local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 
 local DialogueSession = {}

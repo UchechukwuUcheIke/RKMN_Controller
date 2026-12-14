@@ -15,10 +15,14 @@ local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControlle
 local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
 local RespawnSetup = require(GameplayFolder.Respawn.RespawnSetup)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
+local CheckpointRegistry = require(GameplayFolder.Respawn.CheckpointRegistry)
+local CheckpointTracker = require(GameplayFolder.Respawn.CheckpointTracker)
+local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local SimulationLoop = require(GameplayFolder.SimulationLoop)
 local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
 
 type Bounds = Bounds.Bounds
+type CheckpointTracker = CheckpointTracker.CheckpointTracker
 type CombatSimulation = CombatSimulation.CombatSimulation
 type DialogueSession = DialogueSession.DialogueSession
 type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
@@ -30,6 +34,7 @@ type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
 type SimulationLoop = SimulationLoop.SimulationLoop
 type StepRequester = StepRequester.StepRequester
+type TripwireCrossingDetector = TripwireCrossingDetector.TripwireCrossingDetector
 
 export type PlayerBuilderDependencies = {
 	SimulationLoop: SimulationLoop,
@@ -40,6 +45,7 @@ export type PlayerBuilderDependencies = {
 	Camera: RKMNCameraFacade,
 	VoiceCache: DialogueVoiceCache,
 	Preferences: RKMNControllerSetup.Preferences,
+	CheckpointTracker: CheckpointTracker,
 	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
 	GetKillZoneBounds: () -> { Bounds },
 }
@@ -71,13 +77,24 @@ local function buildController(
 	)
 end
 
+local function buildCheckpointDetector(tracker: CheckpointTracker, character: Model): TripwireCrossingDetector
+	return TripwireCrossingDetector.new(
+		CheckpointRegistry,
+		TripwireCrossingDetector.readXCoordinateOf(character),
+		function(checkpoint)
+			tracker:UpdateFurthestCheckpoint(checkpoint)
+		end
+	)
+end
+
 local function buildRespawn(
 	dependencies: PlayerBuilderDependencies,
 	character: Model,
 	controller: RKMNControllerFacade,
-	dialogue: DialogueSession
+	dialogue: DialogueSession,
+	checkpoints: TripwireCrossingDetector
 ): RespawnSequence
-	local respawn = RespawnSetup.Setup(character, dependencies.GetKillZoneBounds, {
+	local respawn = RespawnSetup.Setup(character, dependencies.GetKillZoneBounds, dependencies.CheckpointTracker, {
 		Controller = controller,
 		KinematicSimulation = dependencies.KinematicSimulation,
 	})
@@ -85,6 +102,7 @@ local function buildRespawn(
 	respawn.PlayerRespawned:Connect(function()
 		dependencies.Camera:SnapToPlayer()
 		dialogue:ResetTripwires()
+		checkpoints:Reset()
 	end)
 
 	return respawn
@@ -100,11 +118,13 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		dependencies.PauseRequester
 	)
 	dependencies.Camera:SetPlayerTarget(character)
+	local checkpoints = buildCheckpointDetector(dependencies.CheckpointTracker, character)
 
 	return PlayerCharacter.new({
 		Dialogue = dialogue,
 		Combat = combat,
-		Respawn = buildRespawn(dependencies, character, controller, dialogue),
+		Checkpoints = checkpoints,
+		Respawn = buildRespawn(dependencies, character, controller, dialogue, checkpoints),
 	})
 end
 

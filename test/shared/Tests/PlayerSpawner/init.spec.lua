@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local PlayerRespawner = require(ReplicatedStorage.Gameplay.Respawn.PlayerRespawner)
+local PlayerSpawner = require(ReplicatedStorage.Gameplay.Respawn.PlayerSpawner)
 
 const RESPAWN_POSITION = Vector3.new(3, 4, 0)
 
@@ -21,26 +21,26 @@ local function makeRecorder(calls, owner, names)
 	return fake
 end
 
-describe("PlayerRespawner", function()
+describe("PlayerSpawner", function()
 	local calls
-	local respawner
+	local spawner
 
 	beforeEach(function()
 		calls = {}
-		respawner = PlayerRespawner.new({
+		spawner = PlayerSpawner.new({
 			Controller = makeRecorder(calls, "controller", { "SetInputEnabled", "RespawnAt" }),
 			KinematicSimulation = makeRecorder(calls, "simulation", { "RegisterPlayer", "UnregisterPlayer" }),
 		})
 	end)
 
 	it("should disable input and stop simulating the player when despawning them", function()
-		respawner:Despawn()
+		spawner:Despawn()
 
 		expect(calls).toEqual({ "controller.SetInputEnabled", "simulation.UnregisterPlayer" })
 	end)
 
 	it("should move the player before simulating them again", function()
-		respawner:Spawn(RESPAWN_POSITION)
+		spawner:Spawn(RESPAWN_POSITION)
 
 		expect(calls).toEqual({
 			"controller.RespawnAt",

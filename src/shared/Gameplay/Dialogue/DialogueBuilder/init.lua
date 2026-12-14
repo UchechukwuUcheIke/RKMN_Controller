@@ -5,7 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DialogueFolder = ReplicatedStorage.Gameplay.Dialogue
 local DialogueSession = require(DialogueFolder.DialogueSession)
 local DialogueTripwireRegistry = require(DialogueFolder.DialogueTripwireRegistry)
-local TripwireCrossingDetector = require(DialogueFolder.TripwireCrossingDetector)
+local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local DialoguePlayer = require(DialogueFolder.DialoguePlayer)
 local DialogueRegistry = require(DialogueFolder.DialogueRegistry)
 local DialogueVoiceCache = require(DialogueFolder.DialogueVoiceCache)
@@ -33,11 +33,6 @@ local function createSoundFactory(folder: Folder, volumeChannel: VolumeChannel.V
 		sound.Parent = folder
 		return sound
 	end
-end
-
-local function getPlayerXCoordinate(character: Model): number?
-	local rootPart = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return if rootPart then rootPart.Position.X else nil
 end
 
 local function bindDialogueVolume(volumeChannel: VolumeChannel.VolumeChannel, volumePreferences: VolumePreferences): ()
@@ -78,11 +73,9 @@ function DialogueBuilder.Build(
 
 	local tripwireDetector = TripwireCrossingDetector.new(
 		DialogueTripwireRegistry,
-		function(): number?
-			return getPlayerXCoordinate(character)
-		end,
-		function(sequenceId: string)
-			dialoguePlayer:Play(sequenceId)
+		TripwireCrossingDetector.readXCoordinateOf(character),
+		function(tripwire)
+			dialoguePlayer:Play(tripwire.SequenceId)
 		end
 	)
 

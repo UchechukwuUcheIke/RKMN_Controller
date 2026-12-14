@@ -7,43 +7,43 @@ local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControlle
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
-local PlayerRespawner = {}
-PlayerRespawner.__index = PlayerRespawner
+local PlayerSpawner = {}
+PlayerSpawner.__index = PlayerSpawner
 
-export type PlayerRespawnerDependencies = {
+export type PlayerSpawnerDependencies = {
 	Controller: RKMNControllerFacade,
 	KinematicSimulation: KinematicSimulation,
 }
 
-type PlayerRespawnerData = {
-	_dependencies: PlayerRespawnerDependencies,
+type PlayerSpawnerData = {
+	_dependencies: PlayerSpawnerDependencies,
 }
 
-type PlayerRespawnerPrototype = typeof(PlayerRespawner)
+type PlayerSpawnerPrototype = typeof(PlayerSpawner)
 
-export type PlayerRespawner = typeof(setmetatable(
-	{} :: PlayerRespawnerData,
-	{} :: PlayerRespawnerPrototype
+export type PlayerSpawner = typeof(setmetatable(
+	{} :: PlayerSpawnerData,
+	{} :: PlayerSpawnerPrototype
 ))
 
-function PlayerRespawner.new(dependencies: PlayerRespawnerDependencies): PlayerRespawner
-	local data: PlayerRespawnerData = {
+function PlayerSpawner.new(dependencies: PlayerSpawnerDependencies): PlayerSpawner
+	local data: PlayerSpawnerData = {
 		_dependencies = dependencies,
 	}
 
-	return setmetatable(data, PlayerRespawner)
+	return setmetatable(data, PlayerSpawner)
 end
 
-function PlayerRespawner.Despawn(self: PlayerRespawner): ()
+function PlayerSpawner.Despawn(self: PlayerSpawner): ()
 	self._dependencies.Controller:SetInputEnabled(false)
 	self._dependencies.KinematicSimulation:UnregisterPlayer(self._dependencies.Controller)
 end
 
-function PlayerRespawner.Spawn(self: PlayerRespawner, position: Vector3): ()
+function PlayerSpawner.Spawn(self: PlayerSpawner, position: Vector3): ()
 	local dependencies = self._dependencies
 	dependencies.Controller:RespawnAt(position)
 	dependencies.KinematicSimulation:RegisterPlayer(dependencies.Controller)
 	dependencies.Controller:SetInputEnabled(true)
 end
 
-return PlayerRespawner
+return PlayerSpawner

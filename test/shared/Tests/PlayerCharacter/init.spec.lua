@@ -30,19 +30,25 @@ describe("PlayerCharacter", function()
 		playerCharacter = PlayerCharacter.new({
 			Dialogue = makeRecorder(calls, "dialogue", { "Step", "Destroy" }),
 			Combat = makeRecorder(calls, "combat", { "Destroy" }),
+			Checkpoints = makeRecorder(calls, "checkpoints", { "Step", "Destroy" }),
 			Respawn = makeRecorder(calls, "respawn", { "Step", "Destroy" }),
 		})
 	end)
 
-	it("should step the dialogue before the respawn", function()
+	it("should step the dialogue and checkpoints before the respawn", function()
 		playerCharacter:Step(FRAME)
 
-		expect(calls).toEqual({ `dialogue.Step {FRAME}`, `respawn.Step {FRAME}` })
+		expect(calls).toEqual({ `dialogue.Step {FRAME}`, "checkpoints.Step nil", `respawn.Step {FRAME}` })
 	end)
 
 	it("should destroy every part", function()
 		playerCharacter:Destroy()
 
-		expect(calls).toEqual({ "dialogue.Destroy nil", "combat.Destroy nil", "respawn.Destroy nil" })
+		expect(calls).toEqual({
+			"dialogue.Destroy nil",
+			"combat.Destroy nil",
+			"checkpoints.Destroy nil",
+			"respawn.Destroy nil",
+		})
 	end)
 end)

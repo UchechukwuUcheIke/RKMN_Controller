@@ -20,6 +20,8 @@ local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.Subtitle
 local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
 local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
+local CheckpointRegistry = require(ReplicatedStorage.Gameplay.Respawn.CheckpointRegistry)
+local CheckpointTracker = require(ReplicatedStorage.Gameplay.Respawn.CheckpointTracker)
 local RobloxResetDisabler = require(ReplicatedStorage.Gameplay.Respawn.RobloxResetDisabler)
 
 RobloxResetDisabler.Disable()
@@ -59,6 +61,8 @@ local playerBuilderDependencies: PlayerBuilder.PlayerBuilderDependencies = {
         VolumePreferences = volumePreferences,
     },
     GetKillZoneBounds = KillZoneSetup.Setup(),
+    -- Made once, so progress is kept even if the character is replaced.
+    CheckpointTracker = CheckpointTracker.new(CheckpointRegistry),
 }
 
 local playerCharacter

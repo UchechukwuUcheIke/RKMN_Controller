@@ -16,12 +16,12 @@ const HALF_DELAY = RespawnSequence.DelaySeconds / 2
 
 describe("RespawnSequence", function()
 	local isInKillZone
-	local respawnerMock
+	local spawnerMock
 	local sequence
 
 	beforeEach(function()
 		isInKillZone = false
-		respawnerMock = { Despawn = jest.fn(), Spawn = jest.fn() }
+		spawnerMock = { Despawn = jest.fn(), Spawn = jest.fn() }
 		sequence = RespawnSequence.new({
 			IsPlayerInKillZone = function()
 				return isInKillZone
@@ -29,7 +29,7 @@ describe("RespawnSequence", function()
 			GetRespawnPosition = function()
 				return RESPAWN_POSITION
 			end,
-			Respawner = respawnerMock,
+			Spawner = spawnerMock,
 		})
 	end)
 
@@ -41,14 +41,14 @@ describe("RespawnSequence", function()
 	it("should leave a player outside every kill zone alone", function()
 		sequence:Step(FRAME)
 
-		expect(respawnerMock.Despawn).never.toHaveBeenCalled()
+		expect(spawnerMock.Despawn).never.toHaveBeenCalled()
 	end)
 
 	it("should despawn the player on entering a kill zone", function()
 		die()
 
-		expect(respawnerMock.Despawn).toHaveBeenCalledTimes(1)
-		expect(respawnerMock.Spawn).never.toHaveBeenCalled()
+		expect(spawnerMock.Despawn).toHaveBeenCalledTimes(1)
+		expect(spawnerMock.Spawn).never.toHaveBeenCalled()
 	end)
 
 	it("should despawn the player only once while they wait", function()
@@ -56,8 +56,8 @@ describe("RespawnSequence", function()
 
 		sequence:Step(HALF_DELAY)
 
-		expect(respawnerMock.Despawn).toHaveBeenCalledTimes(1)
-		expect(respawnerMock.Spawn).never.toHaveBeenCalled()
+		expect(spawnerMock.Despawn).toHaveBeenCalledTimes(1)
+		expect(spawnerMock.Spawn).never.toHaveBeenCalled()
 	end)
 
 	it("should spawn the player at the respawn position after the delay", function()
@@ -66,14 +66,14 @@ describe("RespawnSequence", function()
 		sequence:Step(HALF_DELAY)
 		sequence:Step(HALF_DELAY)
 
-		expect(respawnerMock.Spawn).toHaveBeenCalledTimes(1)
-		expect(respawnerMock.Spawn.mock.calls[1][2]).toEqual(RESPAWN_POSITION)
+		expect(spawnerMock.Spawn).toHaveBeenCalledTimes(1)
+		expect(spawnerMock.Spawn.mock.calls[1][2]).toEqual(RESPAWN_POSITION)
 	end)
 
 	it("should announce a death once the player is despawned", function()
 		local despawnCountWhenAnnounced
 		sequence.PlayerDied:Connect(function()
-			despawnCountWhenAnnounced = #respawnerMock.Despawn.mock.calls
+			despawnCountWhenAnnounced = #spawnerMock.Despawn.mock.calls
 		end)
 
 		die()
@@ -84,7 +84,7 @@ describe("RespawnSequence", function()
 	it("should announce a respawn once the player is spawned", function()
 		local spawnCountWhenAnnounced
 		sequence.PlayerRespawned:Connect(function()
-			spawnCountWhenAnnounced = #respawnerMock.Spawn.mock.calls
+			spawnCountWhenAnnounced = #spawnerMock.Spawn.mock.calls
 		end)
 		die()
 
@@ -99,6 +99,6 @@ describe("RespawnSequence", function()
 
 		die()
 
-		expect(respawnerMock.Despawn).toHaveBeenCalledTimes(2)
+		expect(spawnerMock.Despawn).toHaveBeenCalledTimes(2)
 	end)
 end)

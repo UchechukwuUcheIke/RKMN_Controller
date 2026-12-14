@@ -3,11 +3,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RespawnFolder = ReplicatedStorage.Gameplay.Respawn
 local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
 local CollisionBody = require(ReplicatedStorage.Gameplay.RKMNController.CollisionBody)
+local CheckpointTracker = require(RespawnFolder.CheckpointTracker)
 local KillZoneDetector = require(RespawnFolder.KillZoneDetector)
-local PlayerRespawner = require(RespawnFolder.PlayerRespawner)
+local PlayerSpawner = require(RespawnFolder.PlayerSpawner)
 local RespawnSequence = require(RespawnFolder.RespawnSequence)
 
 type Bounds = Bounds.Bounds
+type CheckpointTracker = CheckpointTracker.CheckpointTracker
 type CollisionBody = CollisionBody.CollisionBody
 type RespawnSequence = RespawnSequence.RespawnSequence
 
@@ -23,7 +25,8 @@ end
 function RespawnSetup.Setup(
 	character: Model,
 	getKillZoneBounds: () -> { Bounds },
-	respawnerDependencies: PlayerRespawner.PlayerRespawnerDependencies
+	checkpointTracker: CheckpointTracker,
+	spawnerDependencies: PlayerSpawner.PlayerSpawnerDependencies
 ): RespawnSequence
 	local body = CollisionBody.new(character)
 	local startPosition = (character.PrimaryPart :: BasePart).Position
@@ -36,9 +39,9 @@ function RespawnSetup.Setup(
 			return detector:IsPlayerInKillZone()
 		end,
 		GetRespawnPosition = function()
-			return startPosition
+			return checkpointTracker:GetRespawnPosition() or startPosition
 		end,
-		Respawner = PlayerRespawner.new(respawnerDependencies),
+		Spawner = PlayerSpawner.new(spawnerDependencies),
 	})
 end
 

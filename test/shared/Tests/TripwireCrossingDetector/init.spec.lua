@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DialogueFolder = ReplicatedStorage.Gameplay.Dialogue
-local TripwireCrossingDetector = require(DialogueFolder.TripwireCrossingDetector)
+local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local DialogueTripwire = require(DialogueFolder.Data.DialogueTripwire)
 
 local describe = JestGlobals.describe
@@ -19,8 +19,8 @@ local function makeDetector(startXCoordinate)
 		DialogueTripwire.new(8, "Eight"),
 	}, function()
 		return player.xCoordinate
-	end, function(sequenceId)
-		table.insert(crossed, sequenceId)
+	end, function(tripwire)
+		table.insert(crossed, tripwire.SequenceId)
 	end)
 
 	return detector, player, crossed
