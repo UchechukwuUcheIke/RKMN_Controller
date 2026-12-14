@@ -1,0 +1,52 @@
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameplayFolder = ReplicatedStorage.Gameplay
+local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
+local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
+local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
+
+type DialogueSession = DialogueSession.DialogueSession
+type PlayerCombat = PlayerCombatSetup.PlayerCombat
+type RespawnSequence = RespawnSequence.RespawnSequence
+
+local PlayerCharacter = {}
+PlayerCharacter.__index = PlayerCharacter
+
+export type PlayerCharacterParts = {
+	Dialogue: DialogueSession,
+	Combat: PlayerCombat,
+	Respawn: RespawnSequence,
+}
+
+type PlayerCharacterData = {
+	_parts: PlayerCharacterParts,
+}
+
+type PlayerCharacterPrototype = typeof(PlayerCharacter)
+
+export type PlayerCharacter = typeof(setmetatable(
+	{} :: PlayerCharacterData,
+	{} :: PlayerCharacterPrototype
+))
+
+function PlayerCharacter.new(parts: PlayerCharacterParts): PlayerCharacter
+	local data: PlayerCharacterData = {
+		_parts = parts,
+	}
+
+	return setmetatable(data, PlayerCharacter)
+end
+
+function PlayerCharacter.Step(self: PlayerCharacter, dt: number): ()
+	self._parts.Dialogue:Step(dt)
+	self._parts.Respawn:Step(dt)
+end
+
+function PlayerCharacter.Destroy(self: PlayerCharacter): ()
+	self._parts.Dialogue:Destroy()
+	self._parts.Combat:Destroy()
+	self._parts.Respawn:Destroy()
+	setmetatable(self :: any, nil)
+end
+
+return PlayerCharacter

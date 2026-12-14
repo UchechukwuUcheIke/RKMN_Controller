@@ -1,0 +1,111 @@
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameplayFolder = ReplicatedStorage.Gameplay
+local Bounds = require(GameplayFolder.Combat.Data.Bounds)
+local CombatSimulation = require(GameplayFolder.Combat.CombatSimulation)
+local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
+local DialogueBuilder = require(GameplayFolder.Dialogue.DialogueBuilder)
+local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
+local DialogueVoiceCache = require(GameplayFolder.Dialogue.DialogueVoiceCache)
+local KinematicSimulation = require(GameplayFolder.KinematicSimulation)
+local PauseRequester = require(GameplayFolder.Pause.PauseRequester)
+local PlayerCharacter = require(GameplayFolder.Player.PlayerCharacter)
+local RKMNCameraFacade = require(GameplayFolder.RKMNCamera.RKMNCameraFacade)
+local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControllerFacade)
+local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
+local RespawnSetup = require(GameplayFolder.Respawn.RespawnSetup)
+local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
+local SimulationLoop = require(GameplayFolder.SimulationLoop)
+local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
+
+type Bounds = Bounds.Bounds
+type CombatSimulation = CombatSimulation.CombatSimulation
+type DialogueSession = DialogueSession.DialogueSession
+type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
+type KinematicSimulation = KinematicSimulation.KinematicSimulation
+type PauseRequester = PauseRequester.PauseRequester
+type PlayerCharacter = PlayerCharacter.PlayerCharacter
+type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
+type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
+type RespawnSequence = RespawnSequence.RespawnSequence
+type SimulationLoop = SimulationLoop.SimulationLoop
+type StepRequester = StepRequester.StepRequester
+
+export type PlayerBuilderDependencies = {
+	SimulationLoop: SimulationLoop,
+	KinematicSimulation: KinematicSimulation,
+	CombatSimulation: CombatSimulation,
+	PauseRequester: PauseRequester,
+	StepRequester: StepRequester,
+	Camera: RKMNCameraFacade,
+	VoiceCache: DialogueVoiceCache,
+	Preferences: RKMNControllerSetup.Preferences,
+	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
+	GetKillZoneBounds: () -> { Bounds },
+}
+
+local PlayerBuilder = {}
+
+local function buildDialogue(dependencies: PlayerBuilderDependencies, character: Model): DialogueSession
+	return DialogueBuilder.Build(
+		dependencies.SimulationLoop,
+		dependencies.VoiceCache,
+		dependencies.Preferences.SubtitlePreferences,
+		character
+	)
+end
+
+local function buildController(
+	dependencies: PlayerBuilderDependencies,
+	character: Model,
+	dialogue: DialogueSession
+): RKMNControllerFacade
+	return RKMNControllerSetup.Setup(
+		character,
+		dependencies.KinematicSimulation,
+		dependencies.CombatSimulation,
+		dependencies.PauseRequester,
+		dependencies.StepRequester,
+		dialogue,
+		dependencies.Preferences
+	)
+end
+
+local function buildRespawn(
+	dependencies: PlayerBuilderDependencies,
+	character: Model,
+	controller: RKMNControllerFacade,
+	dialogue: DialogueSession
+): RespawnSequence
+	local respawn = RespawnSetup.Setup(character, dependencies.GetKillZoneBounds, {
+		Controller = controller,
+		KinematicSimulation = dependencies.KinematicSimulation,
+	})
+
+	respawn.PlayerRespawned:Connect(function()
+		dependencies.Camera:SnapToPlayer()
+		dialogue:ResetTripwires()
+	end)
+
+	return respawn
+end
+
+function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character: Model): PlayerCharacter
+	local dialogue = buildDialogue(dependencies, character)
+	local controller = buildController(dependencies, character, dialogue)
+	local combat = PlayerCombatSetup.Setup(
+		dependencies.CombatSimulation,
+		controller,
+		character,
+		dependencies.PauseRequester
+	)
+	dependencies.Camera:SetPlayerTarget(character)
+
+	return PlayerCharacter.new({
+		Dialogue = dialogue,
+		Combat = combat,
+		Respawn = buildRespawn(dependencies, character, controller, dialogue),
+	})
+end
+
+return PlayerBuilder
