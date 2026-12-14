@@ -59,9 +59,11 @@ describe("DeathEffect", function()
 
 		deathEffect:Step(HALF_DURATION)
 		expect(burstEmitter()).toBeDefined()
+		expect(deathEffect:IsBurstFinished()).toBe(false)
 
 		deathEffect:Step(HALF_DURATION)
 		expect(burstEmitter()).toBeNil()
+		expect(deathEffect:IsBurstFinished()).toBe(true)
 		expect(body.Transparency).toBe(1)
 	end)
 

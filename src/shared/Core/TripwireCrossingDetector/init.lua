@@ -2,7 +2,6 @@
 local TripwireCrossingDetector = {}
 TripwireCrossingDetector.__index = TripwireCrossingDetector
 
--- A vertical line: anything with an X coordinate.
 export type Tripwire = {
 	xCoordinate: number,
 }

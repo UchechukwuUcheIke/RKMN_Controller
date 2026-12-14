@@ -26,6 +26,7 @@ function RespawnSetup.Setup(
 	character: Model,
 	getKillZoneBounds: () -> { Bounds },
 	checkpointTracker: CheckpointTracker,
+	isDeathCutsceneFinished: () -> boolean,
 	spawnerDependencies: PlayerSpawner.PlayerSpawnerDependencies
 ): RespawnSequence
 	local body = CollisionBody.new(character)
@@ -38,6 +39,7 @@ function RespawnSetup.Setup(
 		IsPlayerInKillZone = function()
 			return detector:IsPlayerInKillZone()
 		end,
+		IsDeathCutsceneFinished = isDeathCutsceneFinished,
 		GetRespawnPosition = function()
 			return checkpointTracker:GetRespawnPosition() or startPosition
 		end,

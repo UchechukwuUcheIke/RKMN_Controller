@@ -11,20 +11,23 @@ local jest = JestGlobals.jest
 local RespawnSequence = require(ReplicatedStorage.Gameplay.Respawn.RespawnSequence)
 
 const RESPAWN_POSITION = Vector3.new(3, 4, 0)
-const FRAME = 1 / 60
-const HALF_DELAY = RespawnSequence.DelaySeconds / 2
 
 describe("RespawnSequence", function()
 	local isInKillZone
+	local isCutsceneFinished
 	local spawnerMock
 	local sequence
 
 	beforeEach(function()
 		isInKillZone = false
+		isCutsceneFinished = false
 		spawnerMock = { Despawn = jest.fn(), Spawn = jest.fn() }
 		sequence = RespawnSequence.new({
 			IsPlayerInKillZone = function()
 				return isInKillZone
+			end,
+			IsDeathCutsceneFinished = function()
+				return isCutsceneFinished
 			end,
 			GetRespawnPosition = function()
 				return RESPAWN_POSITION
@@ -35,11 +38,18 @@ describe("RespawnSequence", function()
 
 	local function die()
 		isInKillZone = true
-		sequence:Step(FRAME)
+		sequence:Step()
+	end
+
+	local function finishCutscene()
+		isInKillZone = false
+		isCutsceneFinished = true
+		sequence:Step()
+		isCutsceneFinished = false
 	end
 
 	it("should leave a player outside every kill zone alone", function()
-		sequence:Step(FRAME)
+		sequence:Step()
 
 		expect(spawnerMock.Despawn).never.toHaveBeenCalled()
 	end)
@@ -51,20 +61,19 @@ describe("RespawnSequence", function()
 		expect(spawnerMock.Spawn).never.toHaveBeenCalled()
 	end)
 
-	it("should despawn the player only once while they wait", function()
+	it("should keep the player despawned while the cutscene plays", function()
 		die()
 
-		sequence:Step(HALF_DELAY)
+		sequence:Step()
 
 		expect(spawnerMock.Despawn).toHaveBeenCalledTimes(1)
 		expect(spawnerMock.Spawn).never.toHaveBeenCalled()
 	end)
 
-	it("should spawn the player at the respawn position after the delay", function()
+	it("should spawn the player at the respawn position once the cutscene finishes", function()
 		die()
 
-		sequence:Step(HALF_DELAY)
-		sequence:Step(HALF_DELAY)
+		finishCutscene()
 
 		expect(spawnerMock.Spawn).toHaveBeenCalledTimes(1)
 		expect(spawnerMock.Spawn.mock.calls[1][2]).toEqual(RESPAWN_POSITION)
@@ -88,14 +97,14 @@ describe("RespawnSequence", function()
 		end)
 		die()
 
-		sequence:Step(RespawnSequence.DelaySeconds)
+		finishCutscene()
 
 		expect(spawnCountWhenAnnounced).toBe(1)
 	end)
 
 	it("should handle a second death after respawning", function()
 		die()
-		sequence:Step(RespawnSequence.DelaySeconds)
+		finishCutscene()
 
 		die()
 

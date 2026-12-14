@@ -19,6 +19,7 @@ local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
 local CheckpointRegistry = require(GameplayFolder.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(GameplayFolder.Respawn.CheckpointTracker)
 local DeathPenalty = require(GameplayFolder.Respawn.DeathPenalty)
+local DeathCutscene = require(GameplayFolder.Respawn.DeathCutscene)
 local DeathEffect = require(GameplayFolder.Respawn.DeathEffect)
 local ScreenFade = require(GameplayFolder.Respawn.ScreenFade)
 local SFXIDs = require(GameplayFolder.SFXEmitter.SFXIDs)
@@ -30,8 +31,7 @@ type Bounds = Bounds.Bounds
 type CheckpointTracker = CheckpointTracker.CheckpointTracker
 type CombatSimulation = CombatSimulation.CombatSimulation
 type DeathPenalty = DeathPenalty.DeathPenalty
-type DeathEffect = DeathEffect.DeathEffect
-type ScreenFade = ScreenFade.ScreenFade
+type DeathCutscene = DeathCutscene.DeathCutscene
 type DialogueSession = DialogueSession.DialogueSession
 type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
@@ -58,12 +58,6 @@ export type PlayerBuilderDependencies = {
 	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
 	GetKillZoneBounds: () -> { Bounds },
 }
-
-const FADE_OUT_SECONDS = 0.45
-const FADE_IN_SECONDS = 0.3
--- The screen is fully black this long before the player moves.
-const BLACK_MARGIN_SECONDS = 0.05
-const FADE_OUT_DELAY_SECONDS = RespawnSequence.DelaySeconds - FADE_OUT_SECONDS - BLACK_MARGIN_SECONDS
 
 local PlayerBuilder = {}
 
@@ -102,17 +96,38 @@ local function buildCheckpointDetector(tracker: CheckpointTracker, character: Mo
 	)
 end
 
+local function buildDeathCutscene(dependencies: PlayerBuilderDependencies, character: Model): DeathCutscene
+	return DeathCutscene.new({
+		Effect = DeathEffect.new(
+			character,
+			workspace,
+			ReplicatedStorage.Assets.Effects.DeathBurst,
+			dependencies.SimulationLoop
+		),
+		Fade = ScreenFade.new(Players.LocalPlayer.PlayerGui),
+	})
+end
+
 local function buildRespawn(
 	dependencies: PlayerBuilderDependencies,
 	character: Model,
 	controller: RKMNControllerFacade,
 	dialogue: DialogueSession,
-	checkpoints: TripwireCrossingDetector
+	checkpoints: TripwireCrossingDetector,
+	deathCutscene: DeathCutscene
 ): RespawnSequence
-	local respawn = RespawnSetup.Setup(character, dependencies.GetKillZoneBounds, dependencies.CheckpointTracker, {
-		Controller = controller,
-		KinematicSimulation = dependencies.KinematicSimulation,
-	})
+	local respawn = RespawnSetup.Setup(
+		character,
+		dependencies.GetKillZoneBounds,
+		dependencies.CheckpointTracker,
+		function()
+			return deathCutscene:IsFinished()
+		end,
+		{
+			Controller = controller,
+			KinematicSimulation = dependencies.KinematicSimulation,
+		}
+	)
 
 	respawn.PlayerDied:Connect(function()
 		dependencies.DeathPenalty:TakeLifeForDeath()
@@ -127,15 +142,13 @@ local function buildRespawn(
 	return respawn
 end
 
-local function presentDeaths(respawn: RespawnSequence, deathEffect: DeathEffect, screenFade: ScreenFade): ()
+local function presentDeaths(respawn: RespawnSequence, deathCutscene: DeathCutscene): ()
 	respawn.PlayerDied:Connect(function()
-		deathEffect:BurstAndHideCharacter()
-		screenFade:FadeToBlackAfter(FADE_OUT_DELAY_SECONDS, FADE_OUT_SECONDS)
+		deathCutscene:Play()
 	end)
 
 	respawn.PlayerRespawned:Connect(function()
-		deathEffect:RestoreCharacter()
-		screenFade:FadeBackIn(FADE_IN_SECONDS)
+		deathCutscene:End()
 	end)
 end
 
@@ -150,15 +163,9 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 	)
 	dependencies.Camera:SetPlayerTarget(character)
 	local checkpoints = buildCheckpointDetector(dependencies.CheckpointTracker, character)
-	local respawn = buildRespawn(dependencies, character, controller, dialogue, checkpoints)
-	local deathEffect = DeathEffect.new(
-		character,
-		workspace,
-		ReplicatedStorage.Assets.Effects.DeathBurst,
-		dependencies.SimulationLoop
-	)
-	local screenFade = ScreenFade.new(Players.LocalPlayer.PlayerGui)
-	presentDeaths(respawn, deathEffect, screenFade)
+	local deathCutscene = buildDeathCutscene(dependencies, character)
+	local respawn = buildRespawn(dependencies, character, controller, dialogue, checkpoints, deathCutscene)
+	presentDeaths(respawn, deathCutscene)
 	controller.SFXEmitter:Bind(respawn.PlayerDied, SFXIDs.Death)
 
 	return PlayerCharacter.new({
@@ -166,8 +173,7 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		Combat = combat,
 		Checkpoints = checkpoints,
 		Respawn = respawn,
-		DeathEffect = deathEffect,
-		ScreenFade = screenFade,
+		DeathCutscene = deathCutscene,
 	})
 end
 

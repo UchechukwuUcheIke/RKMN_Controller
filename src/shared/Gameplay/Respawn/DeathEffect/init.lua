@@ -134,6 +134,10 @@ function DeathEffect.RestoreCharacter(self: DeathEffect): ()
 	self:_showCharacter()
 end
 
+function DeathEffect.IsBurstFinished(self: DeathEffect): boolean
+	return self._burst == nil
+end
+
 function DeathEffect.Step(self: DeathEffect, dt: number): ()
 	local burst = self._burst
 	if not burst then

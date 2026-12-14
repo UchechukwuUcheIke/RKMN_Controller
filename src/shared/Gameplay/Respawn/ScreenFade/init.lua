@@ -10,7 +10,6 @@ type ScreenFadeData = {
 	_opacity: number,
 	_targetOpacity: number,
 	_opacityPerSecond: number,
-	_delaySeconds: number,
 }
 
 type ScreenFadePrototype = typeof(ScreenFade)
@@ -52,40 +51,33 @@ function ScreenFade.new(parent: Instance): ScreenFade
 		_opacity = 0,
 		_targetOpacity = 0,
 		_opacityPerSecond = 0,
-		_delaySeconds = 0,
 	}
 
 	return setmetatable(data, ScreenFade)
 end
 
-function ScreenFade._startFade(self: ScreenFade, targetOpacity: number, fadeSeconds: number, delaySeconds: number): ()
+function ScreenFade._startFade(self: ScreenFade, targetOpacity: number, fadeSeconds: number): ()
 	self._targetOpacity = targetOpacity
 	self._opacityPerSecond = 1 / fadeSeconds
-	self._delaySeconds = delaySeconds
 end
 
-function ScreenFade.FadeToBlackAfter(self: ScreenFade, delaySeconds: number, fadeSeconds: number): ()
-	self:_startFade(1, fadeSeconds, delaySeconds)
+function ScreenFade.FadeToBlack(self: ScreenFade, fadeSeconds: number): ()
+	self:_startFade(1, fadeSeconds)
 end
 
 function ScreenFade.FadeBackIn(self: ScreenFade, fadeSeconds: number): ()
-	self:_startFade(0, fadeSeconds, 0)
+	self:_startFade(0, fadeSeconds)
 end
 
-function ScreenFade._moveTowardTarget(self: ScreenFade, dt: number): ()
+function ScreenFade.IsBlack(self: ScreenFade): boolean
+	return self._opacity >= 1
+end
+
+function ScreenFade.Step(self: ScreenFade, dt: number): ()
 	local change = self._opacityPerSecond * dt
 	local remaining = self._targetOpacity - self._opacity
 	self._opacity += math.clamp(remaining, -change, change)
 	self._cover.BackgroundTransparency = 1 - self._opacity
-end
-
-function ScreenFade.Step(self: ScreenFade, dt: number): ()
-	if self._delaySeconds > 0 then
-		self._delaySeconds -= dt
-		return
-	end
-
-	self:_moveTowardTarget(dt)
 end
 
 function ScreenFade.Destroy(self: ScreenFade): ()

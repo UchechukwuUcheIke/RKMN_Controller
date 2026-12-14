@@ -9,10 +9,9 @@ type Signal = typeof(Signal.new())
 local RespawnSequence = {}
 RespawnSequence.__index = RespawnSequence
 
-RespawnSequence.DelaySeconds = 1.5
-
 export type RespawnSequenceDependencies = {
 	IsPlayerInKillZone: () -> boolean,
+	IsDeathCutsceneFinished: () -> boolean,
 	GetRespawnPosition: () -> Vector3,
 	Spawner: PlayerSpawner,
 }
@@ -21,7 +20,7 @@ type RespawnSequenceData = {
 	PlayerDied: Signal,
 	PlayerRespawned: Signal,
 	_dependencies: RespawnSequenceDependencies,
-	_secondsUntilRespawn: number?,
+	_isDead: boolean,
 }
 
 type RespawnSequencePrototype = typeof(RespawnSequence)
@@ -36,34 +35,29 @@ function RespawnSequence.new(dependencies: RespawnSequenceDependencies): Respawn
 		PlayerDied = Signal.new(),
 		PlayerRespawned = Signal.new(),
 		_dependencies = dependencies,
-		_secondsUntilRespawn = nil,
+		_isDead = false,
 	}
 
 	return setmetatable(data, RespawnSequence)
 end
 
 function RespawnSequence._startDeath(self: RespawnSequence): ()
-	self._secondsUntilRespawn = RespawnSequence.DelaySeconds
+	self._isDead = true
 	self._dependencies.Spawner:Despawn()
 	self.PlayerDied:Fire()
 end
 
-function RespawnSequence._countDown(self: RespawnSequence, secondsUntilRespawn: number, dt: number): ()
-	local secondsLeft = secondsUntilRespawn - dt
-	if secondsLeft > 0 then
-		self._secondsUntilRespawn = secondsLeft
-		return
-	end
-
-	self._secondsUntilRespawn = nil
+function RespawnSequence._respawn(self: RespawnSequence): ()
+	self._isDead = false
 	self._dependencies.Spawner:Spawn(self._dependencies.GetRespawnPosition())
 	self.PlayerRespawned:Fire()
 end
 
-function RespawnSequence.Step(self: RespawnSequence, dt: number): ()
-	local secondsUntilRespawn = self._secondsUntilRespawn
-	if secondsUntilRespawn then
-		self:_countDown(secondsUntilRespawn, dt)
+function RespawnSequence.Step(self: RespawnSequence): ()
+	if self._isDead then
+		if self._dependencies.IsDeathCutsceneFinished() then
+			self:_respawn()
+		end
 	elseif self._dependencies.IsPlayerInKillZone() then
 		self:_startDeath()
 	end
