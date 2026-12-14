@@ -145,10 +145,15 @@ local function makeMovementSFXEmitter(movementStateMachine: MovementStateMachine
     return emitter
 end
 
-local function makeDependencies(character: Model, collisionQuery: CollisionQueryFacade, inputActionMerger: InputActionMerger): RKMNControllerFacadeDependencies
+type SessionInput = {
+    PlayerInput: PlayerInputFacade,
+    TimerRegistry: TimerRegistry,
+}
+
+local function makeDependencies(character: Model, collisionQuery: CollisionQueryFacade, sessionInput: SessionInput): RKMNControllerFacadeDependencies
     local movementStats = MovementStats.new()
-    local timerRegistry = TimerRegistry.new()
-    local playerInput = PlayerInputFacade.new(timerRegistry, inputActionMerger)
+    local timerRegistry = sessionInput.TimerRegistry
+    local playerInput = sessionInput.PlayerInput
     local physicsResolver = PhysicsResolverFacade.new(character, movementStats, collisionQuery)
 
     local stateMachineContextDependencies: StateMachineContextDependencies = {
@@ -175,20 +180,20 @@ local function makeDependencies(character: Model, collisionQuery: CollisionQuery
     return dependencies
 end
 
-local function makeDebugDependencies(character: Model, inputActionMerger: InputActionMerger): RKMNControllerFacadeDependencies
+local function makeDebugDependencies(character: Model, sessionInput: SessionInput): RKMNControllerFacadeDependencies
     local world = game.Workspace
     local body = CollisionBody.new(character)
     local collisionQuery = CollisionQueryFacade.new(world, character, body, CollisionTolerances.Default)
     local diagnosticQuery = DiagnosticControllerQuery.new(collisionQuery, body, CollisionTolerances.Default)
     -- The decorator exposes the facade's whole API, but is a different class, so the type checker needs the cast.
-    return makeDependencies(character, (diagnosticQuery :: any) :: CollisionQueryFacade, inputActionMerger)
+    return makeDependencies(character, (diagnosticQuery :: any) :: CollisionQueryFacade, sessionInput)
 end
 
-local function _makeProdDependencies(character: Model, inputActionMerger: InputActionMerger): RKMNControllerFacadeDependencies
+local function _makeProdDependencies(character: Model, sessionInput: SessionInput): RKMNControllerFacadeDependencies
     local world = game.Workspace
     local body = CollisionBody.new(character)
     local collisionQuery = CollisionQueryFacade.new(world, character, body, CollisionTolerances.Default)
-    return makeDependencies(character, collisionQuery, inputActionMerger)
+    return makeDependencies(character, collisionQuery, sessionInput)
 end
 
 local touchLayoutProfile = TouchLayoutProfile.new(TouchGamepadLayoutRegistry.Standard)
@@ -216,6 +221,12 @@ local bugReportInputLog = InputActionLog.new(
     BugReportDraft.MAX_INPUT_LOG_ENTRIES,
     BugReportDraft.MAX_INPUT_LOG_AGE_SECONDS
 )
+
+local sessionTimerRegistry = TimerRegistry.new()
+local sessionInput: SessionInput = {
+    TimerRegistry = sessionTimerRegistry,
+    PlayerInput = PlayerInputFacade.new(sessionTimerRegistry, inputActionMerger),
+}
 
 local function makeBugReport(deviceDetector: DeviceDetector, playerInput: PlayerInputFacade): BugReportPresenter
     local playerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -392,20 +403,19 @@ local function replaceTouchControls(deviceDetector: DeviceDetector, touchGamepad
     activeTouchGamepad = touchGamepad
 end
 
-local function replaceDebugFacade(debugFacade: DebugFacade): ()
+-- The debug tools read the controller, so they go first. The shared input is left clean for the next one.
+local function destroyController(simulation: KinematicSimulation): ()
     if activeDebugFacade then
         activeDebugFacade:Destroy()
+        activeDebugFacade = nil
     end
-    activeDebugFacade = debugFacade
-end
-
--- The previous character's controller must stop updating, or it keeps running beside the new one.
-local function replaceController(simulation: KinematicSimulation, controller: RKMNControllerFacade): ()
     if activeController then
+        activeController:SetInputEnabled(false)
         simulation:UnregisterPlayer(activeController)
+        activeController:Destroy()
+        activeController = nil
     end
-    simulation:RegisterPlayer(controller)
-    activeController = controller
+    sessionInput.TimerRegistry:FlushAll()
 end
 
 function RKMNControllerSetup.Setup(
@@ -420,6 +430,7 @@ function RKMNControllerSetup.Setup(
     destroyScreenMediator()
     destroyMenu()
     destroyTouchLayoutEditing()
+    destroyController(simulation)
 
     local screenGui = mountScreenGui()
     local world = game.Workspace
@@ -427,7 +438,7 @@ function RKMNControllerSetup.Setup(
     -- The detector loads the profile's scheme for the device in use into the mapper.
     local deviceDetector = DeviceDetector.new(UserInputService, inputMapper, controlProfile)
 
-    local dependencies: RKMNControllerFacadeDependencies = makeDebugDependencies(character, inputActionMerger)
+    local dependencies: RKMNControllerFacadeDependencies = makeDebugDependencies(character, sessionInput)
     local kinematicController = RKMNControllerFacade.new(dependencies)
     kinematicController:SetInputEnabled(true)
 
@@ -496,8 +507,9 @@ function RKMNControllerSetup.Setup(
     )
 
     local debugTool = DebugFacade.new(world, screenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
-    replaceDebugFacade(debugTool)
-    replaceController(simulation, kinematicController)
+    activeDebugFacade = debugTool
+    simulation:RegisterPlayer(kinematicController)
+    activeController = kinematicController
     debugTool:Enable()
 
     return kinematicController

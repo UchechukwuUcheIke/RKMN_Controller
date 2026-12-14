@@ -98,8 +98,6 @@ end
 function RKMNControllerFacade.Destroy(self: RKMNControllerFacade)	
 	self.AnimationController:Destroy()
 	self.SFXEmitter:Destroy()
-	self.PlayerInput:Destroy()
-	self.TimerRegistry:Destroy()
 	self.PhysicsResolver:Destroy()
 	self.MovementStateMachine:Destroy()
 	self.CollisionQuery:Destroy()

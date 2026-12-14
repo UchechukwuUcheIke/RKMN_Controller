@@ -20,6 +20,9 @@ local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.Subtitle
 local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
 local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
+local RobloxResetDisabler = require(ReplicatedStorage.Gameplay.Respawn.RobloxResetDisabler)
+
+RobloxResetDisabler.Disable()
 
 local simulationLoop = SimulationLoop.new()
 local kinematicSimulation = KinematicSimulation.new()

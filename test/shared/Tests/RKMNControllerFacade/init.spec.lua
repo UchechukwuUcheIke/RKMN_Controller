@@ -16,6 +16,8 @@ local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.P
 local CollisionQuery = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
 local PhysicsResolver = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
+local AnimationController = require(RKMNControllerFolder.AnimationController.AnimationControllerFacade)
+local SFXEmitter = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXEmitterFacade)
 
 -- Subsystems in the order Update is expected to run them.
 -- `method` is the method Update calls; `takesDt` is whether it receives deltaTime.
@@ -25,6 +27,7 @@ local SUBSYSTEMS = {
 	{ field = "CollisionQuery", class = CollisionQuery, method = "UpdateState", takesDt = false },
 	{ field = "MovementStateMachine", class = MovementStateMachine, method = "Update", takesDt = true },
 	{ field = "PhysicsResolver", class = PhysicsResolver, method = "Resolve", takesDt = true },
+	{ field = "AnimationController", class = AnimationController, method = "Update", takesDt = true },
 }
 
 describe("RKMNControllerFacade", function()
@@ -71,6 +74,46 @@ describe("RKMNControllerFacade", function()
 		end)
 	end)
 
+	describe("Destroy", function()
+		local OWNED_FIELDS = {
+			"AnimationController",
+			"SFXEmitter",
+			"PhysicsResolver",
+			"MovementStateMachine",
+			"CollisionQuery",
+		}
+		local BORROWED_FIELDS = { "PlayerInput", "TimerRegistry" }
+		local destroyMocks
+
+		beforeEach(function()
+			destroyMocks = {}
+			local classes = { SFXEmitter = SFXEmitter }
+			for _, subsystem in ipairs(SUBSYSTEMS) do
+				classes[subsystem.field] = subsystem.class
+			end
+			for field, class in classes do
+				local mock = MockerUtils.createMockClass(class)
+				instances[field] = mock.Instance
+				destroyMocks[field] = mock.Mocks.Destroy
+			end
+			controller = RKMNControllerFacade.new(instances)
+
+			controller:Destroy()
+		end)
+
+		it("should destroy what the controller owns", function()
+			for _, field in ipairs(OWNED_FIELDS) do
+				expect(destroyMocks[field]).toHaveBeenCalledTimes(1)
+			end
+		end)
+
+		it("should leave the player's input and timers alive", function()
+			for _, field in ipairs(BORROWED_FIELDS) do
+				expect(destroyMocks[field]).never.toHaveBeenCalled()
+			end
+		end)
+	end)
+
 	describe("Update", function()
 		it("should call every subsystem once", function()
 			controller:Update(1 / 60)
@@ -80,7 +123,7 @@ describe("RKMNControllerFacade", function()
 			end
 		end)
 
-		it("should run the subsystems in timer, input, collision, state machine, physics order", function()
+		it("should run the subsystems in timer, input, collision, state machine, physics, animation order", function()
 			controller:Update(1 / 60)
 
 			local expected = {}
