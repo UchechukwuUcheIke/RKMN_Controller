@@ -20,6 +20,8 @@ local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.Subtitle
 local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
 local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
+local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.SpawnRequestPacket)
+local StartScreen = require(ReplicatedStorage.Gameplay.Menu.StartScreen)
 local CheckpointRegistry = require(ReplicatedStorage.Gameplay.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(ReplicatedStorage.Gameplay.Respawn.CheckpointTracker)
 local DeathPenalty = require(ReplicatedStorage.Gameplay.Respawn.DeathPenalty)
@@ -27,6 +29,12 @@ local LifeCounter = require(ReplicatedStorage.Gameplay.Respawn.LifeCounter)
 local RobloxResetDisabler = require(ReplicatedStorage.Gameplay.Respawn.RobloxResetDisabler)
 
 RobloxResetDisabler.Disable()
+
+-- Shown first, so it covers the empty world while there is no character.
+local startScreen = StartScreen.new(LocalPlayer:WaitForChild("PlayerGui"))
+startScreen.StartRequested:Connect(function()
+    SpawnRequestPacket:Fire()
+end)
 
 local simulationLoop = SimulationLoop.new()
 local kinematicSimulation = KinematicSimulation.new()
@@ -90,6 +98,7 @@ local function onCharacterAdded(character: Model)
     wait(1)
     destroyPlayerCharacter()
     playerCharacter = PlayerBuilder.Build(playerBuilderDependencies, character)
+    startScreen:Hide()
 end
 
 LocalPlayer.CharacterAdded:Connect(onCharacterAdded)

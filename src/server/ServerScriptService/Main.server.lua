@@ -8,7 +8,9 @@ local PauseRequestRelay = require(script.Parent.Gameplay.Pause.PauseRequestRelay
 local StepRequestRelay = require(script.Parent.Debug.StepRequestRelay)
 local SetPausedPacket = require(ReplicatedStorage.Gameplay.Pause.Network.SetPausedPacket)
 local StepPacket = require(ReplicatedStorage.Debug.Network.StepPacket)
+local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.SpawnRequestPacket)
 local ShotReportRelay = require(script.Parent.Gameplay.Combat.ShotReportRelay)
+local CharacterLoader = require(script.Parent.Gameplay.Player.CharacterLoader)
 
 local findEnemy = DummyEnemySetup.Setup(HurtboxRegistry.new())
 local gameClock = PausableClock.new()
@@ -21,3 +23,5 @@ ShotReportRelay.Setup(function(enemyId: number)
 	local enemy = findEnemy(enemyId)
 	return if enemy then enemy:GetLivingHurtbox() else nil
 end, gameClock)
+
+CharacterLoader.Setup(SpawnRequestPacket)

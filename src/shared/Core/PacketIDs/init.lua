@@ -8,6 +8,7 @@ local PacketIDs = {
     ShotHit = "ShotHit" :: PacketID,
     SetPaused = "SetPaused" :: PacketID,
     Step = "Step" :: PacketID,
+    SpawnRequest = "SpawnRequest" :: PacketID,
 }
 
 table.freeze(PacketIDs)
