@@ -48,10 +48,12 @@ local tolerances = table.freeze({
 
 const FOOT_BOTTOM_Y_COORDINATE = FOOT_OFFSET.Y - FOOT_SIZE.Y / 2
 
+const MARGIN_PAST_DETECTION_RANGE = 0.1
+
 const GAP_WITHIN_DETECTION_RANGE = 0.3
 const GAP_LOWER = 0.4
 const GAP_INSIDE_SKIN_WIDTH = tolerances.GroundCheckDistance + tolerances.SkinWidth / 2
-const GAP_BEYOND_SKIN_WIDTH = tolerances.GroundCheckDistance + tolerances.SkinWidth + 0.1
+const GAP_BEYOND_SKIN_WIDTH = tolerances.GroundCheckDistance + tolerances.SkinWidth + MARGIN_PAST_DETECTION_RANGE
 
 const WALKABLE_SLOPE_DEGREES = 30
 const STEEP_SLOPE_DEGREES = 70
@@ -59,8 +61,6 @@ const STEEP_SLOPE_DEGREES = 70
 const FAR_BELOW_Y = -100
 const OFFSET_PAST_FLOOR_EDGE = 15
 const NORMAL_PRECISION = 3
-
-const ACCESSORY_SIZE = Vector3.new(4, 1, 4)
 
 local function calculateYCoordinateOfSurfaceBelowFoot(gap: number): number
 	return FOOT_BOTTOM_Y_COORDINATE - gap
@@ -168,6 +168,8 @@ describe("GroundProbe", function()
 		end)
 
 		it("should ignore parts that belong to the character model", function()
+			const ACCESSORY_SIZE = Vector3.new(4, 1, 4)
+
 			local topSurfaceYCoordinate = calculateYCoordinateOfSurfaceBelowFoot(GAP_WITHIN_DETECTION_RANGE)
 			local centerYCoordinate = topSurfaceYCoordinate - ACCESSORY_SIZE.Y / 2
 			local accessory = world:SpawnPart({
