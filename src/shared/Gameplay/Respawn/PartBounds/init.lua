@@ -15,7 +15,7 @@ local function extentAlong(part: BasePart, worldAxis: Vector3): number
 		+ math.abs(cframe.LookVector:Dot(worldAxis)) * size.Z
 end
 
-function PartBounds.of(part: BasePart): Bounds
+function PartBounds.calculateFromPart(part: BasePart): Bounds
 	local center = Vector2.new(part.Position.X, part.Position.Y)
 	local size = Vector2.new(extentAlong(part, Vector3.xAxis), extentAlong(part, Vector3.yAxis))
 

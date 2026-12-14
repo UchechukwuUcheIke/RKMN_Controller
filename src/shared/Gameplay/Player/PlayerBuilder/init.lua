@@ -80,7 +80,7 @@ end
 local function buildCheckpointDetector(tracker: CheckpointTracker, character: Model): TripwireCrossingDetector
 	return TripwireCrossingDetector.new(
 		CheckpointRegistry,
-		TripwireCrossingDetector.readXCoordinateOf(character),
+		TripwireCrossingDetector.makeCharacterXCoordinateGetter(character),
 		function(checkpoint)
 			tracker:UpdateFurthestCheckpoint(checkpoint)
 		end

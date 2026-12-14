@@ -34,7 +34,7 @@ local function hasCrossed(
 	return wasLeftOfLine ~= isLeftOfLine
 end
 
-function TripwireCrossingDetector.readXCoordinateOf(character: Model): GetPlayerXCoordinate
+function TripwireCrossingDetector.makeCharacterXCoordinateGetter(character: Model): GetPlayerXCoordinate
 	return function(): number?
 		local rootPart = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		return if rootPart then rootPart.Position.X else nil

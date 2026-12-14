@@ -28,7 +28,7 @@ describe("PartBounds", function()
 	end)
 
 	it("should take the part's center and size on the X and Y axes", function()
-		local bounds = PartBounds.of(part)
+		local bounds = PartBounds.calculateFromPart(part)
 
 		expect(bounds.Center).toEqual(Vector2.new(PART_POSITION.X, PART_POSITION.Y))
 		expect(bounds.Size).toEqual(Vector2.new(PART_SIZE.X, PART_SIZE.Y))
@@ -38,7 +38,7 @@ describe("PartBounds", function()
 		const QUARTER_TURN = math.rad(90)
 		part.CFrame = CFrame.new(PART_POSITION) * CFrame.Angles(0, 0, QUARTER_TURN)
 
-		local bounds = PartBounds.of(part)
+		local bounds = PartBounds.calculateFromPart(part)
 
 		expect(bounds.Size.X).toBeCloseTo(PART_SIZE.Y, PRECISION)
 		expect(bounds.Size.Y).toBeCloseTo(PART_SIZE.X, PRECISION)

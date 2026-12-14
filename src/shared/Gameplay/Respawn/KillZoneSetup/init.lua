@@ -28,7 +28,7 @@ local function getKillZoneBounds(): { Bounds }
 	local killZoneBounds: { Bounds } = {}
 	for _, instance in CollectionService:GetTagged(TAG) do
 		if instance:IsA("BasePart") and instance:IsDescendantOf(workspace) then
-			table.insert(killZoneBounds, PartBounds.of(instance))
+			table.insert(killZoneBounds, PartBounds.calculateFromPart(instance))
 		end
 	end
 

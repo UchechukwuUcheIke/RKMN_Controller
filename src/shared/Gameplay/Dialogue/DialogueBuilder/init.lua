@@ -73,7 +73,7 @@ function DialogueBuilder.Build(
 
 	local tripwireDetector = TripwireCrossingDetector.new(
 		DialogueTripwireRegistry,
-		TripwireCrossingDetector.readXCoordinateOf(character),
+		TripwireCrossingDetector.makeCharacterXCoordinateGetter(character),
 		function(tripwire)
 			dialoguePlayer:Play(tripwire.SequenceId)
 		end
