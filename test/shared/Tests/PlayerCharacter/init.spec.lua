@@ -34,6 +34,7 @@ describe("PlayerCharacter", function()
 			Hurtbox = makeRecorder(calls, "hurtbox", { "Step", "Destroy" }),
 			Respawn = makeRecorder(calls, "respawn", { "Step", "Destroy" }),
 			Blink = makeRecorder(calls, "blink", { "Step", "Destroy" }),
+			HealthBar = makeRecorder(calls, "healthBar", { "Destroy" }),
 			DeathCutscene = makeRecorder(calls, "cutscene", { "Step", "Destroy" }),
 		})
 	end)
@@ -61,6 +62,7 @@ describe("PlayerCharacter", function()
 			"hurtbox.Destroy nil",
 			"respawn.Destroy nil",
 			"blink.Destroy nil",
+			"healthBar.Destroy nil",
 			"cutscene.Destroy nil",
 		})
 	end)

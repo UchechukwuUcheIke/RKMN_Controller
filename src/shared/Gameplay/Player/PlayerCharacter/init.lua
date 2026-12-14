@@ -4,6 +4,7 @@ local GameplayFolder = ReplicatedStorage.Gameplay
 local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
 local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
 local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
+local HealthBar = require(GameplayFolder.Player.HealthBar)
 local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
@@ -14,6 +15,7 @@ type DialogueSession = DialogueSession.DialogueSession
 type PlayerCombat = PlayerCombatSetup.PlayerCombat
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
 type InvincibilityBlink = InvincibilityBlink.InvincibilityBlink
+type HealthBar = HealthBar.HealthBar
 type RespawnSequence = RespawnSequence.RespawnSequence
 type TripwireCrossingDetector = TripwireCrossingDetector.TripwireCrossingDetector
 
@@ -27,6 +29,7 @@ export type PlayerCharacterParts = {
 	Hurtbox: PlayerHurtbox,
 	Respawn: RespawnSequence,
 	Blink: InvincibilityBlink,
+	HealthBar: HealthBar,
 	DeathCutscene: DeathCutscene,
 }
 
@@ -65,6 +68,7 @@ function PlayerCharacter.Destroy(self: PlayerCharacter): ()
 	self._parts.Hurtbox:Destroy()
 	self._parts.Respawn:Destroy()
 	self._parts.Blink:Destroy()
+	self._parts.HealthBar:Destroy()
 	self._parts.DeathCutscene:Destroy()
 	setmetatable(self :: any, nil)
 end

@@ -24,6 +24,21 @@ describe("Health.new", function()
 	end)
 end)
 
+describe("Health.Changed", function()
+	it("announces the health left after damage and after a refill", function()
+		local health = Health.new(5)
+		local announced = {}
+		health.Changed:Connect(function(current)
+			table.insert(announced, current)
+		end)
+
+		health:TakeDamage(2)
+		health:Refill()
+
+		expect(announced).toEqual({ 3, 5 })
+	end)
+end)
+
 describe("Health:Refill", function()
 	it("returns a depleted health to its max", function()
 		local health = Health.new(3)

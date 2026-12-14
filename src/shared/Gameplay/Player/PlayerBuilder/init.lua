@@ -14,6 +14,7 @@ local PauseRequester = require(GameplayFolder.Pause.PauseRequester)
 local PlayerCharacter = require(GameplayFolder.Player.PlayerCharacter)
 local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
 local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
+local HealthBar = require(GameplayFolder.Player.HealthBar)
 local RKMNCameraFacade = require(GameplayFolder.RKMNCamera.RKMNCameraFacade)
 local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControllerFacade)
 local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
@@ -42,6 +43,8 @@ type PauseRequester = PauseRequester.PauseRequester
 type PlayerCharacter = PlayerCharacter.PlayerCharacter
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
 type InvincibilityBlink = InvincibilityBlink.InvincibilityBlink
+type Health = Health.Health
+type HealthBar = HealthBar.HealthBar
 type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
@@ -115,13 +118,27 @@ local function buildDeathCutscene(dependencies: PlayerBuilderDependencies, chara
 	})
 end
 
-local function buildHurtbox(dependencies: PlayerBuilderDependencies, character: Model): PlayerHurtbox
+local function buildHurtbox(
+	dependencies: PlayerBuilderDependencies,
+	character: Model,
+	health: Health
+): PlayerHurtbox
 	return PlayerHurtbox.new(
 		character,
 		Players.LocalPlayer.UserId,
-		Health.new(PLAYER_MAX_HEALTH),
+		health,
 		dependencies.CombatSimulation.HurtboxRegistry
 	)
+end
+
+local function buildHealthBar(health: Health): HealthBar
+	local healthBar = HealthBar.new(Players.LocalPlayer.PlayerGui, health.Max)
+	healthBar:ShowHealth(health.Current)
+	health.Changed:Connect(function(current: number)
+		healthBar:ShowHealth(current)
+	end)
+
+	return healthBar
 end
 
 local function buildBlink(character: Model, hurtbox: PlayerHurtbox): InvincibilityBlink
@@ -191,7 +208,8 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 	dependencies.Camera:SetPlayerTarget(character)
 	local checkpoints = buildCheckpointDetector(dependencies.CheckpointTracker, character)
 	local deathCutscene = buildDeathCutscene(dependencies, character)
-	local hurtbox = buildHurtbox(dependencies, character)
+	local health = Health.new(PLAYER_MAX_HEALTH)
+	local hurtbox = buildHurtbox(dependencies, character, health)
 	hurtbox.Hurt:Connect(function()
 		controller:Stun()
 	end)
@@ -207,6 +225,7 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		Hurtbox = hurtbox,
 		Respawn = respawn,
 		Blink = buildBlink(character, hurtbox),
+		HealthBar = buildHealthBar(health),
 		DeathCutscene = deathCutscene,
 	})
 end
