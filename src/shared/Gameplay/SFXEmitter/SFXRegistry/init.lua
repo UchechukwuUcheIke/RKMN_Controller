@@ -25,6 +25,8 @@ local SFXRegistry: SFXRegistry = {
 	[SFXIDs.WallJump] = SFXEntry("122285439744207"),
 	[SFXIDs.Dash] = SFXEntry("125799063437606"),
 	[SFXIDs.Land] = SFXEntry("123918344791559"),
+	-- Placeholder: silent until a death sound is uploaded.
+	[SFXIDs.Death] = SFXEntry(""),
 }
 
 return table.freeze(SFXRegistry)

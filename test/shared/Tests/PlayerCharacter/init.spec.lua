@@ -32,13 +32,21 @@ describe("PlayerCharacter", function()
 			Combat = makeRecorder(calls, "combat", { "Destroy" }),
 			Checkpoints = makeRecorder(calls, "checkpoints", { "Step", "Destroy" }),
 			Respawn = makeRecorder(calls, "respawn", { "Step", "Destroy" }),
+			DeathEffect = makeRecorder(calls, "effect", { "Step", "Destroy" }),
+			ScreenFade = makeRecorder(calls, "fade", { "Step", "Destroy" }),
 		})
 	end)
 
-	it("should step the dialogue and checkpoints before the respawn", function()
+	it("should step every part, with the effects after the respawn", function()
 		playerCharacter:Step(FRAME)
 
-		expect(calls).toEqual({ `dialogue.Step {FRAME}`, "checkpoints.Step nil", `respawn.Step {FRAME}` })
+		expect(calls).toEqual({
+			`dialogue.Step {FRAME}`,
+			"checkpoints.Step nil",
+			`respawn.Step {FRAME}`,
+			`effect.Step {FRAME}`,
+			`fade.Step {FRAME}`,
+		})
 	end)
 
 	it("should destroy every part", function()
@@ -49,6 +57,8 @@ describe("PlayerCharacter", function()
 			"combat.Destroy nil",
 			"checkpoints.Destroy nil",
 			"respawn.Destroy nil",
+			"effect.Destroy nil",
+			"fade.Destroy nil",
 		})
 	end)
 end)

@@ -9,7 +9,7 @@ type Signal = typeof(Signal.new())
 local RespawnSequence = {}
 RespawnSequence.__index = RespawnSequence
 
-RespawnSequence.DelaySeconds = 1
+RespawnSequence.DelaySeconds = 1.5
 
 export type RespawnSequenceDependencies = {
 	IsPlayerInKillZone: () -> boolean,

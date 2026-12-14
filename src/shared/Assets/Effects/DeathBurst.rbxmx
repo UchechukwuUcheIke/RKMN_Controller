@@ -1,0 +1,19 @@
+<roblox version="4">
+	<Item class="ParticleEmitter" referent="DeathBurst">
+		<Properties>
+			<string name="Name">DeathBurst</string>
+			<bool name="Enabled">false</bool>
+			<float name="Rate">0</float>
+			<NumberRange name="Lifetime">0.6 0.8 </NumberRange>
+			<NumberRange name="Speed">12 16 </NumberRange>
+			<Vector2 name="SpreadAngle">
+				<X>180</X>
+				<Y>180</Y>
+			</Vector2>
+			<NumberSequence name="Size">0 1.5 0 1 0 0 </NumberSequence>
+			<NumberSequence name="Transparency">0 0 0 1 1 0 </NumberSequence>
+			<ColorSequence name="Color">0 0.59 0.86 1 0 1 0.59 0.86 1 0 </ColorSequence>
+			<float name="LightEmission">1</float>
+		</Properties>
+	</Item>
+</roblox>

@@ -3,7 +3,8 @@ local SFXIDs = {
 	Jump = "Jump",
 	WallJump = "WallJump",
 	Dash = "Dash",
-	Land = "Land"
+	Land = "Land",
+	Death = "Death"
 }
 
 table.freeze(SFXIDs)
