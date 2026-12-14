@@ -12,7 +12,7 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
 local stats = table.freeze({
@@ -39,8 +39,8 @@ local function createCharacterModel()
 end
 
 local function makeResolution(safeDelta, hits)
-	local castRecord = CastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
-	return SweepResolution.new(castRecord, safeDelta, hits)
+	local castResult = CastResult.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
+	return SweepResolution.new(castResult, safeDelta, hits)
 end
 
 -- Stands in for CollisionQueryFacade: records the requested delta and returns a canned resolution.

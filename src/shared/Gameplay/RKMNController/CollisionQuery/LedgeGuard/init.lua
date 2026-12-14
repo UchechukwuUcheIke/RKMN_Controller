@@ -61,7 +61,7 @@ end
 local function withLedgeHit(resolution: SweepResolution, clampedDelta: Vector3): SweepResolution
 	local hits = resolution.SurfaceHits
 	return SweepResolution.new(
-		resolution.CastRecord,
+		resolution.CastResult,
 		clampedDelta,
 		SurfaceHits.new(hits.HitFloor, hits.HitWall, hits.HitCeiling, true)
 	)

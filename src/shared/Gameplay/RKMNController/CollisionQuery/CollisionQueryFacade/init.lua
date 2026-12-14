@@ -7,7 +7,7 @@ local CollisionQueryFolder = script.Parent
 local RKMNControllerFolder = CollisionQueryFolder.Parent
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
 local GroundProbe = require(CollisionQueryFolder.GroundProbe)
@@ -18,7 +18,7 @@ local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Directi
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances
-type CastRecord = CastRecord.CastRecord
+type CastResult = CastResult.CastResult
 type SweepResolution = SweepResolution.SweepResolution
 type GroundProbe = GroundProbe.GroundProbe
 type WallProbe = WallProbe.WallProbe
@@ -81,7 +81,7 @@ function CollisionQueryFacade.IsGrounded(self: CollisionQueryFacade): boolean
 	return self._groundProbe:IsCharacterGrounded()
 end
 
-function CollisionQueryFacade.CheckWallContact(self: CollisionQueryFacade, direction: Direction): CastRecord
+function CollisionQueryFacade.CheckWallContact(self: CollisionQueryFacade, direction: Direction): CastResult
 	return self._wallProbe:CheckContact(direction)
 end
 

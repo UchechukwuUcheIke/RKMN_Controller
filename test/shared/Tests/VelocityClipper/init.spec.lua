@@ -12,11 +12,11 @@ local VelocityClipper = require(RKMNControllerFolder.PhysicsResolver.VelocityCli
 local MotionState = require(RKMNControllerFolder.PhysicsResolver.MotionState)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 
 local function makeResolution(hits)
-	local castRecord = CastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, Vector3.zero)
-	return SweepResolution.new(castRecord, Vector3.zero, hits)
+	local castResult = CastResult.fromBlockcast(false, CFrame.new(), Vector3.one, Vector3.zero)
+	return SweepResolution.new(castResult, Vector3.zero, hits)
 end
 
 describe("VelocityClipper", function()

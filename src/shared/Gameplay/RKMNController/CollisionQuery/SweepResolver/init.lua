@@ -6,14 +6,14 @@ SweepResolver.ClassName = "SweepResolver"
 local RKMNControllerFolder = script.Parent.Parent
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
 local SlopeClassifier = require(script.Parent.SlopeClassifier)
 
 type CollisionBody = CollisionBody.CollisionBody
 type CollisionTolerances = CollisionTolerances.CollisionTolerances
-type CastRecord = CastRecord.CastRecord
+type CastResult = CastResult.CastResult
 type SweepResolution = SweepResolution.SweepResolution
 type SlopeClassifier = SlopeClassifier.SlopeClassifier
 type SurfaceHits = SurfaceHits.SurfaceHitss
@@ -79,8 +79,8 @@ function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, origi
 	local size = self._body:GetBodySize()
 
 	if velocityDelta.Magnitude < MIN_SWEEP_DISTANCE then
-		local castRecord = CastRecord.fromBlockcast(false, origin, size, velocityDelta)
-		return SweepResolution.new(castRecord, velocityDelta)
+		local castResult = CastResult.fromBlockcast(false, origin, size, velocityDelta)
+		return SweepResolution.new(castResult, velocityDelta)
 	end
 
 	local raycastResult: RaycastResult<BasePart>? = self._world:Blockcast(
@@ -91,14 +91,14 @@ function SweepResolver._sweep(self: SweepResolver, velocityDelta: Vector3, origi
 	)
 
 	if not raycastResult then
-		local castRecord = CastRecord.fromBlockcast(false, origin, size, velocityDelta)
-		return SweepResolution.new(castRecord, velocityDelta)
+		local castResult = CastResult.fromBlockcast(false, origin, size, velocityDelta)
+		return SweepResolution.new(castResult, velocityDelta)
 	end
 
-	local castRecord = CastRecord.fromBlockcast(true, origin, size, velocityDelta)
+	local castResult = CastResult.fromBlockcast(true, origin, size, velocityDelta)
 	local safeDistanceDelta = self:_calculateSafeDistanceDeltaBeforeHit(velocityDelta, raycastResult)
 	local surfaceHits = self:_classifyHit(velocityDelta, raycastResult)
-	return SweepResolution.new(castRecord, safeDistanceDelta, surfaceHits)
+	return SweepResolution.new(castResult, safeDistanceDelta, surfaceHits)
 end
 
 local function mergeResolutions(vertical: SweepResolution, horizontal: SweepResolution): SweepResolution
@@ -111,9 +111,9 @@ local function mergeResolutions(vertical: SweepResolution, horizontal: SweepReso
 		v.HitLedge or h.HitLedge
 	)
 
-	local verticalCastWasTheOnlyHit = vertical.CastRecord.Success and not horizontal.CastRecord.Success
-	local castRecord = if verticalCastWasTheOnlyHit then vertical.CastRecord else horizontal.CastRecord
-	return SweepResolution.new(castRecord, vertical.SafeDelta + horizontal.SafeDelta, hits)
+	local verticalCastWasTheOnlyHit = vertical.CastResult.Success and not horizontal.CastResult.Success
+	local castResult = if verticalCastWasTheOnlyHit then vertical.CastResult else horizontal.CastResult
+	return SweepResolution.new(castResult, vertical.SafeDelta + horizontal.SafeDelta, hits)
 end
 
 -- Diagonal casts stall against walls (the skin width is taken off the path, not the axis), so each axis gets its own cast.

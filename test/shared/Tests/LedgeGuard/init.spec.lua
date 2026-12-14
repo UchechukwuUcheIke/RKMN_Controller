@@ -18,7 +18,7 @@ local SlopeClassifier = require(CollisionQueryFolder.SlopeClassifier)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local SurfaceHits = require(RKMNControllerFolder.SurfaceHits)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 
 local tolerances = table.freeze({
 	GroundCheckDistance = 0.5,
@@ -40,8 +40,8 @@ describe("LedgeGuard", function()
 	end
 
 	local function makeResolution(safeDelta)
-		local castRecord = CastRecord.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
-		return SweepResolution.new(castRecord, safeDelta, SurfaceHits.new())
+		local castResult = CastResult.fromBlockcast(false, CFrame.new(), Vector3.one, safeDelta)
+		return SweepResolution.new(castResult, safeDelta, SurfaceHits.new())
 	end
 
 	beforeEach(function()
@@ -119,8 +119,8 @@ describe("LedgeGuard", function()
 			WorldFixtures.spawnFloorWithTopSurfaceAtY(world, -1.3)
 			groundProbe:Update()
 			guard:SetEnabled(true)
-			local castRecord = CastRecord.fromBlockcast(true, CFrame.new(), Vector3.one, Vector3.new(15, 0, 0))
-			local resolution = SweepResolution.new(castRecord, Vector3.new(15, 0, 0), SurfaceHits.new(false, true, false))
+			local castResult = CastResult.fromBlockcast(true, CFrame.new(), Vector3.one, Vector3.new(15, 0, 0))
+			local resolution = SweepResolution.new(castResult, Vector3.new(15, 0, 0), SurfaceHits.new(false, true, false))
 
 			local result = guard:ConstrainSweepResolutionToLedge(resolution)
 

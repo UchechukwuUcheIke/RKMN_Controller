@@ -29,10 +29,10 @@ describe("WallProbe", function()
 	local character
 	local probe
 
-	-- CheckContact returns a CastRecord, not a boolean;
+	-- CheckContact returns a CastResult, not a boolean;
 	-- the contact result lives in its Success field.
-	local function hasContact(castRecord)
-		return castRecord.Success
+	local function hasContact(castResult)
+		return castResult.Success
 	end
 
 	beforeEach(function()
@@ -59,11 +59,11 @@ describe("WallProbe", function()
 	end)
 
 	describe("CheckContact", function()
-		it("should return a cast record with no contact when nothing is nearby", function()
-			local record = probe:CheckContact(Direction.Right)
+		it("should return a cast result with no contact when nothing is nearby", function()
+			local result = probe:CheckContact(Direction.Right)
 
-			expect(record).toBeDefined()
-			expect(hasContact(record)).toBe(false)
+			expect(result).toBeDefined()
+			expect(hasContact(result)).toBe(false)
 		end)
 
 		it("should detect a wall on the right", function()

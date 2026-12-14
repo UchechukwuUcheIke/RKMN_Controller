@@ -9,10 +9,10 @@ local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local BoxColors = require(DebugFolder.Data.BoxColors)
 local DiagnosticCollisionQuery = require(DebugFolder.DiagnosticCollisionQuery)
 local CollisionQuerySnapshot = require(DebugFolder.Data.CollisionQuerySnapshot)
-local CastRecord = require(RKMNControllerFolder.CastRecord)
+local CastResult = require(RKMNControllerFolder.CastResult)
 
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
-type CastRecord = CastRecord.CastRecord
+type CastResult = CastResult.CastResult
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type CollisionQuerySnapshot = CollisionQuerySnapshot.CollisionQuerySnapshot
 
@@ -105,12 +105,12 @@ function DebugWorldVisualizer._hideAllVisualizations(self: DebugWorldVisualizer)
 	self.SweepResolutionHitbox.Visible = false
 end
 
-local function renderCastRecord(hitbox: BoxHandleAdornment, castRecord: CastRecord)
+local function renderCastResult(hitbox: BoxHandleAdornment, castResult: CastResult)
 	hitbox.Visible = true
-	hitbox.Size = castRecord.CastVolume.Size
-	hitbox.CFrame = castRecord.CastVolume.CFrame
+	hitbox.Size = castResult.CastVolume.Size
+	hitbox.CFrame = castResult.CastVolume.CFrame
 
-	if castRecord.Success then
+	if castResult.Success then
 		hitbox.Color3 = BoxColors.CollisionSuccess
 	else
 		hitbox.Color3 = BoxColors.CollisionFailure
@@ -122,15 +122,15 @@ function DebugWorldVisualizer.Render(self: DebugWorldVisualizer): ()
 
 	local snapshot: CollisionQuerySnapshot = self._collisionQuery.Snapshot
 	if snapshot.GroundContactCheck then
-		renderCastRecord(self.GroundCheckHitbox, snapshot.GroundContactCheck)
+		renderCastResult(self.GroundCheckHitbox, snapshot.GroundContactCheck)
 	end
 
 	if snapshot.WallContactCheck then
-		renderCastRecord(self.WallCheckRaycast, snapshot.WallContactCheck)
+		renderCastResult(self.WallCheckRaycast, snapshot.WallContactCheck)
 	end
 
 	if snapshot.SweepResolution then
-		renderCastRecord(self.SweepResolutionHitbox, snapshot.SweepResolution.CastRecord)
+		renderCastResult(self.SweepResolutionHitbox, snapshot.SweepResolution.CastResult)
 	end
 end
 
