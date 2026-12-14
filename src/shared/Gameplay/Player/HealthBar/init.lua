@@ -9,9 +9,6 @@ const SEGMENT_COLOR = Color3.fromRGB(255, 230, 120)
 local HealthBar = {}
 HealthBar.__index = HealthBar
 
-
--- NOTE: Temporary healthbar
-
 type HealthBarData = {
 	_screenGui: ScreenGui,
 	_segments: { Frame },

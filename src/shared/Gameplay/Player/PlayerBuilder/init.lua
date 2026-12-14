@@ -25,6 +25,7 @@ local CheckpointTracker = require(GameplayFolder.Respawn.CheckpointTracker)
 local DeathPenalty = require(GameplayFolder.Respawn.DeathPenalty)
 local DeathCutscene = require(GameplayFolder.Respawn.DeathCutscene)
 local DeathEffect = require(GameplayFolder.Respawn.DeathEffect)
+local GameOverMessage = require(GameplayFolder.Respawn.GameOverMessage)
 local ScreenFade = require(GameplayFolder.Respawn.ScreenFade)
 local SFXIDs = require(GameplayFolder.SFXEmitter.SFXIDs)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
@@ -115,6 +116,7 @@ local function buildDeathCutscene(dependencies: PlayerBuilderDependencies, chara
 			dependencies.SimulationLoop
 		),
 		Fade = ScreenFade.new(Players.LocalPlayer.PlayerGui),
+		Message = GameOverMessage.new(Players.LocalPlayer.PlayerGui),
 	})
 end
 
@@ -173,10 +175,12 @@ local function buildRespawn(
 
 	respawn.PlayerDied:Connect(function()
 		hurtbox:Disable()
-		dependencies.DeathPenalty:TakeLifeForDeath()
+		local isGameOver = dependencies.DeathPenalty:TakeLifeForDeath()
+		deathCutscene:Play(isGameOver)
 	end)
 
 	respawn.PlayerRespawned:Connect(function()
+		deathCutscene:End()
 		hurtbox:Revive()
 		dependencies.Camera:SnapToPlayer()
 		dialogue:ResetTripwires()
@@ -184,16 +188,6 @@ local function buildRespawn(
 	end)
 
 	return respawn
-end
-
-local function presentDeaths(respawn: RespawnSequence, deathCutscene: DeathCutscene): ()
-	respawn.PlayerDied:Connect(function()
-		deathCutscene:Play()
-	end)
-
-	respawn.PlayerRespawned:Connect(function()
-		deathCutscene:End()
-	end)
 end
 
 function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character: Model): PlayerCharacter
@@ -215,7 +209,6 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 	end)
 	local respawn =
 		buildRespawn(dependencies, character, controller, dialogue, checkpoints, deathCutscene, hurtbox)
-	presentDeaths(respawn, deathCutscene)
 	controller.SFXEmitter:Bind(respawn.PlayerDied, SFXIDs.Death)
 
 	return PlayerCharacter.new({

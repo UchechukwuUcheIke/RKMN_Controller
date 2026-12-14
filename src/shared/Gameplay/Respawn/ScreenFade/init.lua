@@ -1,5 +1,5 @@
 --!strict
-const DISPLAY_ORDER = math.huge
+const DISPLAY_ORDER = 1000
 
 local ScreenFade = {}
 ScreenFade.__index = ScreenFade

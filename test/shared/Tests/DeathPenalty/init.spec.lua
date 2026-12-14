@@ -29,16 +29,18 @@ describe("DeathPenalty", function()
 	end)
 
 	it("should take a life and keep the checkpoint while lives remain", function()
-		deathPenalty:TakeLifeForDeath()
+		expect(deathPenalty:TakeLifeForDeath()).toBe(false)
 
 		expect(lifeCounter:GetRemainingLives()).toBe(STARTING_LIVES - 1)
 		expect(checkpointTracker:GetRespawnPosition()).toEqual(CHECKPOINT.RespawnPosition)
 	end)
 
 	it("should restart the stage with full lives when the last life is lost", function()
-		for _ = 1, STARTING_LIVES do
+		for _ = 1, STARTING_LIVES - 1 do
 			deathPenalty:TakeLifeForDeath()
 		end
+
+		expect(deathPenalty:TakeLifeForDeath()).toBe(true)
 
 		expect(lifeCounter:GetRemainingLives()).toBe(STARTING_LIVES)
 		expect(checkpointTracker:GetRespawnPosition()).toBeNil()

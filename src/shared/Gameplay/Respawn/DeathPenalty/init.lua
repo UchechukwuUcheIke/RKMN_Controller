@@ -36,11 +36,15 @@ function DeathPenalty._restartStage(self: DeathPenalty): ()
 	self._checkpointTracker:ForgetReachedCheckpoints()
 end
 
-function DeathPenalty.TakeLifeForDeath(self: DeathPenalty): ()
+-- Returns whether that was the last life, which restarts the stage.
+function DeathPenalty.TakeLifeForDeath(self: DeathPenalty): boolean
 	self._lifeCounter:LoseOneLife()
-	if self._lifeCounter:HasNoLivesRemaining() then
+	local isGameOver = self._lifeCounter:HasNoLivesRemaining()
+	if isGameOver then
 		self:_restartStage()
 	end
+
+	return isGameOver
 end
 
 return DeathPenalty
