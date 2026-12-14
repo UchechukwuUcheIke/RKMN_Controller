@@ -22,6 +22,8 @@ local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
 local CheckpointRegistry = require(ReplicatedStorage.Gameplay.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(ReplicatedStorage.Gameplay.Respawn.CheckpointTracker)
+local DeathPenalty = require(ReplicatedStorage.Gameplay.Respawn.DeathPenalty)
+local LifeCounter = require(ReplicatedStorage.Gameplay.Respawn.LifeCounter)
 local RobloxResetDisabler = require(ReplicatedStorage.Gameplay.Respawn.RobloxResetDisabler)
 
 RobloxResetDisabler.Disable()
@@ -48,6 +50,11 @@ ShotReporter.new(combatSimulation.Projectiles, LocalPlayer.UserId, ShotFiredPack
 local volumePreferences = VolumePreferences.new()
 local voiceCache = DialogueBuilder.BuildVoiceCache(volumePreferences)
 
+const STARTING_LIVES = 3
+-- Made once, so progress is kept even if the character is replaced.
+local checkpointTracker = CheckpointTracker.new(CheckpointRegistry)
+local deathPenalty = DeathPenalty.new(LifeCounter.new(STARTING_LIVES), checkpointTracker)
+
 local playerBuilderDependencies: PlayerBuilder.PlayerBuilderDependencies = {
     SimulationLoop = simulationLoop,
     KinematicSimulation = kinematicSimulation,
@@ -61,8 +68,8 @@ local playerBuilderDependencies: PlayerBuilder.PlayerBuilderDependencies = {
         VolumePreferences = volumePreferences,
     },
     GetKillZoneBounds = KillZoneSetup.Setup(),
-    -- Made once, so progress is kept even if the character is replaced.
-    CheckpointTracker = CheckpointTracker.new(CheckpointRegistry),
+    CheckpointTracker = checkpointTracker,
+    DeathPenalty = deathPenalty,
 }
 
 local playerCharacter

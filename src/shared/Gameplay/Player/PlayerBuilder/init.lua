@@ -17,6 +17,7 @@ local RespawnSetup = require(GameplayFolder.Respawn.RespawnSetup)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
 local CheckpointRegistry = require(GameplayFolder.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(GameplayFolder.Respawn.CheckpointTracker)
+local DeathPenalty = require(GameplayFolder.Respawn.DeathPenalty)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local SimulationLoop = require(GameplayFolder.SimulationLoop)
 local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
@@ -24,6 +25,7 @@ local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
 type Bounds = Bounds.Bounds
 type CheckpointTracker = CheckpointTracker.CheckpointTracker
 type CombatSimulation = CombatSimulation.CombatSimulation
+type DeathPenalty = DeathPenalty.DeathPenalty
 type DialogueSession = DialogueSession.DialogueSession
 type DialogueVoiceCache = DialogueVoiceCache.DialogueVoiceCache
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
@@ -46,6 +48,7 @@ export type PlayerBuilderDependencies = {
 	VoiceCache: DialogueVoiceCache,
 	Preferences: RKMNControllerSetup.Preferences,
 	CheckpointTracker: CheckpointTracker,
+	DeathPenalty: DeathPenalty,
 	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
 	GetKillZoneBounds: () -> { Bounds },
 }
@@ -98,6 +101,10 @@ local function buildRespawn(
 		Controller = controller,
 		KinematicSimulation = dependencies.KinematicSimulation,
 	})
+
+	respawn.PlayerDied:Connect(function()
+		dependencies.DeathPenalty:TakeLifeForDeath()
+	end)
 
 	respawn.PlayerRespawned:Connect(function()
 		dependencies.Camera:SnapToPlayer()

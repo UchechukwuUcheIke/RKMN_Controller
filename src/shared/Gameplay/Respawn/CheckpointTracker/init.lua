@@ -35,6 +35,10 @@ function CheckpointTracker.UpdateFurthestCheckpoint(self: CheckpointTracker, che
 	self._furthestCheckpointIndex = math.max(self._furthestCheckpointIndex, index)
 end
 
+function CheckpointTracker.ForgetReachedCheckpoints(self: CheckpointTracker): ()
+	self._furthestCheckpointIndex = 0
+end
+
 function CheckpointTracker.GetRespawnPosition(self: CheckpointTracker): Vector3?
 	local checkpoint = self._checkpoints[self._furthestCheckpointIndex]
 

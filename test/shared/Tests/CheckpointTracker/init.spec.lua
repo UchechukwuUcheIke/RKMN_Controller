@@ -45,6 +45,14 @@ describe("CheckpointTracker", function()
 		expect(tracker:GetRespawnPosition()).toEqual(SECOND.RespawnPosition)
 	end)
 
+	it("should have no respawn position after forgetting the reached checkpoints", function()
+		tracker:UpdateFurthestCheckpoint(SECOND)
+
+		tracker:ForgetReachedCheckpoints()
+
+		expect(tracker:GetRespawnPosition()).toBeNil()
+	end)
+
 	it("should reject a checkpoint it was not given", function()
 		local stranger = Checkpoint.new(30, Vector3.zero)
 
