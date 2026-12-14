@@ -50,6 +50,27 @@ describe("RKMNControllerFacade", function()
 		controller = RKMNControllerFacade.new(instances)
 	end)
 
+	describe("RespawnAt", function()
+		const DESTINATION = Vector3.new(25, 4, 0)
+
+		it("should reset the states before teleporting", function()
+			local physicsMocks = MockerUtils.createMockClass(PhysicsResolver)
+			physicsMocks.Mocks.TeleportTo.mockImplementation(function()
+				table.insert(callLog, "TeleportTo")
+			end)
+			instances.PhysicsResolver = physicsMocks.Instance
+			controller = RKMNControllerFacade.new(instances)
+			controller.Reset = function()
+				table.insert(callLog, "Reset")
+			end
+
+			controller:RespawnAt(DESTINATION)
+
+			expect(callLog).toEqual({ "Reset", "TeleportTo" })
+			expect(physicsMocks.Mocks.TeleportTo.mock.calls[1][2]).toEqual(DESTINATION)
+		end)
+	end)
+
 	describe("Update", function()
 		it("should call every subsystem once", function()
 			controller:Update(1 / 60)

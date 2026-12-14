@@ -36,6 +36,12 @@ function MotionState.SetTargetXVelocity(self: MotionState, xVelocity: number, fa
 	end
 end
 
+function MotionState.Reset(self: MotionState): ()
+	self.Velocity = Vector3.zero
+	self.TargetXVelocity = 0
+	self.FacingDirection = Direction.Right
+end
+
 function MotionState.ApplyHorizontalTarget(self: MotionState): ()
 	self.Velocity = Vector3.new(self.TargetXVelocity, self.Velocity.Y, 0)
 end

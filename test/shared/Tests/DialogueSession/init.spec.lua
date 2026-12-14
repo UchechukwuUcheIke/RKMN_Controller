@@ -24,7 +24,7 @@ local function makeSession()
 	local player = makeRecorder(calls, "player", { "Play", "Step", "SetPaused", "Destroy" })
 	local voicePlayer = makeRecorder(calls, "voice", { "SetGamePaused", "SetMenuOpen", "Destroy" })
 	local subtitleView = makeRecorder(calls, "subtitles", { "SetMenuOpen", "Destroy" })
-	local tripwireDetector = makeRecorder(calls, "tripwires", { "Step", "Destroy" })
+	local tripwireDetector = makeRecorder(calls, "tripwires", { "Step", "Reset", "Destroy" })
 	local simulationLoop = SimulationLoop.new()
 	local session = DialogueSession.new(player, voicePlayer, subtitleView, tripwireDetector, simulationLoop)
 	table.clear(calls)
@@ -40,6 +40,14 @@ describe("DialogueSession", function()
 		session:Step(0.5)
 
 		expect(calls).toEqual({ "player.Play Intro", "tripwires.Step nil", "player.Step 0.5" })
+	end)
+
+	it("resets the tripwires", function()
+		local session, _, calls = makeSession()
+
+		session:ResetTripwires()
+
+		expect(calls).toEqual({ "tripwires.Reset nil" })
 	end)
 
 	it("pauses the voice with the game", function()

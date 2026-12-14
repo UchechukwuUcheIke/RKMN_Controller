@@ -58,6 +58,10 @@ function DialogueSession.Play(self: DialogueSession, sequenceId: string): ()
 	self._dialoguePlayer:Play(sequenceId)
 end
 
+function DialogueSession.ResetTripwires(self: DialogueSession): ()
+	self._tripwireDetector:Reset()
+end
+
 function DialogueSession.Step(self: DialogueSession, deltaTime: number): ()
 	self._tripwireDetector:Step()
 	self._dialoguePlayer:Step(deltaTime)

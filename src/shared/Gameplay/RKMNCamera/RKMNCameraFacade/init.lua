@@ -22,6 +22,7 @@ type RKMNCameraFacadeData = {
 
     _camera: Camera,
     _isActive: boolean,
+    _isSnapPending: boolean,
     _playerTarget: Model?,
     _cameraState: CameraState?,
     _viewParams: ViewParams,
@@ -49,6 +50,7 @@ function RKMNCameraFacade.new(camera: Camera, CameraZoneTracker: CameraZoneTrack
         _camera = camera,
         _viewParams = viewParams,
         _isActive = false,
+        _isSnapPending = false,
         _playerTarget = nil,
         _cameraState = nil,
     } :: RKMNCameraFacadeData
@@ -68,6 +70,12 @@ end
 
 function RKMNCameraFacade.SetPlayerTarget(self: RKMNCameraFacade, characterModel: Model): ()
     self._playerTarget = characterModel
+end
+
+-- Cuts to the player on the next step instead of easing there.
+function RKMNCameraFacade.SnapToPlayer(self: RKMNCameraFacade): ()
+    self._cameraState = nil
+    self._isSnapPending = true
 end
 
 function RKMNCameraFacade.IsActive(self: RKMNCameraFacade): boolean
@@ -132,6 +140,16 @@ function RKMNCameraFacade._getActiveZone(self: RKMNCameraFacade): CameraZone?
     return self.CameraZoneTracker:GetCameraZone(activeZoneId)
 end
 
+function RKMNCameraFacade._aimSmoother(self: RKMNCameraFacade, targetCFrame: CFrame): ()
+    if self._isSnapPending then
+        self._isSnapPending = false
+        self.Smoother:SnapTo(targetCFrame)
+        return
+    end
+
+    self.Smoother:SetTarget(targetCFrame)
+end
+
 function RKMNCameraFacade.Step(self: RKMNCameraFacade, dt: number): ()
     local playerCFrame: CFrame? = self:_getPlayerCFrame()
     if not playerCFrame then
@@ -150,7 +168,7 @@ function RKMNCameraFacade.Step(self: RKMNCameraFacade, dt: number): ()
     )
     self._cameraState = nextState
 
-    self.Smoother:SetTarget(targetCFrame)
+    self:_aimSmoother(targetCFrame)
     self._camera.CFrame = self.Smoother:Update(dt)
 end
 

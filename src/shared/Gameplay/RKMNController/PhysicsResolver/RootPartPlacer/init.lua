@@ -28,8 +28,11 @@ function RootPartPlacer.new(rootPart: BasePart): RootPartPlacer
 end
 
 function RootPartPlacer.Place(self: RootPartPlacer, safeDelta: Vector3, facingDirection: Direction): ()
-	local nextPosition = self._rootPart.CFrame.Position + safeDelta
-	self._rootPart.CFrame = CFrame.lookAt(nextPosition, nextPosition + facingDirection)
+	self:MoveTo(self._rootPart.CFrame.Position + safeDelta, facingDirection)
+end
+
+function RootPartPlacer.MoveTo(self: RootPartPlacer, position: Vector3, facingDirection: Direction): ()
+	self._rootPart.CFrame = CFrame.lookAt(position, position + facingDirection)
 end
 
 function RootPartPlacer.GetPosition(self: RootPartPlacer): Vector3

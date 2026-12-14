@@ -94,6 +94,13 @@ function PhysicsResolverFacade.SetFallSpeedOverride(self: PhysicsResolverFacade,
 	self._gravity:SetFallSpeedOverride(speed)
 end
 
+-- A hard cut to a new spot, carrying nothing over from the old one.
+function PhysicsResolverFacade.TeleportTo(self: PhysicsResolverFacade, position: Vector3): ()
+	self._motionState:Reset()
+	self._gravity:Reset()
+	self._placer:MoveTo(position, self._motionState.FacingDirection)
+end
+
 function PhysicsResolverFacade.Resolve(self: PhysicsResolverFacade, dt: number): ()
 	local motionState = self._motionState
 	local previousYVelocity: number = motionState.Velocity.Y

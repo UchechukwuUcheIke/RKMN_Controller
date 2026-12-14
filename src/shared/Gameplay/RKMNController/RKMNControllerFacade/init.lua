@@ -80,6 +80,11 @@ function RKMNControllerFacade.Reset(self: RKMNControllerFacade): ()
 	self.TimerRegistry:FlushAll()
 end
 
+function RKMNControllerFacade.RespawnAt(self: RKMNControllerFacade, position: Vector3): ()
+	self:Reset()
+	self.PhysicsResolver:TeleportTo(position)
+end
+
 function RKMNControllerFacade.IsInputEnabled(self: RKMNControllerFacade): boolean
     return self._inputEnabled
 end

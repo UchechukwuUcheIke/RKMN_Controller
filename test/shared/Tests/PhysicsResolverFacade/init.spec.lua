@@ -115,6 +115,29 @@ describe("PhysicsResolverFacade", function()
 		end)
 	end)
 
+	describe("TeleportTo", function()
+		const DESTINATION = Vector3.new(25, 4, 0)
+
+		it("should move the root part to the position", function()
+			build(false)
+
+			resolver:TeleportTo(DESTINATION)
+
+			expect(resolver:GetPosition()).toEqual(DESTINATION)
+		end)
+
+		it("should drop the velocity and face right", function()
+			build(false)
+			resolver:MoveInDirection(Direction.Left, 10)
+			resolver:Resolve(1 / 60)
+
+			resolver:TeleportTo(DESTINATION)
+
+			expect(resolver:GetVelocity()).toEqual(Vector3.zero)
+			expect(resolver:GetFacingDirection()).toBe(Direction.Right)
+		end)
+	end)
+
 	describe("GetPosition", function()
 		it("should return the root part's position", function()
 			build(false)

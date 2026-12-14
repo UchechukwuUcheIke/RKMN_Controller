@@ -45,6 +45,11 @@ function GravityIntegrator.SetFallSpeedOverride(self: GravityIntegrator, speed: 
 	self._fallSpeedOverride = speed
 end
 
+function GravityIntegrator.Reset(self: GravityIntegrator): ()
+	self:ClearRiseCut()
+	self:SetFallSpeedOverride(nil)
+end
+
 function GravityIntegrator._getGravity(self: GravityIntegrator, yVelocity: number): number
 	local stats = self._movementStats
 	if yVelocity <= 0 then
