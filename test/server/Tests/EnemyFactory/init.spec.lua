@@ -16,6 +16,7 @@ local DamageTemplate = require(CombatFolder.Data.DamageTemplate)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
+local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local Team = require(CombatFolder.Data.Team)
 local EntityFolder = ServerScriptService.Server.Gameplay.Entity
@@ -24,7 +25,9 @@ local EntityIdMint = require(EntityFolder.EntityIdMint)
 local EntityRegistry = require(EntityFolder.EntityRegistry)
 
 const FIRST_ID = -1000
-const ENEMY_TYPE = "TestEnemy"
+const IDLE = "Idle"
+const ENEMY_TYPE = EnemyTypeIDs.Dummy
+const TYPE_WITHOUT_STATES = "NoStates"
 const MAX_HEALTH = 2
 const POSITION = Vector3.new(10, 5, 0)
 
@@ -33,6 +36,7 @@ local entityRegistry
 local factory
 local definition
 local models
+local runningControllers
 
 local function makeModel()
 	local model = Instance.new("Model")
@@ -55,14 +59,29 @@ end
 
 beforeEach(function()
 	models = {}
+	runningControllers = {}
+	local simulation = {
+		Register = function(_, controller)
+			table.insert(runningControllers, controller)
+		end,
+		Unregister = function(_, controller)
+			table.remove(runningControllers, table.find(runningControllers, controller))
+		end,
+	}
 	hurtboxes = HurtboxRegistry.new()
 	entityRegistry = EntityRegistry.new()
 	factory = EnemyFactory.new({
 		HurtboxRegistry = hurtboxes,
 		IdMint = EntityIdMint.new(FIRST_ID),
 		Registry = entityRegistry,
+		Simulation = simulation,
+		World = workspace,
 	})
-	definition = EnemyDefinition.new({ Type = ENEMY_TYPE, MaxHealth = MAX_HEALTH, ContactDamage = 1 })
+	definition = EnemyDefinition.new({
+		Type = ENEMY_TYPE,
+		MaxHealth = MAX_HEALTH,
+		ContactDamage = 1,
+	})
 end)
 
 afterEach(function()
@@ -113,6 +132,38 @@ describe("EnemyFactory:BuildEnemy", function()
 		expect(root.Anchored).toBe(true)
 	end)
 
+	it("runs the enemy in the simulation, starting in its initial state", function()
+		factory:BuildEnemy(makeModel(), definition)
+
+		expect(#runningControllers).toBe(1)
+		expect(runningControllers[1].StateMachine.CurrentStateId).toBe(IDLE)
+	end)
+
+	it("refuses an enemy type that has no state set", function()
+		local definitionWithoutStates = EnemyDefinition.new({ Type = TYPE_WITHOUT_STATES, MaxHealth = 1, ContactDamage = 1 })
+
+		expect(function()
+			factory:BuildEnemy(makeModel(), definitionWithoutStates)
+		end).toThrow()
+	end)
+
+	it("refuses a model with no PrimaryPart", function()
+		local model = Instance.new("Model")
+		table.insert(models, model)
+
+		expect(function()
+			factory:BuildEnemy(model, definition)
+		end).toThrow()
+	end)
+
+	it("stops running the enemy when it dies", function()
+		factory:BuildEnemy(makeModel(), definition)
+
+		hurtboxesInReach()[1].Receive(lethalDamage())
+
+		expect(#runningControllers).toBe(0)
+	end)
+
 	it("unregisters the enemy when it dies", function()
 		local entity = factory:BuildEnemy(makeModel(), definition)
 
@@ -130,6 +181,7 @@ describe("EnemyFactory:DestroyEntity", function()
 		factory:DestroyEntity(entity)
 
 		expect(entityRegistry:FindById(entity.Id)).toBeNil()
+		expect(#runningControllers).toBe(0)
 		expect(model.Parent).toBeNil()
 		expect(#hurtboxesInReach()).toBe(0)
 	end)

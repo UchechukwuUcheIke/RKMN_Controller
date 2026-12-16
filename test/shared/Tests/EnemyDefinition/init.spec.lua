@@ -13,7 +13,11 @@ const MAX_HEALTH = 5
 const CONTACT_DAMAGE = 2
 
 local function config(overrides)
-	local result = { Type = ENEMY_TYPE, MaxHealth = MAX_HEALTH, ContactDamage = CONTACT_DAMAGE }
+	local result = {
+		Type = ENEMY_TYPE,
+		MaxHealth = MAX_HEALTH,
+		ContactDamage = CONTACT_DAMAGE,
+	}
 	for key, value in overrides or {} do
 		result[key] = value
 	end

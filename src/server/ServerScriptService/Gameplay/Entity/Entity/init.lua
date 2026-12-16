@@ -18,6 +18,7 @@ type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
 type Health = Health.Health
 type HitResult = HitResult.HitResult
 type Hurtbox = Hurtbox.Hurtbox
+type ModelHurtbox = ModelHurtbox.ModelHurtbox
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type Signal = typeof(Signal.new())
 type Team = Team.Team
@@ -42,6 +43,7 @@ type EntityData = {
 	Died: Signal,
 
 	_model: Model,
+	_modelHurtbox: ModelHurtbox,
 	_hurtbox: Hurtbox,
 	_hurtboxRegistry: HurtboxRegistry,
 }
@@ -72,6 +74,7 @@ function Entity.new(config: EntityConfig): Entity
 		Died = Signal.new(),
 
 		_model = config.Model,
+		_modelHurtbox = modelHurtbox,
 		_hurtbox = modelHurtbox.Hurtbox,
 		_hurtboxRegistry = config.HurtboxRegistry,
 	}
@@ -79,6 +82,10 @@ function Entity.new(config: EntityConfig): Entity
 	entity = setmetatable(data, Entity)
 	config.HurtboxRegistry:Register(modelHurtbox.Hurtbox)
 	return entity
+end
+
+function Entity.MoveHurtboxToModel(self: Entity): ()
+	self._modelHurtbox:Update()
 end
 
 function Entity.GetLivingHurtbox(self: Entity): Hurtbox?

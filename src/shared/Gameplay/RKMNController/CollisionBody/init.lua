@@ -17,17 +17,17 @@ type CollisionBodyData = {
 
 export type CollisionBody = typeof(setmetatable({} :: CollisionBodyData, CollisionBody))
 
-local function validateModel(characterModel: Model): ()
+local function findRootPart(characterModel: Model, rootPart: BasePart?): BasePart
     assert(characterModel)
-    local rootPart = characterModel:FindFirstChild("HumanoidRootPart") :: BasePart
-    assert(rootPart, "CollisionBody requires a HumanoidRootPart")
+    local foundRootPart = rootPart or characterModel:FindFirstChild("HumanoidRootPart") :: BasePart
+    assert(foundRootPart, "CollisionBody requires a HumanoidRootPart, or a root part to be given")
+    return foundRootPart
 end
 
-function CollisionBody.new(characterModel: Model): CollisionBody
-    validateModel(characterModel)
+-- A character's root is its HumanoidRootPart. A model without one says which part is its root.
+function CollisionBody.new(characterModel: Model, givenRootPart: BasePart?): CollisionBody
+    local rootPart = findRootPart(characterModel, givenRootPart)
     local self = setmetatable({}, CollisionBody)
-
-    local rootPart = characterModel:FindFirstChild("HumanoidRootPart") :: BasePart
 
     local bodyCFrame: CFrame, bodySize: Vector3 = characterModel:GetBoundingBox()
     local footSize = Vector3.new(bodySize.X, FOOT_HEIGHT, bodySize.Z)
