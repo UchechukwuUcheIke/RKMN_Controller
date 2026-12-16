@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DummyEnemySetup = require(CombatFolder.Enemy.DummyEnemySetup)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
+local StandardEnemyDefinitions = require(CombatFolder.Enemy.StandardEnemyDefinitions)
 local PausableClock = require(script.Parent.Core.PausableClock)
 local PauseRequestRelay = require(script.Parent.Gameplay.Pause.PauseRequestRelay)
 local StepRequestRelay = require(script.Parent.Debug.StepRequestRelay)
@@ -12,7 +13,7 @@ local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.Spa
 local ShotReportRelay = require(script.Parent.Gameplay.Combat.ShotReportRelay)
 local CharacterLoader = require(script.Parent.Gameplay.Player.CharacterLoader)
 
-local findEnemy = DummyEnemySetup.Setup(HurtboxRegistry.new())
+local findEnemy = DummyEnemySetup.Setup(HurtboxRegistry.new(), StandardEnemyDefinitions)
 local gameClock = PausableClock.new()
 PauseRequestRelay.Setup(gameClock, SetPausedPacket)
 StepRequestRelay.Setup(gameClock, StepPacket)

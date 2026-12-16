@@ -11,9 +11,13 @@ local afterEach = JestGlobals.afterEach
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local EnemyContactHitboxTracker = require(CombatFolder.EnemyContactHitboxTracker)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
+local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
+local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local HitboxRegistry = require(CombatFolder.Hitbox.HitboxRegistry)
 
 const ENEMY_ID = -1000
+const ENEMY_TYPE = "TestEnemy"
+const CONTACT_DAMAGE = 4
 const START = Vector3.new(2, 3, 0)
 const MOVED = Vector3.new(7, 3, 0)
 
@@ -30,8 +34,12 @@ describe("EnemyContactHitboxTracker", function()
 		body.Parent = model
 		model.PrimaryPart = body
 		model:SetAttribute(EnemyMarkers.IdAttribute, ENEMY_ID)
+		model:SetAttribute(EnemyMarkers.TypeAttribute, ENEMY_TYPE)
 		registry = HitboxRegistry.new()
-		tracker = EnemyContactHitboxTracker.new(registry)
+		local definitions = EnemyDefinitionRegistry.new({
+			EnemyDefinition.new({ Type = ENEMY_TYPE, MaxHealth = 1, ContactDamage = CONTACT_DAMAGE }),
+		})
+		tracker = EnemyContactHitboxTracker.new(registry, definitions)
 	end)
 
 	afterEach(function()
@@ -50,7 +58,7 @@ describe("EnemyContactHitboxTracker", function()
 
 		local hitbox = onlyHitbox()
 		expect(hitbox.OwnerId).toBe(ENEMY_ID)
-		expect(hitbox.Damage).toBe(EnemyContactHitboxTracker.Damage)
+		expect(hitbox.Damage.Amount).toBe(CONTACT_DAMAGE)
 		expect(hitbox.HitsRepeatedly).toBe(true)
 	end)
 

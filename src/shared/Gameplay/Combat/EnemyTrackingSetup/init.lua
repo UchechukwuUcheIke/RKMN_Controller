@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
+local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyContactHitboxTracker = require(CombatFolder.EnemyContactHitboxTracker)
 local EnemyHurtboxTracker = require(CombatFolder.EnemyHurtboxTracker)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
@@ -9,15 +10,20 @@ local HitboxRegistry = require(CombatFolder.Hitbox.HitboxRegistry)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 
+type EnemyDefinitionRegistry = EnemyDefinitionRegistry.EnemyDefinitionRegistry
 type HitboxRegistry = HitboxRegistry.HitboxRegistry
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type Step = SimulationLoop.Step
 
 local EnemyTrackingSetup = {}
 
-function EnemyTrackingSetup.Setup(hurtboxRegistry: HurtboxRegistry, hitboxRegistry: HitboxRegistry): Step
+function EnemyTrackingSetup.Setup(
+	hurtboxRegistry: HurtboxRegistry,
+	hitboxRegistry: HitboxRegistry,
+	definitions: EnemyDefinitionRegistry
+): Step
 	local hurtboxes = EnemyHurtboxTracker.new(hurtboxRegistry)
-	local contactHitboxes = EnemyContactHitboxTracker.new(hitboxRegistry)
+	local contactHitboxes = EnemyContactHitboxTracker.new(hitboxRegistry, definitions)
 
 	local function track(instance: Instance)
 		if instance:IsA("Model") then

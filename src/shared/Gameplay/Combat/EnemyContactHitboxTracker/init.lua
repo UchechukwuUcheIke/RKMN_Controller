@@ -5,23 +5,22 @@ local DataFolder = CombatFolder.Data
 local HitboxFolder = CombatFolder.Hitbox
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local DamageTemplate = require(DataFolder.DamageTemplate)
+local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyMarkers = require(DataFolder.EnemyMarkers)
 local HitboxRegistry = require(HitboxFolder.HitboxRegistry)
 local ModelHitbox = require(HitboxFolder.ModelHitbox)
 local Team = require(DataFolder.Team)
 
+type EnemyDefinitionRegistry = EnemyDefinitionRegistry.EnemyDefinitionRegistry
 type HitboxRegistry = HitboxRegistry.HitboxRegistry
 type ModelHitbox = ModelHitbox.ModelHitbox
-
-const CONTACT_DAMAGE = 2
 
 local EnemyContactHitboxTracker = {}
 EnemyContactHitboxTracker.__index = EnemyContactHitboxTracker
 
-EnemyContactHitboxTracker.Damage = DamageTemplate.new({ Amount = CONTACT_DAMAGE })
-
 type EnemyContactHitboxTrackerData = {
 	_hitboxRegistry: HitboxRegistry,
+	_definitions: EnemyDefinitionRegistry,
 	_hitboxesByModel: { [Model]: ModelHitbox },
 }
 
@@ -32,9 +31,13 @@ export type EnemyContactHitboxTracker = typeof(setmetatable(
 	{} :: EnemyContactHitboxTrackerPrototype
 ))
 
-function EnemyContactHitboxTracker.new(hitboxRegistry: HitboxRegistry): EnemyContactHitboxTracker
+function EnemyContactHitboxTracker.new(
+	hitboxRegistry: HitboxRegistry,
+	definitions: EnemyDefinitionRegistry
+): EnemyContactHitboxTracker
 	local data: EnemyContactHitboxTrackerData = {
 		_hitboxRegistry = hitboxRegistry,
+		_definitions = definitions,
 		_hitboxesByModel = {},
 	}
 
@@ -48,11 +51,14 @@ function EnemyContactHitboxTracker.Track(self: EnemyContactHitboxTracker, model:
 
 	local enemyId = model:GetAttribute(EnemyMarkers.IdAttribute) :: number?
 	assert(enemyId, `Enemy model {model.Name} has no {EnemyMarkers.IdAttribute} attribute`)
+	local enemyType = model:GetAttribute(EnemyMarkers.TypeAttribute) :: string?
+	assert(enemyType, `Enemy model {model.Name} has no {EnemyMarkers.TypeAttribute} attribute`)
+	local definition = self._definitions:GetDefinitionForType(enemyType)
 
 	local modelHitbox = ModelHitbox.new(model, {
 		OwnerId = enemyId,
 		Team = Team.Enemy :: Team.Team,
-		Damage = EnemyContactHitboxTracker.Damage,
+		Damage = DamageTemplate.new({ Amount = definition.ContactDamage }),
 		Direction = Direction.Right,
 		HitsRepeatedly = true,
 	})
