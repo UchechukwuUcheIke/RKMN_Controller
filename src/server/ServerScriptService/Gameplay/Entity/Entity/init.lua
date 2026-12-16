@@ -1,9 +1,11 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local DataFolder = CombatFolder.Data
 local HurtboxFolder = CombatFolder.Hurtbox
 local DamagePayload = require(DataFolder.DamagePayload)
+local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local Health = require(CombatFolder.Health)
 local HitResult = require(HurtboxFolder.HitResult)
 local Hurtbox = require(HurtboxFolder.Hurtbox)
@@ -12,59 +14,74 @@ local ModelHurtbox = require(HurtboxFolder.ModelHurtbox)
 local Team = require(DataFolder.Team)
 
 type DamagePayload = DamagePayload.DamagePayload
+type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
 type Health = Health.Health
 type HitResult = HitResult.HitResult
 type Hurtbox = Hurtbox.Hurtbox
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
+type Signal = typeof(Signal.new())
+type Team = Team.Team
 
-local DummyEnemy = {}
-DummyEnemy.__index = DummyEnemy
+local Entity = {}
+Entity.__index = Entity
 
-type DummyEnemyData = {
+export type EntityConfig = {
+	Id: number,
+	Team: Team,
+	Type: EnemyTypeID,
+	Model: Model,
+	MaxHealth: number,
+	HurtboxRegistry: HurtboxRegistry,
+}
+
+type EntityData = {
+	Id: number,
+	Team: Team,
+	Type: EnemyTypeID,
 	Health: Health,
+	Died: Signal,
 
 	_model: Model,
 	_hurtbox: Hurtbox,
 	_hurtboxRegistry: HurtboxRegistry,
 }
 
-type DummyEnemyPrototype = typeof(DummyEnemy)
+type EntityPrototype = typeof(Entity)
 
-export type DummyEnemy = typeof(setmetatable(
-	{} :: DummyEnemyData,
-	{} :: DummyEnemyPrototype
+export type Entity = typeof(setmetatable(
+	{} :: EntityData,
+	{} :: EntityPrototype
 ))
 
-function DummyEnemy.new(
-	model: Model,
-	ownerId: number,
-	maxHealth: number,
-	hurtboxRegistry: HurtboxRegistry
-): DummyEnemy
-	local enemy: DummyEnemy
+function Entity.new(config: EntityConfig): Entity
+	local entity: Entity
 
-	local modelHurtbox = ModelHurtbox.new(model, {
-		OwnerId = ownerId,
-		Team = Team.Enemy :: Team.Team,
+	local modelHurtbox = ModelHurtbox.new(config.Model, {
+		OwnerId = config.Id,
+		Team = config.Team,
 		Receive = function(damage: DamagePayload): HitResult
-			return enemy:_receive(damage)
+			return entity:_receiveDamage(damage)
 		end,
 	})
 
-	local data: DummyEnemyData = {
-		Health = Health.new(maxHealth),
+	local data: EntityData = {
+		Id = config.Id,
+		Team = config.Team,
+		Type = config.Type,
+		Health = Health.new(config.MaxHealth),
+		Died = Signal.new(),
 
-		_model = model,
+		_model = config.Model,
 		_hurtbox = modelHurtbox.Hurtbox,
-		_hurtboxRegistry = hurtboxRegistry,
+		_hurtboxRegistry = config.HurtboxRegistry,
 	}
 
-	enemy = setmetatable(data, DummyEnemy)
-	hurtboxRegistry:Register(modelHurtbox.Hurtbox)
-	return enemy
+	entity = setmetatable(data, Entity)
+	config.HurtboxRegistry:Register(modelHurtbox.Hurtbox)
+	return entity
 end
 
-function DummyEnemy.GetLivingHurtbox(self: DummyEnemy): Hurtbox?
+function Entity.GetLivingHurtbox(self: Entity): Hurtbox?
 	if self.Health:IsDepleted() then
 		return nil
 	end
@@ -72,7 +89,7 @@ function DummyEnemy.GetLivingHurtbox(self: DummyEnemy): Hurtbox?
 	return self._hurtbox
 end
 
-function DummyEnemy._receive(self: DummyEnemy, damage: DamagePayload): HitResult
+function Entity._receiveDamage(self: Entity, damage: DamagePayload): HitResult
 	if self.Health:IsDepleted() then
 		return HitResult.Ignored :: HitResult
 	end
@@ -82,13 +99,14 @@ function DummyEnemy._receive(self: DummyEnemy, damage: DamagePayload): HitResult
 		return HitResult.Applied :: HitResult
 	end
 
+	self.Died:Fire(self)
 	self:Destroy()
 	return HitResult.Killed :: HitResult
 end
 
-function DummyEnemy.Destroy(self: DummyEnemy): ()
+function Entity.Destroy(self: Entity): ()
 	self._hurtboxRegistry:Unregister(self._hurtbox)
 	self._model:Destroy()
 end
 
-return DummyEnemy
+return Entity
