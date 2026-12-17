@@ -22,7 +22,9 @@ local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePref
 local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
 local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.SpawnRequestPacket)
-local StartScreen = require(ReplicatedStorage.Gameplay.Menu.StartScreen)
+local PlayerPositionPacket = require(ReplicatedStorage.Gameplay.Player.Network.PlayerPositionPacket)
+local PlayerPositionReporter = require(ReplicatedStorage.Gameplay.Player.PlayerPositionReporter)
+local StartScreen =require(ReplicatedStorage.Gameplay.Menu.StartScreen)
 local CheckpointRegistry = require(ReplicatedStorage.Gameplay.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(ReplicatedStorage.Gameplay.Respawn.CheckpointTracker)
 local DeathPenalty = require(ReplicatedStorage.Gameplay.Respawn.DeathPenalty)
@@ -86,6 +88,16 @@ simulationLoop:AddStep(function(dt: number)
     if playerCharacter then
         playerCharacter:Step(dt)
     end
+end)
+
+const POSITION_REPORT_INTERVAL = 0.1
+local positionReporter = PlayerPositionReporter.new(PlayerPositionPacket, function(): CFrame?
+    local character = LocalPlayer.Character
+    local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+    return if rootPart and rootPart:IsA("BasePart") then rootPart.CFrame else nil
+end, POSITION_REPORT_INTERVAL)
+simulationLoop:AddStep(function(dt: number)
+    positionReporter:Update(dt)
 end)
 
 local function destroyPlayerCharacter()

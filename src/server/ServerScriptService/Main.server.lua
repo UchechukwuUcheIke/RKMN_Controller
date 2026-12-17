@@ -20,6 +20,9 @@ local StepPacket = require(ReplicatedStorage.Debug.Network.StepPacket)
 local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.SpawnRequestPacket)
 local ShotReportRelay = require(script.Parent.Gameplay.Combat.ShotReportRelay)
 local CharacterLoader = require(script.Parent.Gameplay.Player.CharacterLoader)
+local PlayerPositionPacket = require(ReplicatedStorage.Gameplay.Player.Network.PlayerPositionPacket)
+local PlayerPositionRelay = require(script.Parent.Gameplay.Player.PlayerPositionRelay)
+local PlayerPositionStore = require(script.Parent.Gameplay.Player.PlayerPositionStore)
 
 -- Entity ids count down from here so they never match a player's, which are positive in a live game
 -- and small negatives in a Studio test server.
@@ -47,9 +50,12 @@ end)
 PauseRequestRelay.Setup(gameClock, SetPausedPacket)
 StepRequestRelay.Setup(gameClock, StepPacket)
 
+local playerPositions = PlayerPositionStore.new()
+PlayerPositionRelay.Setup(playerPositions, PlayerPositionPacket)
+
 ShotReportRelay.Setup(function(enemyId: number)
 	local entity = entityRegistry:FindById(enemyId)
 	return if entity then entity:GetLivingHurtbox() else nil
-end, gameClock)
+end, gameClock, playerPositions)
 
 CharacterLoader.Setup(SpawnRequestPacket)

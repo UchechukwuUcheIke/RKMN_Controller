@@ -10,6 +10,7 @@ local WallQuery = require(CombatFolder.Projectile.WallQuery)
 local XBuster = require(CombatFolder.Weapon.XBuster)
 local XBusterLemon = require(CombatFolder.Weapon.XBusterLemon)
 local PausableClock = require(script.Parent.Parent.Parent.Core.PausableClock)
+local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 local ShotFireValidationRules = require(script.Parent.Data.ShotFireValidationRules)
 local ShotFireValidator = require(script.Parent.ShotFireValidator)
 local ShotHitApplier = require(script.Parent.ShotHitApplier)
@@ -20,6 +21,7 @@ local ShotValidationTolerances = require(script.Parent.Data.ShotValidationTolera
 local ShotValidationVerdict = require(script.Parent.Data.ShotValidationVerdict)
 
 type Hurtbox = Hurtbox.Hurtbox
+type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
 type PausableClock = PausableClock.PausableClock
 type ShotValidationVerdict = ShotValidationVerdict.ShotValidationVerdict
 type EnemyHurtboxFinder = (enemyId: number) -> Hurtbox?
@@ -32,23 +34,26 @@ local HIT_DISTANCE_TOLERANCE = 2
 
 local ShotReportRelay = {}
 
-local function findShooterPosition(player: Player): Vector2?
-	local character = player.Character
-	local rootPart = character and character.PrimaryPart
-	if not rootPart then
-		return nil
-	end
-
-	return Vector2.new(rootPart.Position.X, rootPart.Position.Y)
-end
-
 local function warnIfRejected(report: string, player: Player, shotId: number, verdict: ShotValidationVerdict): ()
 	if verdict ~= ShotValidationVerdict.Accepted then
 		warn(`Rejected {report} for shot {shotId} from {player.Name}: {verdict}`)
 	end
 end
 
-function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder, clock: PausableClock): ()
+function ShotReportRelay.Setup(
+	findEnemyHurtbox: EnemyHurtboxFinder,
+	clock: PausableClock,
+	playerPositionStore: PlayerPositionStore
+): ()
+	local function findShooterPosition(player: Player): Vector2?
+		local position: Vector3? = playerPositionStore:FindPlayerPosition(player)
+		if position == nil then
+			return nil
+		end
+
+		return Vector2.new(position.X, position.Y)
+	end
+
 	local function now(): number
 		return clock:Now()
 	end
@@ -58,12 +63,12 @@ function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder, clock: Paus
 	local fireValidator = ShotFireValidator.new(registry, fireRules, now)
 	local hitTolerances = ShotValidationTolerances.new(HIT_TIME_TOLERANCE, HIT_DISTANCE_TOLERANCE)
 	local hitValidator = ShotHitValidator.new(WallQuery.new(workspace), hitTolerances, now)
-	local recorder = ShotRecorder.new(registry, fireValidator, XBusterLemon, findShooterPosition)
+	local shotRecorder = ShotRecorder.new(registry, fireValidator, XBusterLemon, findShooterPosition)
 	local hitApplier = ShotHitApplier.new(registry, hitValidator, findEnemyHurtbox)
 
 	ShotFiredPacket.OnServerEvent:Connect(function(player: Player, shotId, origin, isFacingRight)
 		local direction = if isFacingRight then Direction.Right else Direction.Left
-		local verdict = recorder:RecordShot(player, shotId, origin, direction)
+		local verdict = shotRecorder:RecordShot(player, shotId, origin, direction)
 		warnIfRejected("fire", player, shotId, verdict :: ShotValidationVerdict)
 	end)
 
@@ -73,7 +78,7 @@ function ShotReportRelay.Setup(findEnemyHurtbox: EnemyHurtboxFinder, clock: Paus
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
-		recorder:ForgetPlayer(player)
+		shotRecorder:ForgetPlayer(player)
 	end)
 end
 
