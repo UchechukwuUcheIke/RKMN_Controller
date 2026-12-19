@@ -77,3 +77,21 @@ describe("EnemySimulation:Step", function()
 		end).toThrow()
 	end)
 end)
+
+describe("EnemySimulation:FindControllerFor", function()
+	it("finds the controller running the entity", function()
+		local entity = {}
+		local controller = makeController()
+		controller.Entity = entity
+		simulation:Register(makeController())
+		simulation:Register(controller)
+
+		expect(simulation:FindControllerFor(entity)).toBe(controller)
+	end)
+
+	it("finds nothing for an entity no controller runs", function()
+		simulation:Register(makeController())
+
+		expect(simulation:FindControllerFor({})).toBeNil()
+	end)
+end)

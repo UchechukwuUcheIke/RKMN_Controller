@@ -36,6 +36,16 @@ function EntityRegistry.Unregister(self: EntityRegistry, entity: Entity): ()
 	end
 end
 
+function EntityRegistry.ListEntities(self: EntityRegistry): { Entity }
+	local entities = {}
+	local tableInsert = table.insert
+	for _, entity in self._entitiesById do
+		tableInsert(entities, entity)
+	end
+
+	return entities
+end
+
 function EntityRegistry.FindById(self: EntityRegistry, entityId: number): Entity?
 	return self._entitiesById[entityId]
 end

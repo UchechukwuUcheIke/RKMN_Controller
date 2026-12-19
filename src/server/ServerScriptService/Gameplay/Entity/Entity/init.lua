@@ -88,6 +88,10 @@ function Entity.MoveHurtboxToModel(self: Entity): ()
 	self._modelHurtbox:Update()
 end
 
+function Entity.GetPosition(self: Entity): Vector3
+	return self._model:GetPivot().Position
+end
+
 function Entity.GetLivingHurtbox(self: Entity): Hurtbox?
 	if self.Health:IsDepleted() then
 		return nil

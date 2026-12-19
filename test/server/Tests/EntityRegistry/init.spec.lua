@@ -47,6 +47,30 @@ describe("EntityRegistry", function()
 		expect(registry:FindById(FIRST_ID)).toBeNil()
 	end)
 
+	it("lists every registered entity", function()
+		local first = makeEntity(FIRST_ID)
+		local second = makeEntity(SECOND_ID)
+		registry:Register(first)
+		registry:Register(second)
+
+		local entities = registry:ListEntities()
+
+		expect(#entities).toBe(2)
+		expect(table.find(entities, first)).never.toBeNil()
+		expect(table.find(entities, second)).never.toBeNil()
+	end)
+
+	it("lists a copy, so unregistering while looping is safe", function()
+		local entity = makeEntity(FIRST_ID)
+		registry:Register(entity)
+		local entities = registry:ListEntities()
+
+		registry:Unregister(entity)
+
+		expect(#entities).toBe(1)
+		expect(#registry:ListEntities()).toBe(0)
+	end)
+
 	it("refuses two entities with one id", function()
 		registry:Register(makeEntity(FIRST_ID))
 

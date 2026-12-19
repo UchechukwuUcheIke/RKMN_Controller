@@ -44,9 +44,7 @@ export type EnemyFactoryDependencies = {
 	World: WorldRoot,
 }
 
-type EnemyFactoryData = EnemyFactoryDependencies & {
-	_controllersByEntity: { [Entity]: EnemyController },
-}
+type EnemyFactoryData = EnemyFactoryDependencies
 
 type EnemyFactoryPrototype = typeof(EnemyFactory)
 
@@ -62,14 +60,12 @@ function EnemyFactory.new(dependencies: EnemyFactoryDependencies): EnemyFactory
 		Registry = dependencies.Registry,
 		Simulation = dependencies.Simulation,
 		World = dependencies.World,
-		_controllersByEntity = {},
 	}
 
 	return setmetatable(data, EnemyFactory)
 end
 
--- Movement collides with anything it can cast against, so the player must be able to pass through.
-local function makePassable(model: Model): ()
+local function makeIntangible(model: Model): ()
 	for _, descendant in model:GetDescendants() do
 		if descendant:IsA("BasePart") then
 			descendant.Anchored = true
@@ -85,7 +81,6 @@ local function markForClients(model: Model, entity: Entity): ()
 	model:AddTag(EnemyMarkers.Tag)
 end
 
--- A state set is the module named for the enemy type, so a new enemy's logic needs no registering.
 local function findStateSet(enemyType: EnemyTypeID): EnemyStateSet
 	local stateSetModule = EnemyFolder.EnemyStateSets:FindFirstChild(enemyType)
 	assert(stateSetModule, `No state set for enemy type {enemyType}`)
@@ -110,19 +105,8 @@ local function buildController(self: EnemyFactory, model: Model, entity: Entity,
 	})
 end
 
-function EnemyFactory._stopRunning(self: EnemyFactory, entity: Entity): ()
-	self.Registry:Unregister(entity)
-
-	local controller = self._controllersByEntity[entity]
-	if controller then
-		self._controllersByEntity[entity] = nil
-		self.Simulation:Unregister(controller)
-		controller:Destroy()
-	end
-end
-
 function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: EnemyDefinition): Entity
-	makePassable(model)
+	makeIntangible(model)
 
 	local entity = Entity.new({
 		Id = self.IdMint:MintId(),
@@ -136,19 +120,9 @@ function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: E
 	markForClients(model, entity)
 	self.Registry:Register(entity)
 
-	local controller = buildController(self, model, entity, definition)
-	self._controllersByEntity[entity] = controller
-	self.Simulation:Register(controller)
-	entity.Died:Connect(function()
-		self:_stopRunning(entity)
-	end)
+	self.Simulation:Register(buildController(self, model, entity, definition))
 
 	return entity
-end
-
-function EnemyFactory.DestroyEntity(self: EnemyFactory, entity: Entity): ()
-	self:_stopRunning(entity)
-	entity:Destroy()
 end
 
 return EnemyFactory

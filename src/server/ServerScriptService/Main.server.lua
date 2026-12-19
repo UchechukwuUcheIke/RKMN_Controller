@@ -11,6 +11,8 @@ local EntityRegistry = require(EntityFolder.EntityRegistry)
 local PlacedEnemySetup = require(EntityFolder.PlacedEnemySetup)
 local EnemyFolder = script.Parent.Gameplay.Enemy
 local ClockStepper = require(EnemyFolder.ClockStepper)
+local EnemyDespawnPolicy = require(EnemyFolder.EnemyDespawnPolicy)
+local EnemyDespawner = require(EnemyFolder.EnemyDespawner)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
 local PausableClock = require(script.Parent.Core.PausableClock)
 local PauseRequestRelay = require(script.Parent.Gameplay.Pause.PauseRequestRelay)
@@ -31,9 +33,21 @@ local FIRST_ENTITY_ID = -1000
 -- A hitch longer than this is stepped as this long, so no enemy is thrown through a floor.
 local LONGEST_ENEMY_STEP = 0.1
 
+-- Placeholder: an enemy this far from every player is removed.
+local ENEMY_DESPAWN_RANGE = 90
+
 local gameClock = PausableClock.new()
+local playerPositions = PlayerPositionStore.new()
 local entityRegistry = EntityRegistry.new()
 local enemySimulation = EnemySimulation.new()
+local enemyDespawner = EnemyDespawner.new({
+	Policy = EnemyDespawnPolicy.new({
+		PlayerPositions = playerPositions,
+		DespawnRange = ENEMY_DESPAWN_RANGE,
+	}),
+	Registry = entityRegistry,
+	Simulation = enemySimulation,
+})
 local enemyFactory = EnemyFactory.new({
 	HurtboxRegistry = HurtboxRegistry.new(),
 	IdMint = EntityIdMint.new(FIRST_ENTITY_ID),
@@ -41,16 +55,16 @@ local enemyFactory = EnemyFactory.new({
 	Simulation = enemySimulation,
 	World = workspace,
 })
-PlacedEnemySetup.Setup(enemyFactory, StandardEnemyDefinitions)
+PlacedEnemySetup.Setup(enemyFactory, enemyDespawner, StandardEnemyDefinitions)
 
-local enemyClockStepper = ClockStepper.new(gameClock, enemySimulation, LONGEST_ENEMY_STEP)
+-- The despawner steps first so a removed enemy's controller never runs again.
+local enemyClockStepper = ClockStepper.new(gameClock, { enemyDespawner, enemySimulation }, LONGEST_ENEMY_STEP)
 RunService.Heartbeat:Connect(function()
 	enemyClockStepper:Update()
 end)
 PauseRequestRelay.Setup(gameClock, SetPausedPacket)
 StepRequestRelay.Setup(gameClock, StepPacket)
 
-local playerPositions = PlayerPositionStore.new()
 PlayerPositionRelay.Setup(playerPositions, PlayerPositionPacket)
 
 ShotReportRelay.Setup(function(enemyId: number)

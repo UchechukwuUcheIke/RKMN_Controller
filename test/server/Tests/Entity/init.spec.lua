@@ -134,6 +134,19 @@ describe("when an Entity is hit", function()
 	end)
 end)
 
+describe("Entity:GetPosition", function()
+	it("is where the model is", function()
+		expect(entity:GetPosition()).toEqual(POSITION)
+	end)
+
+	it("follows the model when it moves", function()
+		local movedTo = Vector3.new(30, 5, 0)
+		model:PivotTo(CFrame.new(movedTo))
+
+		expect(entity:GetPosition()).toEqual(movedTo)
+	end)
+end)
+
 describe("Entity:Destroy", function()
 	it("removes the hurtbox and the model", function()
 		entity:Destroy()

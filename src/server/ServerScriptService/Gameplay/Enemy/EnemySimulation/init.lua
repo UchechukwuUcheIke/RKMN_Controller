@@ -1,7 +1,9 @@
 --!strict
 local EnemyController = require(script.Parent.EnemyController)
+local Entity = require(script.Parent.Parent.Entity.Entity)
 
 type EnemyController = EnemyController.EnemyController
+type Entity = Entity.Entity
 
 local EnemySimulation = {}
 EnemySimulation.__index = EnemySimulation
@@ -37,10 +39,22 @@ function EnemySimulation.Unregister(self: EnemySimulation, controller: EnemyCont
 	end
 end
 
-function EnemySimulation.Step(self: EnemySimulation, dt: number): ()
-	for _, controller in table.clone(self._controllers) do
-		if table.find(self._controllers, controller) then
-			controller:Update(dt)
+function EnemySimulation.FindControllerFor(self: EnemySimulation, entity: Entity): EnemyController?
+	for _, controller in self._controllers do
+		if controller.Entity == entity then
+			return controller
+		end
+	end
+
+	return nil
+end
+
+function EnemySimulation.Step(self: EnemySimulation, deltaTime: number): ()
+	local controllers = table.clone(self._controllers)
+	local table_find = table.find
+	for _, controller in controllers do
+		if table_find(self._controllers, controller) then
+			controller:Update(deltaTime)
 		end
 	end
 end

@@ -10,10 +10,6 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
-local Bounds = require(CombatFolder.Data.Bounds)
-local DamagePayload = require(CombatFolder.Data.DamagePayload)
-local DamageTemplate = require(CombatFolder.Data.DamageTemplate)
-local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
@@ -46,15 +42,6 @@ local function makeModel()
 	model.PrimaryPart = root
 	table.insert(models, model)
 	return model
-end
-
-local function hurtboxesInReach()
-	return hurtboxes:Query(Bounds.new(Vector2.new(POSITION.X, POSITION.Y), Vector2.new(1, 1)), Team.Player)
-end
-
-local function lethalDamage()
-	local template = DamageTemplate.new({ Amount = MAX_HEALTH })
-	return DamagePayload.fromTemplate(template, 1, Team.Player, Direction.Right)
 end
 
 beforeEach(function()
@@ -154,35 +141,5 @@ describe("EnemyFactory:BuildEnemy", function()
 		expect(function()
 			factory:BuildEnemy(model, definition)
 		end).toThrow()
-	end)
-
-	it("stops running the enemy when it dies", function()
-		factory:BuildEnemy(makeModel(), definition)
-
-		hurtboxesInReach()[1].Receive(lethalDamage())
-
-		expect(#runningControllers).toBe(0)
-	end)
-
-	it("unregisters the enemy when it dies", function()
-		local entity = factory:BuildEnemy(makeModel(), definition)
-
-		hurtboxesInReach()[1].Receive(lethalDamage())
-
-		expect(entityRegistry:FindById(entity.Id)).toBeNil()
-	end)
-end)
-
-describe("EnemyFactory:DestroyEntity", function()
-	it("unregisters the enemy and removes its model and hurtbox", function()
-		local model = makeModel()
-		local entity = factory:BuildEnemy(model, definition)
-
-		factory:DestroyEntity(entity)
-
-		expect(entityRegistry:FindById(entity.Id)).toBeNil()
-		expect(#runningControllers).toBe(0)
-		expect(model.Parent).toBeNil()
-		expect(#hurtboxesInReach()).toBe(0)
 	end)
 end)
