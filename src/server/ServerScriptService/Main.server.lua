@@ -13,6 +13,7 @@ local ClockStepper = require(EnemyFolder.ClockStepper)
 local EnemyDespawnPolicy = require(EnemyFolder.EnemyDespawnPolicy)
 local EnemyDespawner = require(EnemyFolder.EnemyDespawner)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
+local EnemySpawnZoneSimulation = require(EnemyFolder.EnemySpawnZoneSimulation)
 local PausableClock = require(script.Parent.Core.PausableClock)
 local PauseRequestRelay = require(script.Parent.Gameplay.Pause.PauseRequestRelay)
 local StepRequestRelay = require(script.Parent.Debug.StepRequestRelay)
@@ -39,6 +40,7 @@ local gameClock = PausableClock.new()
 local playerPositions = PlayerPositionStore.new()
 local enemyRegistry = EnemyRegistry.new()
 local enemySimulation = EnemySimulation.new()
+local enemySpawnZoneSimulation = EnemySpawnZoneSimulation.new()
 local enemyDespawner = EnemyDespawner.new({
 	EnemyDespawnPolicy = EnemyDespawnPolicy.new(playerPositions, ENEMY_DESPAWN_RANGE),
 	EnemyRegistry = enemyRegistry,
@@ -54,8 +56,13 @@ local enemyFactory = EnemyFactory.new({
 })
 PlacedEnemySetup.Setup(enemyFactory, enemyDespawner, StandardEnemyDefinitions)
 
--- The despawner steps first so a removed enemy's controller never runs again.
-local enemyClockStepper = ClockStepper.new(gameClock, { enemyDespawner, enemySimulation }, LONGEST_ENEMY_STEP)
+-- The despawner steps first so a removed enemy's controller never runs again,
+-- and before the zones so a zone never counts an enemy that is about to go.
+local enemyClockStepper = ClockStepper.new(
+	gameClock,
+	{ enemyDespawner, enemySpawnZoneSimulation, enemySimulation },
+	LONGEST_ENEMY_STEP
+)
 RunService.Heartbeat:Connect(function()
 	enemyClockStepper:Update()
 end)
