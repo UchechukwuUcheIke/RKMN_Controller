@@ -8,6 +8,8 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
+local EnemyPlacement = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemyPlacement)
+local EnemySpawnZoneDefinition = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemySpawnZoneDefinition)
 local EnemyTypeIDs = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemyTypeIDs)
 local EnemySpawnZone = require(ServerScriptService.Server.Gameplay.Enemy.EnemySpawnZone)
 
@@ -75,12 +77,10 @@ beforeEach(function()
 		EnemyFactory = enemyFactory(),
 		EnemyRegistry = enemyRegistry(),
 		PlayerPositionStore = playerPositions(),
-		MinXCoordinate = MIN_X,
-		MaxXCoordinate = MAX_X,
-		EnemyPlacements = {
-			{ EnemyType = EnemyTypeIDs.Dummy, Position = FIRST_POSITION },
-			{ EnemyType = EnemyTypeIDs.Dummy, Position = SECOND_POSITION },
-		},
+		Definition = EnemySpawnZoneDefinition.new(MIN_X, MAX_X, {
+			EnemyPlacement.new(EnemyTypeIDs.Dummy, FIRST_POSITION),
+			EnemyPlacement.new(EnemyTypeIDs.Dummy, SECOND_POSITION),
+		}),
 	})
 end)
 

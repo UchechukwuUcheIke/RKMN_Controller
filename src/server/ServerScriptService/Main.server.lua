@@ -3,16 +3,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
+local EnemySpawnZoneRegistry = require(CombatFolder.Enemy.EnemySpawnZoneRegistry)
 local StandardEnemyDefinitions = require(CombatFolder.Enemy.StandardEnemyDefinitions)
 local EnemyFolder = script.Parent.Gameplay.Enemy
 local EnemyFactory = require(EnemyFolder.EnemyFactory)
 local EnemyIdMint = require(EnemyFolder.EnemyIdMint)
 local EnemyRegistry = require(EnemyFolder.EnemyRegistry)
-local PlacedEnemySetup = require(EnemyFolder.PlacedEnemySetup)
 local ClockStepper = require(EnemyFolder.ClockStepper)
 local EnemyDespawnPolicy = require(EnemyFolder.EnemyDespawnPolicy)
 local EnemyDespawner = require(EnemyFolder.EnemyDespawner)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
+local EnemySpawnZoneBuilder = require(EnemyFolder.EnemySpawnZoneBuilder)
 local EnemySpawnZoneSimulation = require(EnemyFolder.EnemySpawnZoneSimulation)
 local PausableClock = require(script.Parent.Core.PausableClock)
 local PauseRequestRelay = require(script.Parent.Gameplay.Pause.PauseRequestRelay)
@@ -54,7 +55,13 @@ local enemyFactory = EnemyFactory.new({
 	Simulation = enemySimulation,
 	World = workspace,
 })
-PlacedEnemySetup.Setup(enemyFactory, enemyDespawner, StandardEnemyDefinitions)
+EnemySpawnZoneBuilder.BuildAndRegisterZones({
+	EnemyFactory = enemyFactory,
+	EnemyRegistry = enemyRegistry,
+	PlayerPositionStore = playerPositions,
+	EnemySpawnZoneSimulation = enemySpawnZoneSimulation,
+	Definitions = EnemySpawnZoneRegistry,
+})
 
 -- The despawner steps first so a removed enemy's controller never runs again,
 -- and before the zones so a zone never counts an enemy that is about to go.

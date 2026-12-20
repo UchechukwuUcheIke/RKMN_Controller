@@ -1,19 +1,14 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local EnemyTypeIDs = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemyTypeIDs)
+local EnemySpawnZoneDefinition = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemySpawnZoneDefinition)
 local EnemyFactory = require(script.Parent.EnemyFactory)
 local EnemyRegistry = require(script.Parent.EnemyRegistry)
 local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 
-type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
+type EnemySpawnZoneDefinition = EnemySpawnZoneDefinition.EnemySpawnZoneDefinition
 type EnemyFactory = EnemyFactory.EnemyFactory
 type EnemyRegistry = EnemyRegistry.EnemyRegistry
 type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
-
-export type EnemyPlacement = {
-	EnemyType: EnemyTypeID,
-	Position: Vector3,
-}
 
 local EnemySpawnZone = {}
 EnemySpawnZone.__index = EnemySpawnZone
@@ -22,9 +17,7 @@ export type EnemySpawnZoneDependencies = {
 	EnemyFactory: EnemyFactory,
 	EnemyRegistry: EnemyRegistry,
 	PlayerPositionStore: PlayerPositionStore,
-	MinXCoordinate: number,
-	MaxXCoordinate: number,
-	EnemyPlacements: { EnemyPlacement },
+	Definition: EnemySpawnZoneDefinition,
 }
 
 type EnemySpawnZoneData = EnemySpawnZoneDependencies & {
@@ -44,9 +37,7 @@ function EnemySpawnZone.new(dependencies: EnemySpawnZoneDependencies): EnemySpaw
 		EnemyFactory = dependencies.EnemyFactory,
 		EnemyRegistry = dependencies.EnemyRegistry,
 		PlayerPositionStore = dependencies.PlayerPositionStore,
-		MinXCoordinate = dependencies.MinXCoordinate,
-		MaxXCoordinate = dependencies.MaxXCoordinate,
-		EnemyPlacements = dependencies.EnemyPlacements,
+		Definition = dependencies.Definition,
 		_enemyIdByPlacement = {},
 		_wasPlayerInside = false,
 	}
@@ -60,13 +51,13 @@ function EnemySpawnZone._isPlacementOccupied(self: EnemySpawnZone, placementInde
 end
 
 function EnemySpawnZone._fillPlacement(self: EnemySpawnZone, placementIndex: number): ()
-	local placement = self.EnemyPlacements[placementIndex]
+	local placement = self.Definition.EnemyPlacements[placementIndex]
 	local enemy = self.EnemyFactory:BuildEnemyAt(placement.EnemyType, placement.Position)
 	self._enemyIdByPlacement[placementIndex] = enemy.Id
 end
 
 function EnemySpawnZone._spawnMissingEnemies(self: EnemySpawnZone): ()
-	for placementIndex in self.EnemyPlacements do
+	for placementIndex in self.Definition.EnemyPlacements do
 		if not self:_isPlacementOccupied(placementIndex) then
 			self:_fillPlacement(placementIndex)
 		end
@@ -75,7 +66,7 @@ end
 
 function EnemySpawnZone._isAnyPlayerInsideZone(self: EnemySpawnZone): boolean
 	for _, position in self.PlayerPositionStore:ListPlayerPositions() do
-		if position.X >= self.MinXCoordinate and position.X <= self.MaxXCoordinate then
+		if position.X >= self.Definition.MinXCoordinate and position.X <= self.Definition.MaxXCoordinate then
 			return true
 		end
 	end
