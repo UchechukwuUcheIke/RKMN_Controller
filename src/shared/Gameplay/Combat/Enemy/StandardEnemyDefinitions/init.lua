@@ -11,4 +11,11 @@ local DummyDefinition = EnemyDefinition.new({
 	ContactDamage = 2,
 })
 
-return EnemyDefinitionRegistry.new({ DummyDefinition })
+local SpikyDefinition = EnemyDefinition.new({
+	Type = EnemyTypeIDs.Spiky,
+	MaxHealth = 4,
+	ContactDamage = 2,
+})
+
+local enemyDefinitions = { DummyDefinition, SpikyDefinition }
+return EnemyDefinitionRegistry.new(enemyDefinitions)

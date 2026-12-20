@@ -29,16 +29,28 @@ function PlayerPositionStore.FindPlayerPosition(self: PlayerPositionStore, playe
 	return self._positions[player]
 end
 
-function PlayerPositionStore.FindDistanceToNearestPlayer(self: PlayerPositionStore, from: Vector3): number?
-	local nearest: number? = nil
+function PlayerPositionStore.FindNearestPlayerPosition(self: PlayerPositionStore, fromPosition: Vector3): Vector3?
+	local nearestPosition: Vector3? = nil
+	local nearestDistance = math.huge
 	for _, position in self._positions do
-		local distance = (position - from).Magnitude
-		if nearest == nil or distance < nearest then
-			nearest = distance
+		local distance = (position - fromPosition).Magnitude
+		if distance < nearestDistance then
+			nearestPosition = position
+			nearestDistance = distance
 		end
 	end
 
-	return nearest
+	return nearestPosition
+end
+
+function PlayerPositionStore.FindDistanceToNearestPlayer(self: PlayerPositionStore, fromPosition: Vector3): number?
+	local nearestPosition = self:FindNearestPlayerPosition(fromPosition)
+	if nearestPosition == nil then
+		return nil
+	end
+
+	local distance = (nearestPosition - fromPosition).Magnitude
+	return distance
 end
 
 function PlayerPositionStore.ListPlayerPositions(self: PlayerPositionStore): { Vector3 }

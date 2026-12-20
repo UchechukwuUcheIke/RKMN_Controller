@@ -57,6 +57,10 @@ function EnemyPhysicsResolver.GetPosition(self: EnemyPhysicsResolver): Vector3
 	return self._placer:GetPosition()
 end
 
+function EnemyPhysicsResolver.GetFacingDirection(self: EnemyPhysicsResolver): Direction
+	return self._motionState.FacingDirection
+end
+
 function EnemyPhysicsResolver.MoveInDirection(self: EnemyPhysicsResolver, direction: Direction, speed: number): ()
 	self._motionState:SetTargetXVelocity(direction.X * speed, direction)
 end

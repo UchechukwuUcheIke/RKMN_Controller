@@ -22,6 +22,7 @@ local EnemyStateMachine = require(EnemyFolder.EnemyStateMachine)
 local EnemyStateSet = require(EnemyFolder.EnemyStateSet)
 local EnemyIdMint = require(script.Parent.EnemyIdMint)
 local EnemyRegistry = require(script.Parent.EnemyRegistry)
+local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyController = EnemyController.EnemyController
@@ -34,6 +35,7 @@ type Enemy = Enemy.Enemy
 type EnemyIdMint = EnemyIdMint.EnemyIdMint
 type EnemyRegistry = EnemyRegistry.EnemyRegistry
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
+type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
 
 local EnemyFactory = {}
 EnemyFactory.__index = EnemyFactory
@@ -44,6 +46,7 @@ export type EnemyFactoryDependencies = {
 	Definitions: EnemyDefinitionRegistry,
 	HurtboxRegistry: HurtboxRegistry,
 	IdMint: EnemyIdMint,
+	PlayerPositionStore: PlayerPositionStore,
 	Registry: EnemyRegistry,
 	Simulation: EnemySimulation,
 	World: WorldRoot,
@@ -63,6 +66,7 @@ function EnemyFactory.new(dependencies: EnemyFactoryDependencies): EnemyFactory
 		Definitions = dependencies.Definitions,
 		HurtboxRegistry = dependencies.HurtboxRegistry,
 		IdMint = dependencies.IdMint,
+		PlayerPositionStore = dependencies.PlayerPositionStore,
 		Registry = dependencies.Registry,
 		Simulation = dependencies.Simulation,
 		World = dependencies.World,
@@ -100,7 +104,11 @@ local function buildController(self: EnemyFactory, model: Model, enemy: Enemy, d
 	local body = CollisionBody.new(model, rootPart)
 	local collisionQuery = CollisionQueryFacade.new(self.World, model, body, CollisionTolerances.Default)
 	local physicsResolver = EnemyPhysicsResolver.new(rootPart, MovementStats.new(), collisionQuery)
-	local context = EnemyStateContext.new({ PhysicsResolver = physicsResolver, CollisionQuery = collisionQuery })
+	local context = EnemyStateContext.new({
+		PhysicsResolver = physicsResolver,
+		CollisionQuery = collisionQuery,
+		PlayerPositions = self.PlayerPositionStore,
+	})
 	local stateSet = findStateSet(definition.Type)
 
 	return EnemyController.new({

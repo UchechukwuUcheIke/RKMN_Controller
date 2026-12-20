@@ -12,6 +12,8 @@ local PlayerPositionStore = require(ServerScriptService.Server.Gameplay.Player.P
 
 const FIRST_POSITION = Vector3.new(10, 5, 0)
 const SECOND_POSITION = Vector3.new(200, 5, 0)
+const NEAR_FIRST_POSITION = Vector3.new(0, 5, 0)
+const NEAR_SECOND_POSITION = Vector3.new(180, 5, 0)
 
 local store
 
@@ -21,6 +23,20 @@ end
 
 beforeEach(function()
 	store = PlayerPositionStore.new()
+end)
+
+describe("PlayerPositionStore:FindNearestPlayerPosition", function()
+	it("finds the recorded position closest to the point", function()
+		store:RecordPlayerPosition(fakePlayer(1), FIRST_POSITION)
+		store:RecordPlayerPosition(fakePlayer(2), SECOND_POSITION)
+
+		expect(store:FindNearestPlayerPosition(NEAR_FIRST_POSITION)).toBe(FIRST_POSITION)
+		expect(store:FindNearestPlayerPosition(NEAR_SECOND_POSITION)).toBe(SECOND_POSITION)
+	end)
+
+	it("finds nothing when there are no players", function()
+		expect(store:FindNearestPlayerPosition(NEAR_FIRST_POSITION)).toBeNil()
+	end)
 end)
 
 describe("PlayerPositionStore:ListPlayerPositions", function()

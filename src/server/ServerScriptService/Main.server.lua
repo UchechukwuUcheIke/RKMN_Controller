@@ -51,6 +51,7 @@ local enemyFactory = EnemyFactory.new({
 	Definitions = StandardEnemyDefinitions,
 	HurtboxRegistry = HurtboxRegistry.new(),
 	IdMint = EnemyIdMint.new(FIRST_ENEMY_ID),
+	PlayerPositionStore = playerPositions,
 	Registry = enemyRegistry,
 	Simulation = enemySimulation,
 	World = workspace,

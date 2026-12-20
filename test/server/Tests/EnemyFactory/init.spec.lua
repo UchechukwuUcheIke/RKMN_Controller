@@ -20,6 +20,7 @@ local EnemyFolder = ServerScriptService.Server.Gameplay.Enemy
 local EnemyFactory = require(EnemyFolder.EnemyFactory)
 local EnemyIdMint = require(EnemyFolder.EnemyIdMint)
 local EnemyRegistry = require(EnemyFolder.EnemyRegistry)
+local PlayerPositionStore = require(ServerScriptService.Server.Gameplay.Player.PlayerPositionStore)
 
 const FIRST_ID = -1000
 const IDLE = "Idle"
@@ -67,6 +68,7 @@ beforeEach(function()
 		Definitions = EnemyDefinitionRegistry.new({ definition }),
 		HurtboxRegistry = hurtboxes,
 		IdMint = EnemyIdMint.new(FIRST_ID),
+		PlayerPositionStore = PlayerPositionStore.new(),
 		Registry = enemyRegistry,
 		Simulation = simulation,
 		World = workspace,
