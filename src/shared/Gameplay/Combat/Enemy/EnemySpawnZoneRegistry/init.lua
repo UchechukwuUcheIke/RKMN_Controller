@@ -9,7 +9,7 @@ type EnemySpawnZoneDefinition = EnemySpawnZoneDefinition.EnemySpawnZoneDefinitio
 
 local EnemySpawnZoneRegistry: { EnemySpawnZoneDefinition } = {
 	EnemySpawnZoneDefinition.new(0, 80, {
-		EnemyPlacement.new(EnemyTypeIDs.Dummy, Vector3.new(40, 5, 0)),
+		EnemyPlacement.new(EnemyTypeIDs.Dummy, Vector3.new(40, 20, 0)),
 	}),
 }
 

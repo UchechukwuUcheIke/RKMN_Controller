@@ -152,7 +152,8 @@ end
 function EnemyFactory.BuildEnemyAt(self: EnemyFactory, enemyType: EnemyTypeID, position: Vector3): Enemy
 	local definition = self.Definitions:GetDefinitionForType(enemyType)
 	local model = getEnemyModel(enemyType)
-	model:MoveTo(position)
+	local newCFrame = CFrame.new(position)
+	model:PivotTo(newCFrame)
 	model.Parent = self.World
 
 	return self:BuildEnemy(model, definition)
