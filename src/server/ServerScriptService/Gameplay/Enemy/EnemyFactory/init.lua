@@ -139,6 +139,7 @@ local function buildController(self: EnemyFactory, model: Model, enemy: Enemy, d
 		PhysicsResolver = physicsResolver,
 		CollisionQuery = collisionQuery,
 		PlayerPositions = self.PlayerPositionStore,
+		SpawnPosition = rootPart.Position,
 	})
 	local stateSet = findStateSet(definition.Type)
 

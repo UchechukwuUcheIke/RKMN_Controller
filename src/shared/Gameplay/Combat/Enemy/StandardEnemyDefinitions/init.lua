@@ -20,5 +20,12 @@ local SpikyDefinition = EnemyDefinition.new({
 	Movement = EnemyMovementType.Grounded,
 })
 
-local enemyDefinitions = { DummyDefinition, SpikyDefinition }
+local JammingerDefinition = EnemyDefinition.new({
+	Type = EnemyTypeIDs.Jamminger,
+	MaxHealth = 3,
+	ContactDamage = 2,
+	Movement = EnemyMovementType.Flying,
+})
+
+local enemyDefinitions = { DummyDefinition, SpikyDefinition, JammingerDefinition }
 return EnemyDefinitionRegistry.new(enemyDefinitions)

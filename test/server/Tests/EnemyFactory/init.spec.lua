@@ -135,6 +135,12 @@ describe("EnemyFactory:BuildEnemy", function()
 		expect(runningControllers[1].StateMachine.CurrentStateId).toBe(IDLE)
 	end)
 
+	it("remembers where the enemy spawned for its states", function()
+		factory:BuildEnemy(makeModel(), definition)
+
+		expect(runningControllers[1].StateMachine.Context.SpawnPosition).toEqual(POSITION)
+	end)
+
 	it("gives a grounded enemy a collision query", function()
 		factory:BuildEnemy(makeModel(), definition)
 

@@ -17,12 +17,14 @@ export type EnemyStateContextDependencies = {
 	PhysicsResolver: GroundedPhysicsResolver | EnemyFlightPhysicsResolver,
 	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
+	SpawnPosition: Vector3,
 }
 
 type EnemyStateContextData = {
 	PhysicsResolver: GroundedPhysicsResolver | EnemyFlightPhysicsResolver,
 	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
+	SpawnPosition: Vector3,
 	PreviousStateId: string?,
 }
 
@@ -38,6 +40,7 @@ function EnemyStateContext.new(dependencies: EnemyStateContextDependencies): Ene
 		PhysicsResolver = dependencies.PhysicsResolver,
 		CollisionQuery = dependencies.CollisionQuery,
 		PlayerPositions = dependencies.PlayerPositions,
+		SpawnPosition = dependencies.SpawnPosition,
 		PreviousStateId = nil,
 	}
 
