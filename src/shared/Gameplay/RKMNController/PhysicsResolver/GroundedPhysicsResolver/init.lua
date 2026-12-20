@@ -7,6 +7,7 @@ local GravityIntegrator = require(PhysicsResolverFolder.GravityIntegrator)
 local MotionState = require(PhysicsResolverFolder.MotionState)
 local MovementStats = require(RKMNControllerFolder.MovementStats)
 local RootPartPlacer = require(PhysicsResolverFolder.RootPartPlacer)
+local SweepResolution = require(RKMNControllerFolder.SweepResolution)
 local VelocityClipper = require(PhysicsResolverFolder.VelocityClipper)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 
@@ -16,67 +17,70 @@ type GravityIntegrator = GravityIntegrator.GravityIntegrator
 type MotionState = MotionState.MotionState
 type MovementStats = MovementStats.MovementStats
 type RootPartPlacer = RootPartPlacer.RootPartPlacer
+type SweepResolution = SweepResolution.SweepResolution
 
-local EnemyGroundedPhysicsResolver = {}
-EnemyGroundedPhysicsResolver.__index = EnemyGroundedPhysicsResolver
+local GroundedPhysicsResolver = {}
+GroundedPhysicsResolver.__index = GroundedPhysicsResolver
 
-type EnemyGroundedPhysicsResolverData = {
+type GroundedPhysicsResolverData = {
+	_movementStats: MovementStats,
 	_collisionQuery: CollisionQueryFacade,
 	_motionState: MotionState,
 	_gravity: GravityIntegrator,
 	_placer: RootPartPlacer,
 }
 
-type EnemyGroundedPhysicsResolverPrototype = typeof(EnemyGroundedPhysicsResolver)
+type GroundedPhysicsResolverPrototype = typeof(GroundedPhysicsResolver)
 
-export type EnemyGroundedPhysicsResolver = typeof(setmetatable(
-	{} :: EnemyGroundedPhysicsResolverData,
-	{} :: EnemyGroundedPhysicsResolverPrototype
+export type GroundedPhysicsResolver = typeof(setmetatable(
+	{} :: GroundedPhysicsResolverData,
+	{} :: GroundedPhysicsResolverPrototype
 ))
 
-function EnemyGroundedPhysicsResolver.new(
+function GroundedPhysicsResolver.new(
 	rootPart: BasePart,
 	movementStats: MovementStats,
 	collisionQuery: CollisionQueryFacade
-): EnemyGroundedPhysicsResolver
-	local data: EnemyGroundedPhysicsResolverData = {
+): GroundedPhysicsResolver
+	local data: GroundedPhysicsResolverData = {
+		_movementStats = movementStats,
 		_collisionQuery = collisionQuery,
 		_motionState = MotionState.new(),
 		_gravity = GravityIntegrator.new(movementStats),
 		_placer = RootPartPlacer.new(rootPart),
 	}
 
-	return setmetatable(data, EnemyGroundedPhysicsResolver)
+	return setmetatable(data, GroundedPhysicsResolver)
 end
 
-function EnemyGroundedPhysicsResolver.GetVelocity(self: EnemyGroundedPhysicsResolver): Vector3
+function GroundedPhysicsResolver.GetVelocity(self: GroundedPhysicsResolver): Vector3
 	return self._motionState.Velocity
 end
 
-function EnemyGroundedPhysicsResolver.GetPosition(self: EnemyGroundedPhysicsResolver): Vector3
+function GroundedPhysicsResolver.GetPosition(self: GroundedPhysicsResolver): Vector3
 	return self._placer:GetPosition()
 end
 
-function EnemyGroundedPhysicsResolver.GetFacingDirection(self: EnemyGroundedPhysicsResolver): Direction
+function GroundedPhysicsResolver.GetFacingDirection(self: GroundedPhysicsResolver): Direction
 	return self._motionState.FacingDirection
 end
 
-function EnemyGroundedPhysicsResolver.MoveInDirection(self: EnemyGroundedPhysicsResolver, direction: Direction, speed: number): ()
+function GroundedPhysicsResolver.MoveInDirection(self: GroundedPhysicsResolver, direction: Direction, speed: number): ()
 	self._motionState:SetTargetXVelocity(direction.X * speed, direction)
 end
 
-function EnemyGroundedPhysicsResolver.Resolve(self: EnemyGroundedPhysicsResolver, dt: number): ()
+function GroundedPhysicsResolver.Resolve(self: GroundedPhysicsResolver, dt: number): ()
 	local motionState = self._motionState
-	local previousYVelocity = motionState.Velocity.Y
+	local previousYVelocity: number = motionState.Velocity.Y
 
 	motionState:ApplyHorizontalTarget()
 	self._gravity:Apply(motionState, dt, self._collisionQuery:IsGrounded())
 
-	local desiredDelta = motionState:ComputeFrameDelta(previousYVelocity, dt)
-	local sweepResolution = self._collisionQuery:GetSweepResolution(desiredDelta)
+	local desiredDelta: Vector3 = motionState:ComputeFrameDelta(previousYVelocity, dt)
+	local sweepResolution: SweepResolution = self._collisionQuery:GetSweepResolution(desiredDelta)
 
 	VelocityClipper.Clip(motionState, sweepResolution)
 	self._placer:Place(sweepResolution.SafeDelta, motionState.FacingDirection)
 end
 
-return EnemyGroundedPhysicsResolver
+return GroundedPhysicsResolver

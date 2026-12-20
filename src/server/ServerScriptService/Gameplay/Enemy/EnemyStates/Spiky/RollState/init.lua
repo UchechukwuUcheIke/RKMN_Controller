@@ -4,12 +4,12 @@ local BaseState = require(ReplicatedStorage.Core.BaseState)
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local StateTypes = require(ReplicatedStorage.Core.StateTypes)
-local EnemyGroundedPhysicsResolver = require(script.Parent.Parent.Parent.EnemyGroundedPhysicsResolver)
+local GroundedPhysicsResolver = require(ReplicatedStorage.Gameplay.RKMNController.PhysicsResolver.GroundedPhysicsResolver)
 local EnemyStateContext = require(script.Parent.Parent.Parent.EnemyStateContext)
 
 type BaseState = BaseState.BaseState
 type Direction = Direction.Direction
-type EnemyGroundedPhysicsResolver = EnemyGroundedPhysicsResolver.EnemyGroundedPhysicsResolver
+type GroundedPhysicsResolver = GroundedPhysicsResolver.GroundedPhysicsResolver
 type EnemyStateContext = EnemyStateContext.EnemyStateContext
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type StateMachine = StateTypes.StateMachine
@@ -61,13 +61,13 @@ end
 
 function RollState.OnEnter(self: RollState, stateMachine: StateMachine): ()
 	local context = stateMachine.Context :: EnemyStateContext
-	local physicsResolver = context.PhysicsResolver :: EnemyGroundedPhysicsResolver
+	local physicsResolver = context.PhysicsResolver :: GroundedPhysicsResolver
 	physicsResolver:MoveInDirection(directionTowardNearestPlayer(context), self._speed)
 end
 
 function RollState.OnStep(self: RollState, stateMachine: StateMachine, _deltaTime: number): ()
 	local context = stateMachine.Context :: EnemyStateContext
-	local physicsResolver = context.PhysicsResolver :: EnemyGroundedPhysicsResolver
+	local physicsResolver = context.PhysicsResolver :: GroundedPhysicsResolver
 	local collisionQuery = context.CollisionQuery
 	local facingDirection = physicsResolver:GetFacingDirection()
 	local direction = if hitWallLastFrame(collisionQuery) then getOppositeOfDirection(facingDirection) else facingDirection

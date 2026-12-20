@@ -1,6 +1,5 @@
 --!nonstrict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 
 local describe = JestGlobals.describe
@@ -10,7 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local EnemyGroundedPhysicsResolver = require(ServerScriptService.Server.Gameplay.Enemy.EnemyGroundedPhysicsResolver)
+local GroundedPhysicsResolver = require(ReplicatedStorage.Gameplay.RKMNController.PhysicsResolver.GroundedPhysicsResolver)
 
 const START = Vector3.new(0, 10, 0)
 const STEP = 0.1
@@ -43,14 +42,14 @@ beforeEach(function()
 	isGrounded = false
 	blockedByWall = false
 	local movementStats = { FallGravity = FALL_GRAVITY, RiseGravity = FALL_GRAVITY, CutGravity = FALL_GRAVITY, FallSpeed = FALL_SPEED }
-	resolver = EnemyGroundedPhysicsResolver.new(rootPart, movementStats, makeCollisionQuery())
+	resolver = GroundedPhysicsResolver.new(rootPart, movementStats, makeCollisionQuery())
 end)
 
 afterEach(function()
 	rootPart:Destroy()
 end)
 
-describe("EnemyGroundedPhysicsResolver:Resolve", function()
+describe("GroundedPhysicsResolver:Resolve", function()
 	it("falls while nothing is underneath", function()
 		resolver:Resolve(STEP)
 
