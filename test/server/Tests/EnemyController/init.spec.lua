@@ -40,6 +40,20 @@ describe("EnemyController:Update", function()
 	end)
 end)
 
+describe("EnemyController:Update without a collision query", function()
+	it("still lets the states decide, moves the model, then moves the hurtbox", function()
+		controller = EnemyController.new({
+			Enemy = { MoveHurtboxToModel = function() table.insert(log, "hurtbox") end },
+			PhysicsResolver = { Resolve = function() table.insert(log, "resolve") end },
+			StateMachine = { Update = function() table.insert(log, "states") end },
+		})
+
+		controller:Update(STEP)
+
+		expect(log).toEqual({ "states", "resolve", "hurtbox" })
+	end)
+end)
+
 describe("EnemyController:Destroy", function()
 	it("destroys the state machine", function()
 		controller:Destroy()

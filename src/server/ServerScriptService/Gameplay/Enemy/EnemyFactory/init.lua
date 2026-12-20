@@ -5,6 +5,7 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
 local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
+local EnemyMovementType = require(CombatFolder.Enemy.EnemyMovementType)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
@@ -15,6 +16,7 @@ local EnemyFolder = script.Parent
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local Enemy = require(script.Parent.Enemy)
 local EnemyController = require(EnemyFolder.EnemyController)
+local EnemyFlightPhysicsResolver = require(EnemyFolder.EnemyFlightPhysicsResolver)
 local EnemyPhysicsResolver = require(EnemyFolder.EnemyPhysicsResolver)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
 local EnemyStateContext = require(EnemyFolder.EnemyStateContext)
@@ -28,6 +30,9 @@ type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyController = EnemyController.EnemyController
 type EnemyDefinition = EnemyDefinition.EnemyDefinition
 type EnemyDefinitionRegistry = EnemyDefinitionRegistry.EnemyDefinitionRegistry
+type EnemyFlightPhysicsResolver = EnemyFlightPhysicsResolver.EnemyFlightPhysicsResolver
+type EnemyMovementType = EnemyMovementType.EnemyMovementType
+type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
 type EnemySimulation = EnemySimulation.EnemySimulation
 type EnemyStateSet = EnemyStateSet.EnemyStateSet
 type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
@@ -97,13 +102,39 @@ local function findStateSet(enemyType: EnemyTypeID): EnemyStateSet
 	return require(stateSetModule :: ModuleScript) :: EnemyStateSet
 end
 
+local function buildGroundedMovementComponents(
+	self: EnemyFactory,
+	model: Model,
+	rootPart: BasePart
+): (EnemyPhysicsResolver, CollisionQueryFacade?)
+	local body = CollisionBody.new(model, rootPart)
+	local collisionQuery = CollisionQueryFacade.new(self.World, model, body, CollisionTolerances.Default)
+
+	return EnemyPhysicsResolver.new(rootPart, MovementStats.new(), collisionQuery), collisionQuery
+end
+
+local function buildFlyingMovementComponents(rootPart: BasePart): (EnemyFlightPhysicsResolver, CollisionQueryFacade?)
+	return EnemyFlightPhysicsResolver.new(rootPart), nil
+end
+
+local function buildMovementComponents(
+	self: EnemyFactory,
+	model: Model,
+	rootPart: BasePart,
+	movement: EnemyMovementType
+): (EnemyPhysicsResolver | EnemyFlightPhysicsResolver, CollisionQueryFacade?)
+	if movement == EnemyMovementType.Flying then
+		return buildFlyingMovementComponents(rootPart)
+	end
+
+	return buildGroundedMovementComponents(self, model, rootPart)
+end
+
 local function buildController(self: EnemyFactory, model: Model, enemy: Enemy, definition: EnemyDefinition): EnemyController
 	local rootPart = model.PrimaryPart
 	assert(rootPart, `Enemy model {model.Name} has no PrimaryPart`)
 
-	local body = CollisionBody.new(model, rootPart)
-	local collisionQuery = CollisionQueryFacade.new(self.World, model, body, CollisionTolerances.Default)
-	local physicsResolver = EnemyPhysicsResolver.new(rootPart, MovementStats.new(), collisionQuery)
+	local physicsResolver, collisionQuery = buildMovementComponents(self, model, rootPart, definition.Movement)
 	local context = EnemyStateContext.new({
 		PhysicsResolver = physicsResolver,
 		CollisionQuery = collisionQuery,

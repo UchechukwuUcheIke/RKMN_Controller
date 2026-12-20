@@ -26,4 +26,15 @@ describe("EnemyStateContext:Destroy", function()
 
 		expect(collisionQueryDestroyed).toBe(true)
 	end)
+
+	it("has nothing to release for an enemy without a collision query", function()
+		local context = EnemyStateContext.new({
+			PhysicsResolver = {},
+			PlayerPositions = {},
+		})
+
+		expect(function()
+			context:Destroy()
+		end).never.toThrow()
+	end)
 end)

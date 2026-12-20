@@ -13,6 +13,7 @@ local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
 local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
+local EnemyMovementType = require(CombatFolder.Enemy.EnemyMovementType)
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local Team = require(CombatFolder.Data.Team)
@@ -61,6 +62,7 @@ beforeEach(function()
 		Type = ENEMY_TYPE,
 		MaxHealth = MAX_HEALTH,
 		ContactDamage = 1,
+		Movement = EnemyMovementType.Grounded,
 	})
 	hurtboxes = HurtboxRegistry.new()
 	enemyRegistry = EnemyRegistry.new()
@@ -133,8 +135,27 @@ describe("EnemyFactory:BuildEnemy", function()
 		expect(runningControllers[1].StateMachine.CurrentStateId).toBe(IDLE)
 	end)
 
+	it("gives a grounded enemy a collision query", function()
+		factory:BuildEnemy(makeModel(), definition)
+
+		expect(runningControllers[1].CollisionQuery).never.toBeNil()
+	end)
+
+	it("gives a flying enemy no collision query", function()
+		local flyingDefinition = EnemyDefinition.new({
+			Type = ENEMY_TYPE,
+			MaxHealth = MAX_HEALTH,
+			ContactDamage = 1,
+			Movement = EnemyMovementType.Flying,
+		})
+
+		factory:BuildEnemy(makeModel(), flyingDefinition)
+
+		expect(runningControllers[1].CollisionQuery).toBeNil()
+	end)
+
 	it("refuses an enemy type that has no state set", function()
-		local definitionWithoutStates = EnemyDefinition.new({ Type = TYPE_WITHOUT_STATES, MaxHealth = 1, ContactDamage = 1 })
+		local definitionWithoutStates = EnemyDefinition.new({ Type = TYPE_WITHOUT_STATES, MaxHealth = 1, ContactDamage = 1, Movement = EnemyMovementType.Grounded })
 
 		expect(function()
 			factory:BuildEnemy(makeModel(), definitionWithoutStates)

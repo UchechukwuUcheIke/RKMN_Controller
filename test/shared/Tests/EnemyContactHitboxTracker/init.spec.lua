@@ -12,6 +12,7 @@ local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local EnemyContactHitboxTracker = require(CombatFolder.EnemyContactHitboxTracker)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
+local EnemyMovementType = require(CombatFolder.Enemy.EnemyMovementType)
 local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local HitboxRegistry = require(CombatFolder.Hitbox.HitboxRegistry)
 
@@ -37,7 +38,7 @@ describe("EnemyContactHitboxTracker", function()
 		model:SetAttribute(EnemyMarkers.TypeAttribute, ENEMY_TYPE)
 		registry = HitboxRegistry.new()
 		local definitions = EnemyDefinitionRegistry.new({
-			EnemyDefinition.new({ Type = ENEMY_TYPE, MaxHealth = 1, ContactDamage = CONTACT_DAMAGE }),
+			EnemyDefinition.new({ Type = ENEMY_TYPE, MaxHealth = 1, ContactDamage = CONTACT_DAMAGE, Movement = EnemyMovementType.Grounded }),
 		})
 		tracker = EnemyContactHitboxTracker.new(registry, definitions)
 	end)

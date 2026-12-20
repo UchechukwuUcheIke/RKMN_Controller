@@ -1,10 +1,12 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
+local EnemyFlightPhysicsResolver = require(script.Parent.EnemyFlightPhysicsResolver)
 local EnemyPhysicsResolver = require(script.Parent.EnemyPhysicsResolver)
 local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
+type EnemyFlightPhysicsResolver = EnemyFlightPhysicsResolver.EnemyFlightPhysicsResolver
 type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
 type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
 
@@ -12,14 +14,14 @@ local EnemyStateContext = {}
 EnemyStateContext.__index = EnemyStateContext
 
 export type EnemyStateContextDependencies = {
-	PhysicsResolver: EnemyPhysicsResolver,
-	CollisionQuery: CollisionQueryFacade,
+	PhysicsResolver: EnemyPhysicsResolver | EnemyFlightPhysicsResolver,
+	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
 }
 
 type EnemyStateContextData = {
-	PhysicsResolver: EnemyPhysicsResolver,
-	CollisionQuery: CollisionQueryFacade,
+	PhysicsResolver: EnemyPhysicsResolver | EnemyFlightPhysicsResolver,
+	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
 	PreviousStateId: string?,
 }
@@ -43,7 +45,9 @@ function EnemyStateContext.new(dependencies: EnemyStateContextDependencies): Ene
 end
 
 function EnemyStateContext.Destroy(self: EnemyStateContext): ()
-	self.CollisionQuery:Destroy()
+	if self.CollisionQuery then
+		self.CollisionQuery:Destroy()
+	end
 end
 
 return EnemyStateContext

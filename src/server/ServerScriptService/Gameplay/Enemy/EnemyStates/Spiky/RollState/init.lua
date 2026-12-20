@@ -4,10 +4,12 @@ local BaseState = require(ReplicatedStorage.Core.BaseState)
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
 local StateTypes = require(ReplicatedStorage.Core.StateTypes)
+local EnemyPhysicsResolver = require(script.Parent.Parent.Parent.EnemyPhysicsResolver)
 local EnemyStateContext = require(script.Parent.Parent.Parent.EnemyStateContext)
 
 type BaseState = BaseState.BaseState
 type Direction = Direction.Direction
+type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
 type EnemyStateContext = EnemyStateContext.EnemyStateContext
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type StateMachine = StateTypes.StateMachine
@@ -42,7 +44,8 @@ local function directionTowardNearestPlayer(context: EnemyStateContext): Directi
 	return Direction.Left
 end
 
-local function hitWallLastFrame(collisionQuery: CollisionQueryFacade): boolean
+local function hitWallLastFrame(collisionQuery: CollisionQueryFacade?): boolean
+	assert(collisionQuery, "A grounded enemy always has a collision query")
 	local lastSweep = collisionQuery:GetLastSweepResolution()
 	return lastSweep ~= nil and lastSweep.SurfaceHits.HitWall
 end
@@ -58,12 +61,13 @@ end
 
 function RollState.OnEnter(self: RollState, stateMachine: StateMachine): ()
 	local context = stateMachine.Context :: EnemyStateContext
-	context.PhysicsResolver:MoveInDirection(directionTowardNearestPlayer(context), self._speed)
+	local physicsResolver = context.PhysicsResolver :: EnemyPhysicsResolver
+	physicsResolver:MoveInDirection(directionTowardNearestPlayer(context), self._speed)
 end
 
 function RollState.OnStep(self: RollState, stateMachine: StateMachine, _deltaTime: number): ()
 	local context = stateMachine.Context :: EnemyStateContext
-	local physicsResolver = context.PhysicsResolver
+	local physicsResolver = context.PhysicsResolver :: EnemyPhysicsResolver
 	local collisionQuery = context.CollisionQuery
 	local facingDirection = physicsResolver:GetFacingDirection()
 	local direction = if hitWallLastFrame(collisionQuery) then getOppositeOfDirection(facingDirection) else facingDirection

@@ -9,6 +9,7 @@ local expect = JestGlobals.expect
 local EnemyFolder = ReplicatedStorage.Gameplay.Combat.Enemy
 local EnemyDefinition = require(EnemyFolder.EnemyDefinition)
 local EnemyDefinitionRegistry = require(EnemyFolder.EnemyDefinitionRegistry)
+local EnemyMovementType = require(EnemyFolder.EnemyMovementType)
 local EnemyTypeIDs = require(EnemyFolder.EnemyTypeIDs)
 local StandardEnemyDefinitions = require(EnemyFolder.StandardEnemyDefinitions)
 
@@ -17,7 +18,7 @@ const SECOND_TYPE = "Second"
 const UNKNOWN_TYPE = "Unknown"
 
 local function definitionOf(enemyType)
-	return EnemyDefinition.new({ Type = enemyType, MaxHealth = 1, ContactDamage = 1 })
+	return EnemyDefinition.new({ Type = enemyType, MaxHealth = 1, ContactDamage = 1, Movement = EnemyMovementType.Grounded })
 end
 
 describe("EnemyDefinitionRegistry:GetDefinitionForType", function()
