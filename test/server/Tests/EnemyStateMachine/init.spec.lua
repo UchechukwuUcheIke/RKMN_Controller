@@ -38,7 +38,11 @@ end
 
 beforeEach(function()
 	log = {}
-	context = {}
+	context = {
+		Destroy = function()
+			table.insert(log, "contextDestroyed")
+		end,
+	}
 end)
 
 describe("EnemyStateMachine.new", function()
@@ -110,5 +114,24 @@ describe("EnemyStateMachine:Update", function()
 		machine:Update(STEP)
 
 		expect(log).toEqual({ "First:enter", `First:step:{STEP}` })
+	end)
+end)
+
+describe("EnemyStateMachine:Destroy", function()
+	it("destroys its context", function()
+		local machine = makeMachine()
+
+		machine:Destroy()
+
+		expect(log).toEqual({ "First:enter", "contextDestroyed" })
+	end)
+
+	it("leaves the states it was given alone, since enemies of a type share them", function()
+		local sharedStates = table.freeze({ [FIRST] = makeState(FIRST) })
+		local machine = EnemyStateMachine.new(context, sharedStates, FIRST)
+
+		machine:Destroy()
+
+		expect(sharedStates[FIRST]).never.toBeNil()
 	end)
 end)

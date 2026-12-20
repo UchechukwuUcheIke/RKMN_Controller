@@ -49,7 +49,6 @@ end
 
 function EnemyController.Destroy(self: EnemyController): ()
 	self.StateMachine:Destroy()
-	self.CollisionQuery:Destroy()
 end
 
 return EnemyController

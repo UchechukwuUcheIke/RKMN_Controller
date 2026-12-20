@@ -42,4 +42,8 @@ function EnemyStateContext.new(dependencies: EnemyStateContextDependencies): Ene
 	return setmetatable(data, EnemyStateContext)
 end
 
+function EnemyStateContext.Destroy(self: EnemyStateContext): ()
+	self.CollisionQuery:Destroy()
+end
+
 return EnemyStateContext

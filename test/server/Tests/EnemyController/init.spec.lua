@@ -26,7 +26,7 @@ beforeEach(function()
 
 	controller = EnemyController.new({
 		Enemy = { MoveHurtboxToModel = record("hurtbox") },
-		CollisionQuery = { UpdateState = record("collision"), Destroy = record("collisionDestroyed") },
+		CollisionQuery = { UpdateState = record("collision") },
 		PhysicsResolver = { Resolve = record("resolve") },
 		StateMachine = { Update = record("states"), Destroy = record("statesDestroyed") },
 	})
@@ -41,9 +41,9 @@ describe("EnemyController:Update", function()
 end)
 
 describe("EnemyController:Destroy", function()
-	it("lets go of the state machine and the collision query", function()
+	it("destroys the state machine", function()
 		controller:Destroy()
 
-		expect(log).toEqual({ "statesDestroyed", "collisionDestroyed" })
+		expect(log).toEqual({ "statesDestroyed" })
 	end)
 end)
