@@ -41,6 +41,15 @@ function PlayerPositionStore.FindDistanceToNearestPlayer(self: PlayerPositionSto
 	return nearest
 end
 
+function PlayerPositionStore.ListPlayerPositions(self: PlayerPositionStore): { Vector3 }
+	local positions = {}
+	for _, position in self._positions do
+		table.insert(positions, position)
+	end
+
+	return positions
+end
+
 function PlayerPositionStore.ForgetPlayer(self: PlayerPositionStore, player: Player): ()
 	self._positions[player] = nil
 end

@@ -11,6 +11,7 @@ local afterEach = JestGlobals.afterEach
 
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
+local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
@@ -55,25 +56,29 @@ beforeEach(function()
 			table.remove(runningControllers, table.find(runningControllers, controller))
 		end,
 	}
+	definition = EnemyDefinition.new({
+		Type = ENEMY_TYPE,
+		MaxHealth = MAX_HEALTH,
+		ContactDamage = 1,
+	})
 	hurtboxes = HurtboxRegistry.new()
 	enemyRegistry = EnemyRegistry.new()
 	factory = EnemyFactory.new({
+		Definitions = EnemyDefinitionRegistry.new({ definition }),
 		HurtboxRegistry = hurtboxes,
 		IdMint = EnemyIdMint.new(FIRST_ID),
 		Registry = enemyRegistry,
 		Simulation = simulation,
 		World = workspace,
 	})
-	definition = EnemyDefinition.new({
-		Type = ENEMY_TYPE,
-		MaxHealth = MAX_HEALTH,
-		ContactDamage = 1,
-	})
 end)
 
 afterEach(function()
 	for _, model in models do
 		model:Destroy()
+	end
+	for _, enemy in enemyRegistry:Snapshot() do
+		enemy:Destroy()
 	end
 end)
 
@@ -140,6 +145,29 @@ describe("EnemyFactory:BuildEnemy", function()
 
 		expect(function()
 			factory:BuildEnemy(model, definition)
+		end).toThrow()
+	end)
+end)
+
+describe("EnemyFactory:BuildEnemyAt", function()
+	it("builds an enemy of the requested type", function()
+		local enemy = factory:BuildEnemyAt(ENEMY_TYPE, POSITION)
+
+		expect(enemy.Type).toBe(ENEMY_TYPE)
+		expect(enemy.Health.Max).toBe(MAX_HEALTH)
+		expect(enemyRegistry:FindById(enemy.Id)).toBe(enemy)
+	end)
+
+	it("places the enemy's model at the position, in the world", function()
+		local enemy = factory:BuildEnemyAt(ENEMY_TYPE, POSITION)
+
+		expect(enemy:GetPosition()).toBe(POSITION)
+		expect(workspace:FindFirstChild(ENEMY_TYPE)).never.toBeNil()
+	end)
+
+	it("refuses an enemy type with no definition", function()
+		expect(function()
+			factory:BuildEnemyAt(TYPE_WITHOUT_STATES, POSITION)
 		end).toThrow()
 	end)
 end)

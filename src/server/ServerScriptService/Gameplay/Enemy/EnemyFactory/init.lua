@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local EnemyDefinition = require(CombatFolder.Enemy.EnemyDefinition)
+local EnemyDefinitionRegistry = require(CombatFolder.Enemy.EnemyDefinitionRegistry)
 local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
@@ -25,6 +26,7 @@ local EnemyRegistry = require(script.Parent.EnemyRegistry)
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyController = EnemyController.EnemyController
 type EnemyDefinition = EnemyDefinition.EnemyDefinition
+type EnemyDefinitionRegistry = EnemyDefinitionRegistry.EnemyDefinitionRegistry
 type EnemySimulation = EnemySimulation.EnemySimulation
 type EnemyStateSet = EnemyStateSet.EnemyStateSet
 type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
@@ -36,7 +38,10 @@ type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 local EnemyFactory = {}
 EnemyFactory.__index = EnemyFactory
 
+local STAND_IN_SIZE = Vector3.new(4, 4, 4)
+
 export type EnemyFactoryDependencies = {
+	Definitions: EnemyDefinitionRegistry,
 	HurtboxRegistry: HurtboxRegistry,
 	IdMint: EnemyIdMint,
 	Registry: EnemyRegistry,
@@ -55,6 +60,7 @@ export type EnemyFactory = typeof(setmetatable(
 
 function EnemyFactory.new(dependencies: EnemyFactoryDependencies): EnemyFactory
 	local data: EnemyFactoryData = {
+		Definitions = dependencies.Definitions,
 		HurtboxRegistry = dependencies.HurtboxRegistry,
 		IdMint = dependencies.IdMint,
 		Registry = dependencies.Registry,
@@ -105,6 +111,24 @@ local function buildController(self: EnemyFactory, model: Model, enemy: Enemy, d
 	})
 end
 
+local function makeStandInModel(enemyType: EnemyTypeID): Model
+	local rootPart = Instance.new("Part")
+	rootPart.Name = "Root"
+	rootPart.Size = STAND_IN_SIZE
+
+	local model = Instance.new("Model")
+	model.Name = enemyType
+	rootPart.Parent = model
+	model.PrimaryPart = rootPart
+
+	return model
+end
+
+local function getEnemyModel(enemyType: EnemyTypeID): Model
+	--TODO: Replace with code for actually getting enemy model from ServerStorage
+	return makeStandInModel(enemyType)
+end
+
 function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: EnemyDefinition): Enemy
 	makeIntangible(model)
 
@@ -123,6 +147,15 @@ function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: E
 	self.Simulation:Register(buildController(self, model, enemy, definition))
 
 	return enemy
+end
+
+function EnemyFactory.BuildEnemyAt(self: EnemyFactory, enemyType: EnemyTypeID, position: Vector3): Enemy
+	local definition = self.Definitions:GetDefinitionForType(enemyType)
+	local model = getEnemyModel(enemyType)
+	model:MoveTo(position)
+	model.Parent = self.World
+
+	return self:BuildEnemy(model, definition)
 end
 
 return EnemyFactory

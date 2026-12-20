@@ -32,7 +32,7 @@ end
 beforeEach(function()
 	nextPlayer = 0
 	positions = PlayerPositionStore.new()
-	policy = EnemyDespawnPolicy.new({ PlayerPositions = positions, DespawnRange = DESPAWN_RANGE })
+	policy = EnemyDespawnPolicy.new(positions, DESPAWN_RANGE)
 	enemy = {
 		GetPosition = function()
 			return ENEMY_POSITION

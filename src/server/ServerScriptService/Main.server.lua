@@ -40,14 +40,12 @@ local playerPositions = PlayerPositionStore.new()
 local enemyRegistry = EnemyRegistry.new()
 local enemySimulation = EnemySimulation.new()
 local enemyDespawner = EnemyDespawner.new({
-	EnemyDespawnPolicy = EnemyDespawnPolicy.new({
-		PlayerPositions = playerPositions,
-		DespawnRange = ENEMY_DESPAWN_RANGE,
-	}),
+	EnemyDespawnPolicy = EnemyDespawnPolicy.new(playerPositions, ENEMY_DESPAWN_RANGE),
 	EnemyRegistry = enemyRegistry,
 	EnemySimulation = enemySimulation,
 })
 local enemyFactory = EnemyFactory.new({
+	Definitions = StandardEnemyDefinitions,
 	HurtboxRegistry = HurtboxRegistry.new(),
 	IdMint = EnemyIdMint.new(FIRST_ENEMY_ID),
 	Registry = enemyRegistry,
