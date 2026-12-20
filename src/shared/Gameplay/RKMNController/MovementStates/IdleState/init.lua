@@ -1,7 +1,7 @@
 local RKMNControllerFolder = script.Parent.Parent
-local BaseState = require(RKMNControllerFolder.BaseState)
+local BaseState = require(game:GetService("ReplicatedStorage").Core.BaseState)
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
-local StateMachine = require(RKMNControllerFolder.StateMachine)
+local StateMachine = require(game:GetService("ReplicatedStorage").Core.StateMachine)
 local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 local GroundedBehavior = require(script.Parent.GroundedBehavior)
 

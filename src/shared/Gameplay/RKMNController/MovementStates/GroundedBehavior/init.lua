@@ -1,6 +1,6 @@
 local RKMNControllerFolder = script.Parent.Parent
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
-local StateMachine = require(RKMNControllerFolder.StateMachine)
+local StateMachine = require(game:GetService("ReplicatedStorage").Core.StateMachine)
 local StateMachineContext = require(RKMNControllerFolder.StateMachineContext)
 local MovementConfig = require(RKMNControllerFolder.MovementConfig)
 

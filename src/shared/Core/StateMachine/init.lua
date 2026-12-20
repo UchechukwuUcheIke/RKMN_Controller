@@ -2,7 +2,7 @@
 local ParentDirectory = script.Parent
 local BaseState = require(ParentDirectory.BaseState)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Types = require(ParentDirectory.Types)
+local StateTypes = require(ParentDirectory.StateTypes)
 local Signal = require(ReplicatedStorage:WaitForChild("DevPackages"):WaitForChild("goodsignal"))
 
 local StateMachine = {}
@@ -11,7 +11,7 @@ StateMachine.__index = StateMachine
 type BaseState = BaseState.BaseState
 type Signal = typeof(Signal)
 
-export type StateMachine = Types.StateMachine
+export type StateMachine = StateTypes.StateMachine
 
 function StateMachine.new(context: any): StateMachine
 	assert(context)
@@ -63,7 +63,7 @@ function StateMachine.ChangeState(self: StateMachine, newStateId: string)
 		return 
 	end
 	
-	local newState: Types.BaseState? = (self.States[newStateId] :: any) :: Types.BaseState?
+	local newState: StateTypes.BaseState? = (self.States[newStateId] :: any) :: StateTypes.BaseState?
 	local newStateExists = (newState ~= nil)
 	if not newStateExists then
 		error("State not found: " .. newStateId) 
@@ -72,7 +72,7 @@ function StateMachine.ChangeState(self: StateMachine, newStateId: string)
 	
 	local previousStateId = self.CurrentStateId
 	self:_exitCurrentState()
-	self:_enterNewState(newStateId, newState :: Types.BaseState)
+	self:_enterNewState(newStateId, newState :: StateTypes.BaseState)
 	self.OnStateChanged:Fire(newStateId, previousStateId)
 end
 

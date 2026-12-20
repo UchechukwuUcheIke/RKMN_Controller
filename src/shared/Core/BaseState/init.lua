@@ -1,13 +1,13 @@
 --!strict
 local ParentDirectory = script.Parent
-local Types = require(ParentDirectory:WaitForChild("Types"))
+local StateTypes = require(ParentDirectory:WaitForChild("StateTypes"))
 
 local BaseState = {}
 BaseState.__index = BaseState
 
-type StateMachine = Types.StateMachine
+type StateMachine = StateTypes.StateMachine
 
-export type BaseState = Types.BaseState
+export type BaseState = StateTypes.BaseState
 
 function BaseState.new(id: string): BaseState
 	local self = setmetatable({

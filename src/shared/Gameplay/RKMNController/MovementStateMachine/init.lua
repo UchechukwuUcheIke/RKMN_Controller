@@ -1,7 +1,7 @@
 --!strict
 local ParentDirectory = script.Parent
-local StateMachine = require(ParentDirectory.StateMachine)
-local BaseState = require(ParentDirectory.BaseState)
+local StateMachine = require(game:GetService("ReplicatedStorage").Core.StateMachine)
+local BaseState = require(game:GetService("ReplicatedStorage").Core.BaseState)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StateMachineContext = require(ParentDirectory.StateMachineContext)
 local Signal = require(ReplicatedStorage:WaitForChild("DevPackages"):WaitForChild("goodsignal"))

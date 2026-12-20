@@ -1,16 +1,16 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local BaseState = require(ReplicatedStorage.Gameplay.RKMNController.BaseState)
+local BaseState = require(ReplicatedStorage.Core.BaseState)
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local Types = require(ReplicatedStorage.Gameplay.RKMNController.Types)
+local StateTypes = require(ReplicatedStorage.Core.StateTypes)
 local EnemyStateContext = require(script.Parent.Parent.Parent.EnemyStateContext)
 
 type BaseState = BaseState.BaseState
 type Direction = Direction.Direction
 type EnemyStateContext = EnemyStateContext.EnemyStateContext
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
-type StateMachine = Types.StateMachine
+type StateMachine = StateTypes.StateMachine
 
 local RollState = {}
 RollState.__index = RollState

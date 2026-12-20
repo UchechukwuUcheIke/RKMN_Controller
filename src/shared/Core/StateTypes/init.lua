@@ -1,5 +1,5 @@
 --!strict
-local Types = {}
+local StateTypes = {}
 
 export type BaseState = typeof(setmetatable(
 	{} :: {
@@ -38,4 +38,4 @@ export type StateMachine = {
 
 
 
-return Types
+return StateTypes

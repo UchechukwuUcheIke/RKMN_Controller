@@ -11,8 +11,8 @@ local jest = JestGlobals.jest
 
 local MockUtils = require(script.Parent.Parent.Parent.TestUtils.MockUtils)
 local StateMachineContext = require(RKMNControllerFolder.StateMachineContext)
-local StateMachine = require(RKMNControllerFolder.StateMachine)
-local BaseState = require(RKMNControllerFolder.BaseState)
+local StateMachine = require(ReplicatedStorage.Core.StateMachine)
+local BaseState = require(ReplicatedStorage.Core.BaseState)
 
 local createMockClass = MockUtils.createMockClass
 

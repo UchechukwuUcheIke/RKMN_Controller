@@ -1,8 +1,7 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
-local BaseState = require(RKMNControllerFolder.BaseState)
-local StateMachine = require(RKMNControllerFolder.StateMachine)
+local BaseState = require(ReplicatedStorage.Core.BaseState)
+local StateMachine = require(ReplicatedStorage.Core.StateMachine)
 
 type BaseState = BaseState.BaseState
 type StateMachine = StateMachine.StateMachine
