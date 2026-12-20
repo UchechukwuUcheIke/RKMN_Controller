@@ -17,7 +17,7 @@ local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local Enemy = require(script.Parent.Enemy)
 local EnemyController = require(EnemyFolder.EnemyController)
 local EnemyFlightPhysicsResolver = require(EnemyFolder.EnemyFlightPhysicsResolver)
-local EnemyPhysicsResolver = require(EnemyFolder.EnemyPhysicsResolver)
+local EnemyGroundedPhysicsResolver = require(EnemyFolder.EnemyGroundedPhysicsResolver)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
 local EnemyStateContext = require(EnemyFolder.EnemyStateContext)
 local EnemyStateMachine = require(EnemyFolder.EnemyStateMachine)
@@ -32,7 +32,7 @@ type EnemyDefinition = EnemyDefinition.EnemyDefinition
 type EnemyDefinitionRegistry = EnemyDefinitionRegistry.EnemyDefinitionRegistry
 type EnemyFlightPhysicsResolver = EnemyFlightPhysicsResolver.EnemyFlightPhysicsResolver
 type EnemyMovementType = EnemyMovementType.EnemyMovementType
-type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
+type EnemyGroundedPhysicsResolver = EnemyGroundedPhysicsResolver.EnemyGroundedPhysicsResolver
 type EnemySimulation = EnemySimulation.EnemySimulation
 type EnemyStateSet = EnemyStateSet.EnemyStateSet
 type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
@@ -106,11 +106,11 @@ local function buildGroundedMovementComponents(
 	self: EnemyFactory,
 	model: Model,
 	rootPart: BasePart
-): (EnemyPhysicsResolver, CollisionQueryFacade?)
+): (EnemyGroundedPhysicsResolver, CollisionQueryFacade?)
 	local body = CollisionBody.new(model, rootPart)
 	local collisionQuery = CollisionQueryFacade.new(self.World, model, body, CollisionTolerances.Default)
 
-	return EnemyPhysicsResolver.new(rootPart, MovementStats.new(), collisionQuery), collisionQuery
+	return EnemyGroundedPhysicsResolver.new(rootPart, MovementStats.new(), collisionQuery), collisionQuery
 end
 
 local function buildFlyingMovementComponents(rootPart: BasePart): (EnemyFlightPhysicsResolver, CollisionQueryFacade?)
@@ -122,7 +122,7 @@ local function buildMovementComponents(
 	model: Model,
 	rootPart: BasePart,
 	movement: EnemyMovementType
-): (EnemyPhysicsResolver | EnemyFlightPhysicsResolver, CollisionQueryFacade?)
+): (EnemyGroundedPhysicsResolver | EnemyFlightPhysicsResolver, CollisionQueryFacade?)
 	if movement == EnemyMovementType.Flying then
 		return buildFlyingMovementComponents(rootPart)
 	end

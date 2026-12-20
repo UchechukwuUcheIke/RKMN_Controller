@@ -3,12 +3,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
 local Enemy = require(script.Parent.Enemy)
 local EnemyFlightPhysicsResolver = require(script.Parent.EnemyFlightPhysicsResolver)
-local EnemyPhysicsResolver = require(script.Parent.EnemyPhysicsResolver)
+local EnemyGroundedPhysicsResolver = require(script.Parent.EnemyGroundedPhysicsResolver)
 local EnemyStateMachine = require(script.Parent.EnemyStateMachine)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyFlightPhysicsResolver = EnemyFlightPhysicsResolver.EnemyFlightPhysicsResolver
-type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
+type EnemyGroundedPhysicsResolver = EnemyGroundedPhysicsResolver.EnemyGroundedPhysicsResolver
 type EnemyStateMachine = EnemyStateMachine.EnemyStateMachine
 type Enemy = Enemy.Enemy
 
@@ -18,7 +18,7 @@ EnemyController.__index = EnemyController
 export type EnemyControllerDependencies = {
 	Enemy: Enemy,
 	CollisionQuery: CollisionQueryFacade?,
-	PhysicsResolver: EnemyPhysicsResolver | EnemyFlightPhysicsResolver,
+	PhysicsResolver: EnemyGroundedPhysicsResolver | EnemyFlightPhysicsResolver,
 	StateMachine: EnemyStateMachine,
 }
 

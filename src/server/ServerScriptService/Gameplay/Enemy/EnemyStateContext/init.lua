@@ -2,25 +2,25 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
 local EnemyFlightPhysicsResolver = require(script.Parent.EnemyFlightPhysicsResolver)
-local EnemyPhysicsResolver = require(script.Parent.EnemyPhysicsResolver)
+local EnemyGroundedPhysicsResolver = require(script.Parent.EnemyGroundedPhysicsResolver)
 local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyFlightPhysicsResolver = EnemyFlightPhysicsResolver.EnemyFlightPhysicsResolver
-type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
+type EnemyGroundedPhysicsResolver = EnemyGroundedPhysicsResolver.EnemyGroundedPhysicsResolver
 type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
 
 local EnemyStateContext = {}
 EnemyStateContext.__index = EnemyStateContext
 
 export type EnemyStateContextDependencies = {
-	PhysicsResolver: EnemyPhysicsResolver | EnemyFlightPhysicsResolver,
+	PhysicsResolver: EnemyGroundedPhysicsResolver | EnemyFlightPhysicsResolver,
 	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
 }
 
 type EnemyStateContextData = {
-	PhysicsResolver: EnemyPhysicsResolver | EnemyFlightPhysicsResolver,
+	PhysicsResolver: EnemyGroundedPhysicsResolver | EnemyFlightPhysicsResolver,
 	CollisionQuery: CollisionQueryFacade?,
 	PlayerPositions: PlayerPositionStore,
 	PreviousStateId: string?,
