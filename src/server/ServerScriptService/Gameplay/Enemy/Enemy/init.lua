@@ -23,10 +23,10 @@ type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type Signal = typeof(Signal.new())
 type Team = Team.Team
 
-local Entity = {}
-Entity.__index = Entity
+local Enemy = {}
+Enemy.__index = Enemy
 
-export type EntityConfig = {
+export type EnemyConfig = {
 	Id: number,
 	Team: Team,
 	Type: EnemyTypeID,
@@ -35,7 +35,7 @@ export type EntityConfig = {
 	HurtboxRegistry: HurtboxRegistry,
 }
 
-type EntityData = {
+type EnemyData = {
 	Id: number,
 	Team: Team,
 	Type: EnemyTypeID,
@@ -48,25 +48,25 @@ type EntityData = {
 	_hurtboxRegistry: HurtboxRegistry,
 }
 
-type EntityPrototype = typeof(Entity)
+type EnemyPrototype = typeof(Enemy)
 
-export type Entity = typeof(setmetatable(
-	{} :: EntityData,
-	{} :: EntityPrototype
+export type Enemy = typeof(setmetatable(
+	{} :: EnemyData,
+	{} :: EnemyPrototype
 ))
 
-function Entity.new(config: EntityConfig): Entity
-	local entity: Entity
+function Enemy.new(config: EnemyConfig): Enemy
+	local enemy: Enemy
 
 	local modelHurtbox = ModelHurtbox.new(config.Model, {
 		OwnerId = config.Id,
 		Team = config.Team,
 		Receive = function(damage: DamagePayload): HitResult
-			return entity:_receiveDamage(damage)
+			return enemy:_receiveDamage(damage)
 		end,
 	})
 
-	local data: EntityData = {
+	local data: EnemyData = {
 		Id = config.Id,
 		Team = config.Team,
 		Type = config.Type,
@@ -79,20 +79,20 @@ function Entity.new(config: EntityConfig): Entity
 		_hurtboxRegistry = config.HurtboxRegistry,
 	}
 
-	entity = setmetatable(data, Entity)
+	enemy = setmetatable(data, Enemy)
 	config.HurtboxRegistry:Register(modelHurtbox.Hurtbox)
-	return entity
+	return enemy
 end
 
-function Entity.MoveHurtboxToModel(self: Entity): ()
+function Enemy.MoveHurtboxToModel(self: Enemy): ()
 	self._modelHurtbox:Update()
 end
 
-function Entity.GetPosition(self: Entity): Vector3
+function Enemy.GetPosition(self: Enemy): Vector3
 	return self._model:GetPivot().Position
 end
 
-function Entity.GetLivingHurtbox(self: Entity): Hurtbox?
+function Enemy.GetLivingHurtbox(self: Enemy): Hurtbox?
 	if self.Health:IsDepleted() then
 		return nil
 	end
@@ -100,7 +100,7 @@ function Entity.GetLivingHurtbox(self: Entity): Hurtbox?
 	return self._hurtbox
 end
 
-function Entity._receiveDamage(self: Entity, damage: DamagePayload): HitResult
+function Enemy._receiveDamage(self: Enemy, damage: DamagePayload): HitResult
 	if self.Health:IsDepleted() then
 		return HitResult.Ignored :: HitResult
 	end
@@ -115,9 +115,9 @@ function Entity._receiveDamage(self: Entity, damage: DamagePayload): HitResult
 	return HitResult.Killed :: HitResult
 end
 
-function Entity.Destroy(self: Entity): ()
+function Enemy.Destroy(self: Enemy): ()
 	self._hurtboxRegistry:Unregister(self._hurtbox)
 	self._model:Destroy()
 end
 
-return Entity
+return Enemy

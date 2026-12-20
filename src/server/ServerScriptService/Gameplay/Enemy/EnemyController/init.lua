@@ -1,20 +1,20 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollisionQueryFacade = require(ReplicatedStorage.Gameplay.RKMNController.CollisionQuery.CollisionQueryFacade)
-local Entity = require(script.Parent.Parent.Entity.Entity)
+local Enemy = require(script.Parent.Enemy)
 local EnemyPhysicsResolver = require(script.Parent.EnemyPhysicsResolver)
 local EnemyStateMachine = require(script.Parent.EnemyStateMachine)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyPhysicsResolver = EnemyPhysicsResolver.EnemyPhysicsResolver
 type EnemyStateMachine = EnemyStateMachine.EnemyStateMachine
-type Entity = Entity.Entity
+type Enemy = Enemy.Enemy
 
 local EnemyController = {}
 EnemyController.__index = EnemyController
 
 export type EnemyControllerDependencies = {
-	Entity: Entity,
+	Enemy: Enemy,
 	CollisionQuery: CollisionQueryFacade,
 	PhysicsResolver: EnemyPhysicsResolver,
 	StateMachine: EnemyStateMachine,
@@ -31,7 +31,7 @@ export type EnemyController = typeof(setmetatable(
 
 function EnemyController.new(dependencies: EnemyControllerDependencies): EnemyController
 	local data: EnemyControllerData = {
-		Entity = dependencies.Entity,
+		Enemy = dependencies.Enemy,
 		CollisionQuery = dependencies.CollisionQuery,
 		PhysicsResolver = dependencies.PhysicsResolver,
 		StateMachine = dependencies.StateMachine,
@@ -44,7 +44,7 @@ function EnemyController.Update(self: EnemyController, dt: number): ()
 	self.CollisionQuery:UpdateState()
 	self.StateMachine:Update(dt)
 	self.PhysicsResolver:Resolve(dt)
-	self.Entity:MoveHurtboxToModel()
+	self.Enemy:MoveHurtboxToModel()
 end
 
 function EnemyController.Destroy(self: EnemyController): ()

@@ -1,9 +1,9 @@
 --!strict
 local EnemyController = require(script.Parent.EnemyController)
-local Entity = require(script.Parent.Parent.Entity.Entity)
+local Enemy = require(script.Parent.Enemy)
 
 type EnemyController = EnemyController.EnemyController
-type Entity = Entity.Entity
+type Enemy = Enemy.Enemy
 
 local EnemySimulation = {}
 EnemySimulation.__index = EnemySimulation
@@ -39,9 +39,9 @@ function EnemySimulation.Unregister(self: EnemySimulation, controller: EnemyCont
 	end
 end
 
-function EnemySimulation.FindControllerFor(self: EnemySimulation, entity: Entity): EnemyController?
+function EnemySimulation.FindControllerFor(self: EnemySimulation, enemy: Enemy): EnemyController?
 	for _, controller in self._controllers do
-		if controller.Entity == entity then
+		if controller.Enemy == enemy then
 			return controller
 		end
 	end

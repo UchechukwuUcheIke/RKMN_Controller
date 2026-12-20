@@ -25,7 +25,7 @@ beforeEach(function()
 	end
 
 	controller = EnemyController.new({
-		Entity = { MoveHurtboxToModel = record("hurtbox") },
+		Enemy = { MoveHurtboxToModel = record("hurtbox") },
 		CollisionQuery = { UpdateState = record("collision"), Destroy = record("collisionDestroyed") },
 		PhysicsResolver = { Resolve = record("resolve") },
 		StateMachine = { Update = record("states"), Destroy = record("statesDestroyed") },

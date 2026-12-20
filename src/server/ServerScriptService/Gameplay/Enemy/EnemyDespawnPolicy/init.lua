@@ -1,8 +1,8 @@
 --!strict
-local Entity = require(script.Parent.Parent.Entity.Entity)
+local Enemy = require(script.Parent.Enemy)
 local PlayerPositionStore = require(script.Parent.Parent.Player.PlayerPositionStore)
 
-type Entity = Entity.Entity
+type Enemy = Enemy.Enemy
 type PlayerPositionStore = PlayerPositionStore.PlayerPositionStore
 
 local EnemyDespawnPolicy = {}
@@ -29,9 +29,9 @@ function EnemyDespawnPolicy.new(playerPositionStore: PlayerPositionStore, despaw
 	return setmetatable(data, EnemyDespawnPolicy)
 end
 
-function EnemyDespawnPolicy.ShouldDespawn(self: EnemyDespawnPolicy, entity: Entity): boolean
-	local entityPosition: Vector3 = entity:GetPosition()
-	local distance: number? = self.PlayerPositions:FindDistanceToNearestPlayer(entityPosition)
+function EnemyDespawnPolicy.ShouldDespawn(self: EnemyDespawnPolicy, enemy: Enemy): boolean
+	local enemyPosition: Vector3 = enemy:GetPosition()
+	local distance: number? = self.PlayerPositions:FindDistanceToNearestPlayer(enemyPosition)
 	local isDistanceWithinDespawnRange: boolean = distance ~= nil and distance > self.DespawnRange
 	return isDistanceWithinDespawnRange
 end

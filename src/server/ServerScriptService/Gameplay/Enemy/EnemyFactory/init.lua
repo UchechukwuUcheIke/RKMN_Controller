@@ -10,17 +10,17 @@ local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 local MovementStats = require(RKMNControllerFolder.MovementStats)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local Team = require(CombatFolder.Data.Team)
-local EnemyFolder = script.Parent.Parent.Enemy
+local EnemyFolder = script.Parent
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
-local Entity = require(script.Parent.Entity)
+local Enemy = require(script.Parent.Enemy)
 local EnemyController = require(EnemyFolder.EnemyController)
 local EnemyPhysicsResolver = require(EnemyFolder.EnemyPhysicsResolver)
 local EnemySimulation = require(EnemyFolder.EnemySimulation)
 local EnemyStateContext = require(EnemyFolder.EnemyStateContext)
 local EnemyStateMachine = require(EnemyFolder.EnemyStateMachine)
 local EnemyStateSet = require(EnemyFolder.EnemyStateSet)
-local EntityIdMint = require(script.Parent.EntityIdMint)
-local EntityRegistry = require(script.Parent.EntityRegistry)
+local EnemyIdMint = require(script.Parent.EnemyIdMint)
+local EnemyRegistry = require(script.Parent.EnemyRegistry)
 
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type EnemyController = EnemyController.EnemyController
@@ -28,9 +28,9 @@ type EnemyDefinition = EnemyDefinition.EnemyDefinition
 type EnemySimulation = EnemySimulation.EnemySimulation
 type EnemyStateSet = EnemyStateSet.EnemyStateSet
 type EnemyTypeID = EnemyTypeIDs.EnemyTypeID
-type Entity = Entity.Entity
-type EntityIdMint = EntityIdMint.EntityIdMint
-type EntityRegistry = EntityRegistry.EntityRegistry
+type Enemy = Enemy.Enemy
+type EnemyIdMint = EnemyIdMint.EnemyIdMint
+type EnemyRegistry = EnemyRegistry.EnemyRegistry
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 
 local EnemyFactory = {}
@@ -38,8 +38,8 @@ EnemyFactory.__index = EnemyFactory
 
 export type EnemyFactoryDependencies = {
 	HurtboxRegistry: HurtboxRegistry,
-	IdMint: EntityIdMint,
-	Registry: EntityRegistry,
+	IdMint: EnemyIdMint,
+	Registry: EnemyRegistry,
 	Simulation: EnemySimulation,
 	World: WorldRoot,
 }
@@ -75,9 +75,9 @@ local function makeIntangible(model: Model): ()
 	end
 end
 
-local function markForClients(model: Model, entity: Entity): ()
-	model:SetAttribute(EnemyMarkers.IdAttribute, entity.Id)
-	model:SetAttribute(EnemyMarkers.TypeAttribute, entity.Type)
+local function markForClients(model: Model, enemy: Enemy): ()
+	model:SetAttribute(EnemyMarkers.IdAttribute, enemy.Id)
+	model:SetAttribute(EnemyMarkers.TypeAttribute, enemy.Type)
 	model:AddTag(EnemyMarkers.Tag)
 end
 
@@ -87,7 +87,7 @@ local function findStateSet(enemyType: EnemyTypeID): EnemyStateSet
 	return require(stateSetModule :: ModuleScript) :: EnemyStateSet
 end
 
-local function buildController(self: EnemyFactory, model: Model, entity: Entity, definition: EnemyDefinition): EnemyController
+local function buildController(self: EnemyFactory, model: Model, enemy: Enemy, definition: EnemyDefinition): EnemyController
 	local rootPart = model.PrimaryPart
 	assert(rootPart, `Enemy model {model.Name} has no PrimaryPart`)
 
@@ -98,17 +98,17 @@ local function buildController(self: EnemyFactory, model: Model, entity: Entity,
 	local stateSet = findStateSet(definition.Type)
 
 	return EnemyController.new({
-		Entity = entity,
+		Enemy = enemy,
 		CollisionQuery = collisionQuery,
 		PhysicsResolver = physicsResolver,
 		StateMachine = EnemyStateMachine.new(context, stateSet.States, stateSet.InitialStateId),
 	})
 end
 
-function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: EnemyDefinition): Entity
+function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: EnemyDefinition): Enemy
 	makeIntangible(model)
 
-	local entity = Entity.new({
+	local enemy = Enemy.new({
 		Id = self.IdMint:MintId(),
 		Team = Team.Enemy :: Team.Team,
 		Type = definition.Type,
@@ -117,12 +117,12 @@ function EnemyFactory.BuildEnemy(self: EnemyFactory, model: Model, definition: E
 		HurtboxRegistry = self.HurtboxRegistry,
 	})
 
-	markForClients(model, entity)
-	self.Registry:Register(entity)
+	markForClients(model, enemy)
+	self.Registry:Register(enemy)
 
-	self.Simulation:Register(buildController(self, model, entity, definition))
+	self.Simulation:Register(buildController(self, model, enemy, definition))
 
-	return entity
+	return enemy
 end
 
 return EnemyFactory

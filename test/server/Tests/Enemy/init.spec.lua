@@ -12,12 +12,12 @@ local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
 local DamagePayload = require(ReplicatedStorage.Gameplay.Combat.Data.DamagePayload)
 local DamageTemplate = require(ReplicatedStorage.Gameplay.Combat.Data.DamageTemplate)
 local Direction = require(ReplicatedStorage.Core.Data.Direction)
-local Entity = require(ServerScriptService.Server.Gameplay.Entity.Entity)
+local Enemy = require(ServerScriptService.Server.Gameplay.Enemy.Enemy)
 local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
 local HurtboxRegistry = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HurtboxRegistry)
 local Team = require(ReplicatedStorage.Gameplay.Combat.Data.Team)
 
-local ENTITY_ID = -1000
+local ENEMY_ID = -1000
 local ENEMY_TYPE = "TestEnemy"
 local MAX_HEALTH = 3
 local POSITION = Vector3.new(10, 5, 0)
@@ -25,7 +25,7 @@ local POSITION = Vector3.new(10, 5, 0)
 local registry
 local folder
 local model
-local entity
+local enemy
 
 local function makeModel()
 	local newModel = Instance.new("Model")
@@ -51,8 +51,8 @@ beforeEach(function()
 	folder = Instance.new("Folder")
 	model = makeModel()
 	model.Parent = folder
-	entity = Entity.new({
-		Id = ENTITY_ID,
+	enemy = Enemy.new({
+		Id = ENEMY_ID,
 		Team = Team.Enemy,
 		Type = ENEMY_TYPE,
 		Model = model,
@@ -61,36 +61,36 @@ beforeEach(function()
 	})
 end)
 
-describe("Entity.new", function()
+describe("Enemy.new", function()
 	it("registers a hurtbox the size of the model that players can hit", function()
 		local hurtboxes = hurtboxesInReach()
 
 		expect(#hurtboxes).toBe(1)
-		expect(hurtboxes[1].OwnerId).toBe(ENTITY_ID)
+		expect(hurtboxes[1].OwnerId).toBe(ENEMY_ID)
 		expect(hurtboxes[1].Team).toBe(Team.Enemy)
 		expect(hurtboxes[1]:GetBounds().Size).toEqual(Vector2.new(2, 4))
 		expect(hurtboxes[1]:GetBounds().Center).toEqual(Vector2.new(10, 5))
 	end)
 
 	it("starts at full health", function()
-		expect(entity.Health.Current).toBe(MAX_HEALTH)
+		expect(enemy.Health.Current).toBe(MAX_HEALTH)
 	end)
 
 	it("keeps its id, team and type", function()
-		expect(entity.Id).toBe(ENTITY_ID)
-		expect(entity.Team).toBe(Team.Enemy)
-		expect(entity.Type).toBe(ENEMY_TYPE)
+		expect(enemy.Id).toBe(ENEMY_ID)
+		expect(enemy.Team).toBe(Team.Enemy)
+		expect(enemy.Type).toBe(ENEMY_TYPE)
 	end)
 end)
 
-describe("when an Entity is hit", function()
+describe("when an Enemy is hit", function()
 	it("takes the damage and stays while it has health left", function()
 		local hurtbox = hurtboxesInReach()[1]
 
 		local result = hurtbox.Receive(damage(1))
 
 		expect(result).toBe(HitResult.Applied)
-		expect(entity.Health.Current).toBe(2)
+		expect(enemy.Health.Current).toBe(2)
 		expect(model.Parent).toBe(folder)
 		expect(#hurtboxesInReach()).toBe(1)
 	end)
@@ -107,23 +107,23 @@ describe("when an Entity is hit", function()
 	end)
 
 	it("announces its death once, with itself", function()
-		local diedEntities = {}
-		entity.Died:Connect(function(diedEntity)
-			table.insert(diedEntities, diedEntity)
+		local diedEnemies = {}
+		enemy.Died:Connect(function(diedEnemy)
+			table.insert(diedEnemies, diedEnemy)
 		end)
 		local hurtbox = hurtboxesInReach()[1]
 
 		hurtbox.Receive(damage(MAX_HEALTH))
 		hurtbox.Receive(damage(1))
 
-		expect(#diedEntities).toBe(1)
-		expect(diedEntities[1]).toBe(entity)
+		expect(#diedEnemies).toBe(1)
+		expect(diedEnemies[1]).toBe(enemy)
 	end)
 
 	it("has no living hurtbox once dead", function()
 		hurtboxesInReach()[1].Receive(damage(MAX_HEALTH))
 
-		expect(entity:GetLivingHurtbox()).toBeNil()
+		expect(enemy:GetLivingHurtbox()).toBeNil()
 	end)
 
 	it("ignores hits once it is dead", function()
@@ -134,32 +134,32 @@ describe("when an Entity is hit", function()
 	end)
 end)
 
-describe("Entity:GetPosition", function()
+describe("Enemy:GetPosition", function()
 	it("is where the model is", function()
-		expect(entity:GetPosition()).toEqual(POSITION)
+		expect(enemy:GetPosition()).toEqual(POSITION)
 	end)
 
 	it("follows the model when it moves", function()
 		local movedTo = Vector3.new(30, 5, 0)
 		model:PivotTo(CFrame.new(movedTo))
 
-		expect(entity:GetPosition()).toEqual(movedTo)
+		expect(enemy:GetPosition()).toEqual(movedTo)
 	end)
 end)
 
-describe("Entity:Destroy", function()
+describe("Enemy:Destroy", function()
 	it("removes the hurtbox and the model", function()
-		entity:Destroy()
+		enemy:Destroy()
 
 		expect(#hurtboxesInReach()).toBe(0)
 		expect(model.Parent).toBeNil()
 	end)
 
-	it("is safe to call after the entity has already died", function()
+	it("is safe to call after the enemy has already died", function()
 		hurtboxesInReach()[1].Receive(damage(MAX_HEALTH))
 
 		expect(function()
-			entity:Destroy()
+			enemy:Destroy()
 		end).never.toThrow()
 	end)
 end)

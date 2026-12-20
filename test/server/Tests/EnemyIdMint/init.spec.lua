@@ -8,15 +8,15 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
-local EntityIdMint = require(ServerScriptService.Server.Gameplay.Entity.EntityIdMint)
+local EnemyIdMint = require(ServerScriptService.Server.Gameplay.Enemy.EnemyIdMint)
 
 const FIRST_ID = -1000
 
-describe("EntityIdMint:MintId", function()
+describe("EnemyIdMint:MintId", function()
 	local mint
 
 	beforeEach(function()
-		mint = EntityIdMint.new(FIRST_ID)
+		mint = EnemyIdMint.new(FIRST_ID)
 	end)
 
 	it("starts at the first id", function()

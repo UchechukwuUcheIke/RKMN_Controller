@@ -1,12 +1,12 @@
 --!strict
-local Entity = require(script.Parent.Parent.Entity.Entity)
-local EntityRegistry = require(script.Parent.Parent.Entity.EntityRegistry)
+local Enemy = require(script.Parent.Enemy)
+local EnemyRegistry = require(script.Parent.EnemyRegistry)
 local EnemyDespawnPolicy = require(script.Parent.EnemyDespawnPolicy)
 local EnemySimulation = require(script.Parent.EnemySimulation)
 
 type EnemyDespawnPolicy = EnemyDespawnPolicy.EnemyDespawnPolicy
-type Entity = Entity.Entity
-type EntityRegistry = EntityRegistry.EntityRegistry
+type Enemy = Enemy.Enemy
+type EnemyRegistry = EnemyRegistry.EnemyRegistry
 type EnemySimulation = EnemySimulation.EnemySimulation
 
 local EnemyDespawner = {}
@@ -14,7 +14,7 @@ EnemyDespawner.__index = EnemyDespawner
 
 export type EnemyDespawnerDependencies = {
 	EnemyDespawnPolicy: EnemyDespawnPolicy,
-	EntityRegistry: EntityRegistry,
+	EnemyRegistry: EnemyRegistry,
 	EnemySimulation: EnemySimulation,
 }
 
@@ -30,15 +30,15 @@ export type EnemyDespawner = typeof(setmetatable(
 function EnemyDespawner.new(dependencies: EnemyDespawnerDependencies): EnemyDespawner
 	local data: EnemyDespawnerData = {
 		EnemyDespawnPolicy = dependencies.EnemyDespawnPolicy,
-		EntityRegistry = dependencies.EntityRegistry,
+		EnemyRegistry = dependencies.EnemyRegistry,
 		EnemySimulation = dependencies.EnemySimulation,
 	}
 
 	return setmetatable(data, EnemyDespawner)
 end
 
-function EnemyDespawner._stopSimulating(self: EnemyDespawner, entity: Entity): ()
-	local controller = self.EnemySimulation:FindControllerFor(entity)
+function EnemyDespawner._stopSimulating(self: EnemyDespawner, enemy: Enemy): ()
+	local controller = self.EnemySimulation:FindControllerFor(enemy)
 	if not controller then
 		return
 	end
@@ -47,22 +47,22 @@ function EnemyDespawner._stopSimulating(self: EnemyDespawner, entity: Entity): (
 	controller:Destroy()
 end
 
-function EnemyDespawner._isNoLongerWanted(self: EnemyDespawner, entity: Entity): boolean
-	return entity.Health:IsDepleted() or self.EnemyDespawnPolicy:ShouldDespawn(entity)
+function EnemyDespawner._isNoLongerWanted(self: EnemyDespawner, enemy: Enemy): boolean
+	return enemy.Health:IsDepleted() or self.EnemyDespawnPolicy:ShouldDespawn(enemy)
 end
 
 function EnemyDespawner.Step(self: EnemyDespawner, _dt: number): ()
-	for _, entity in self.EntityRegistry:ListEntities() do
-		if self:_isNoLongerWanted(entity) then
-			self:Despawn(entity)
+	for _, enemy in self.EnemyRegistry:Snapshot() do
+		if self:_isNoLongerWanted(enemy) then
+			self:Despawn(enemy)
 		end
 	end
 end
 
-function EnemyDespawner.Despawn(self: EnemyDespawner, entity: Entity): ()
-	self.EntityRegistry:Unregister(entity)
-	self:_stopSimulating(entity)
-	entity:Destroy()
+function EnemyDespawner.Despawn(self: EnemyDespawner, enemy: Enemy): ()
+	self.EnemyRegistry:Unregister(enemy)
+	self:_stopSimulating(enemy)
+	enemy:Destroy()
 end
 
 return EnemyDespawner

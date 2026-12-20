@@ -15,7 +15,6 @@ type PauseRequester = PauseRequester.PauseRequester
 type CombatSimulation = CombatSimulation.CombatSimulation
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
--- Where a shot leaves the character, relative to the character's center, mirrored by facing.
 local MUZZLE_OFFSET = Vector2.new(2, 0.5)
 
 local PlayerCombatSetup = {}

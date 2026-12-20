@@ -15,10 +15,10 @@ local EnemyMarkers = require(CombatFolder.Data.EnemyMarkers)
 local EnemyTypeIDs = require(CombatFolder.Enemy.EnemyTypeIDs)
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local Team = require(CombatFolder.Data.Team)
-local EntityFolder = ServerScriptService.Server.Gameplay.Entity
-local EnemyFactory = require(EntityFolder.EnemyFactory)
-local EntityIdMint = require(EntityFolder.EntityIdMint)
-local EntityRegistry = require(EntityFolder.EntityRegistry)
+local EnemyFolder = ServerScriptService.Server.Gameplay.Enemy
+local EnemyFactory = require(EnemyFolder.EnemyFactory)
+local EnemyIdMint = require(EnemyFolder.EnemyIdMint)
+local EnemyRegistry = require(EnemyFolder.EnemyRegistry)
 
 const FIRST_ID = -1000
 const IDLE = "Idle"
@@ -28,7 +28,7 @@ const MAX_HEALTH = 2
 const POSITION = Vector3.new(10, 5, 0)
 
 local hurtboxes
-local entityRegistry
+local enemyRegistry
 local factory
 local definition
 local models
@@ -56,11 +56,11 @@ beforeEach(function()
 		end,
 	}
 	hurtboxes = HurtboxRegistry.new()
-	entityRegistry = EntityRegistry.new()
+	enemyRegistry = EnemyRegistry.new()
 	factory = EnemyFactory.new({
 		HurtboxRegistry = hurtboxes,
-		IdMint = EntityIdMint.new(FIRST_ID),
-		Registry = entityRegistry,
+		IdMint = EnemyIdMint.new(FIRST_ID),
+		Registry = enemyRegistry,
 		Simulation = simulation,
 		World = workspace,
 	})
@@ -79,11 +79,11 @@ end)
 
 describe("EnemyFactory:BuildEnemy", function()
 	it("builds an enemy of the definition's type and health", function()
-		local entity = factory:BuildEnemy(makeModel(), definition)
+		local enemy = factory:BuildEnemy(makeModel(), definition)
 
-		expect(entity.Type).toBe(ENEMY_TYPE)
-		expect(entity.Team).toBe(Team.Enemy)
-		expect(entity.Health.Max).toBe(MAX_HEALTH)
+		expect(enemy.Type).toBe(ENEMY_TYPE)
+		expect(enemy.Team).toBe(Team.Enemy)
+		expect(enemy.Health.Max).toBe(MAX_HEALTH)
 	end)
 
 	it("gives each enemy its own id", function()
@@ -95,16 +95,16 @@ describe("EnemyFactory:BuildEnemy", function()
 	end)
 
 	it("registers the enemy so it can be found by id", function()
-		local entity = factory:BuildEnemy(makeModel(), definition)
+		local enemy = factory:BuildEnemy(makeModel(), definition)
 
-		expect(entityRegistry:FindById(entity.Id)).toBe(entity)
+		expect(enemyRegistry:FindById(enemy.Id)).toBe(enemy)
 	end)
 
 	it("marks the model so clients can find the enemy and its type", function()
 		local model = makeModel()
-		local entity = factory:BuildEnemy(model, definition)
+		local enemy = factory:BuildEnemy(model, definition)
 
-		expect(model:GetAttribute(EnemyMarkers.IdAttribute)).toBe(entity.Id)
+		expect(model:GetAttribute(EnemyMarkers.IdAttribute)).toBe(enemy.Id)
 		expect(model:GetAttribute(EnemyMarkers.TypeAttribute)).toBe(ENEMY_TYPE)
 		expect(model:HasTag(EnemyMarkers.Tag)).toBe(true)
 	end)

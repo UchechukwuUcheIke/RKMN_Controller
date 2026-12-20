@@ -4,12 +4,11 @@ local RunService = game:GetService("RunService")
 local CombatFolder = ReplicatedStorage.Gameplay.Combat
 local HurtboxRegistry = require(CombatFolder.Hurtbox.HurtboxRegistry)
 local StandardEnemyDefinitions = require(CombatFolder.Enemy.StandardEnemyDefinitions)
-local EntityFolder = script.Parent.Gameplay.Entity
-local EnemyFactory = require(EntityFolder.EnemyFactory)
-local EntityIdMint = require(EntityFolder.EntityIdMint)
-local EntityRegistry = require(EntityFolder.EntityRegistry)
-local PlacedEnemySetup = require(EntityFolder.PlacedEnemySetup)
 local EnemyFolder = script.Parent.Gameplay.Enemy
+local EnemyFactory = require(EnemyFolder.EnemyFactory)
+local EnemyIdMint = require(EnemyFolder.EnemyIdMint)
+local EnemyRegistry = require(EnemyFolder.EnemyRegistry)
+local PlacedEnemySetup = require(EnemyFolder.PlacedEnemySetup)
 local ClockStepper = require(EnemyFolder.ClockStepper)
 local EnemyDespawnPolicy = require(EnemyFolder.EnemyDespawnPolicy)
 local EnemyDespawner = require(EnemyFolder.EnemyDespawner)
@@ -26,9 +25,9 @@ local PlayerPositionPacket = require(ReplicatedStorage.Gameplay.Player.Network.P
 local PlayerPositionRelay = require(script.Parent.Gameplay.Player.PlayerPositionRelay)
 local PlayerPositionStore = require(script.Parent.Gameplay.Player.PlayerPositionStore)
 
--- Entity ids count down from here so they never match a player's, which are positive in a live game
+-- Enemy ids count down from here so they never match a player's, which are positive in a live game
 -- and small negatives in a Studio test server.
-local FIRST_ENTITY_ID = -1000
+local FIRST_ENEMY_ID = -1000
 
 -- A hitch longer than this is stepped as this long, so no enemy is thrown through a floor.
 local LONGEST_ENEMY_STEP = 0.1
@@ -38,20 +37,20 @@ local ENEMY_DESPAWN_RANGE = 90
 
 local gameClock = PausableClock.new()
 local playerPositions = PlayerPositionStore.new()
-local entityRegistry = EntityRegistry.new()
+local enemyRegistry = EnemyRegistry.new()
 local enemySimulation = EnemySimulation.new()
 local enemyDespawner = EnemyDespawner.new({
-	Policy = EnemyDespawnPolicy.new({
+	EnemyDespawnPolicy = EnemyDespawnPolicy.new({
 		PlayerPositions = playerPositions,
 		DespawnRange = ENEMY_DESPAWN_RANGE,
 	}),
-	Registry = entityRegistry,
-	Simulation = enemySimulation,
+	EnemyRegistry = enemyRegistry,
+	EnemySimulation = enemySimulation,
 })
 local enemyFactory = EnemyFactory.new({
 	HurtboxRegistry = HurtboxRegistry.new(),
-	IdMint = EntityIdMint.new(FIRST_ENTITY_ID),
-	Registry = entityRegistry,
+	IdMint = EnemyIdMint.new(FIRST_ENEMY_ID),
+	Registry = enemyRegistry,
 	Simulation = enemySimulation,
 	World = workspace,
 })
@@ -68,8 +67,8 @@ StepRequestRelay.Setup(gameClock, StepPacket)
 PlayerPositionRelay.Setup(playerPositions, PlayerPositionPacket)
 
 ShotReportRelay.Setup(function(enemyId: number)
-	local entity = entityRegistry:FindById(enemyId)
-	return if entity then entity:GetLivingHurtbox() else nil
+	local enemy = enemyRegistry:FindById(enemyId)
+	return if enemy then enemy:GetLivingHurtbox() else nil
 end, gameClock, playerPositions)
 
 CharacterLoader.Setup(SpawnRequestPacket)
