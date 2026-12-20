@@ -5,12 +5,12 @@ StateAnimationBinder.ClassName = "StateAnimationBinder"
 
 local AnimationControllerFolder = script.Parent
 local RKMNControllerFolder = AnimationControllerFolder.Parent
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 local MovementAnimationSet = require(AnimationControllerFolder.MovementAnimationSet)
 local AnimationTrackPlayer = require(AnimationControllerFolder.AnimationTrackPlayer)
 local Direction = require(game:GetService("ReplicatedStorage").Core.Data.Direction)
 
-type MovementStateMachine = MovementStateMachine.MovementStateMachine
+type PlayerMovementStateMachine = PlayerMovementStateMachine.PlayerMovementStateMachine
 type MovementAnimationSet = MovementAnimationSet.MovementAnimationSet
 type AnimationTrackPlayer = AnimationTrackPlayer.AnimationTrackPlayer
 type Direction = Direction.Direction
@@ -31,7 +31,7 @@ export type StateAnimationBinder = typeof(setmetatable(
 	{} :: StateAnimationBinderPrototype))
 
 function StateAnimationBinder.new(
-	movementFSM: MovementStateMachine,
+	movementFSM: PlayerMovementStateMachine,
 	animationSet: MovementAnimationSet,
 	trackPlayer: AnimationTrackPlayer,
 	getFacingDirection: () -> Direction): StateAnimationBinder

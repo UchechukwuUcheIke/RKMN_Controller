@@ -9,8 +9,8 @@ local MovementStateID = require(ParentDirectory.MovementStateIDs)
 local MovementStateRegistry = require(ParentDirectory.MovementStateRegistry)
 
 
-local MovementStateMachine = setmetatable({}, { __index = StateMachine })
-MovementStateMachine.__index = MovementStateMachine
+local PlayerMovementStateMachine = setmetatable({}, { __index = StateMachine })
+PlayerMovementStateMachine.__index = PlayerMovementStateMachine
 
 type BaseState = BaseState.BaseState
 type StateMachine = StateMachine.StateMachine
@@ -18,13 +18,13 @@ type Signal = typeof(Signal)
 type StateMachineContext = StateMachineContext.StateMachineContext
 type MovementStateID = MovementStateID.MovementStateID
 
-export type MovementStateMachine = StateMachine
+export type PlayerMovementStateMachine = StateMachine
 
-function MovementStateMachine.new(context: StateMachineContext): MovementStateMachine	
+function PlayerMovementStateMachine.new(context: StateMachineContext): PlayerMovementStateMachine	
 	assert(context)
 	assert(context.CollisionQuery)
-	local self = StateMachine.new(context) :: MovementStateMachine
-	setmetatable(self, MovementStateMachine)
+	local self = StateMachine.new(context) :: PlayerMovementStateMachine
+	setmetatable(self, PlayerMovementStateMachine)
 	self:SetStates(MovementStateRegistry)
 
 	self:ChangeState(MovementStateID.Idle)
@@ -32,7 +32,7 @@ function MovementStateMachine.new(context: StateMachineContext): MovementStateMa
 	return self
 end
 
-function MovementStateMachine.Destroy(self: MovementStateMachine): ()
+function PlayerMovementStateMachine.Destroy(self: PlayerMovementStateMachine): ()
 	for _, connection in ipairs(self._connections) do
 		connection:Disconnect()
 	end
@@ -40,6 +40,6 @@ function MovementStateMachine.Destroy(self: MovementStateMachine): ()
 	StateMachine.Destroy(self)
 end
 
-table.freeze(MovementStateMachine)
+table.freeze(PlayerMovementStateMachine)
 
-return MovementStateMachine
+return PlayerMovementStateMachine

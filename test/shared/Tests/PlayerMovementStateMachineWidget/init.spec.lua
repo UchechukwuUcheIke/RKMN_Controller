@@ -5,8 +5,8 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DebugModuleFolder = RKMNControllerFolder.DebugModule
 local WidgetsFolder = DebugModuleFolder.Widgets
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
-local MovementStateMachineWidget = require(WidgetsFolder.MovementStateMachineWidget)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
+local PlayerMovementStateMachineWidget = require(WidgetsFolder.PlayerMovementStateMachineWidget)
 local MockWorld = require(ReplicatedStorage.Core.MockWorld.MockWorld)
 local MockerUtils = require(ReplicatedStorage.Tests.TestUtils.MockUtils)
 
@@ -16,12 +16,12 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local WIDGET_CANVAS_NAME = "MovementStateMachineWidget"
+local WIDGET_CANVAS_NAME = "PlayerMovementStateMachineWidget"
 local CURRENT_KEY = "Current State"
 local PREVIOUS_KEY = "Previous State"
 
 local function makeStateMachineMock(currentStateId, previousStateId)
-	return MockerUtils.createMockClass(MovementStateMachine, {
+	return MockerUtils.createMockClass(PlayerMovementStateMachine, {
 		CurrentStateId = currentStateId,
 		Context = {
 			PreviousStateId = previousStateId,
@@ -67,7 +67,7 @@ local function getPreviousStateText(gui: Instance): string
 	return getRowLabel(gui, PREVIOUS_KEY, "ValueLabel").Text
 end
 
-describe("MovementStateMachineWidget", function()
+describe("PlayerMovementStateMachineWidget", function()
 	local mockWorld
 	local part: Part
 	local surfaceGui: SurfaceGui
@@ -84,7 +84,7 @@ describe("MovementStateMachineWidget", function()
 
 		stateMachineMock = makeStateMachineMock("Idle", nil)
 		stateMachine = stateMachineMock.Instance
-		widget = MovementStateMachineWidget.new(stateMachine)
+		widget = PlayerMovementStateMachineWidget.new(stateMachine)
 	end)
 
 	afterEach(function()
@@ -104,8 +104,8 @@ describe("MovementStateMachineWidget", function()
 			expect(typeof(widget)).toBe("table")
 		end)
 
-		it("uses MovementStateMachineWidget as its metatable", function()
-			expect(getmetatable(widget)).toBe(MovementStateMachineWidget)
+		it("uses PlayerMovementStateMachineWidget as its metatable", function()
+			expect(getmetatable(widget)).toBe(PlayerMovementStateMachineWidget)
 		end)
 
 		it("starts unmounted", function()
@@ -122,13 +122,13 @@ describe("MovementStateMachineWidget", function()
 
 		it("does not throw for a different state machine", function()
 			expect(function()
-				local other = MovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
+				local other = PlayerMovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
 				other:Destroy()
 			end).never.toThrow()
 		end)
 
 		it("creates independent instances", function()
-			local other = MovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
+			local other = PlayerMovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
 			widget:MountTo(surfaceGui)
 
 			expect(widget.IsMounted).toBe(true)
@@ -147,10 +147,10 @@ describe("MovementStateMachineWidget", function()
 			canvas = getWidgetCanvas(surfaceGui)
 		end)
 
-		it("creates a Frame canvas named MovementStateMachineWidget", function()
+		it("creates a Frame canvas named PlayerMovementStateMachineWidget", function()
 			expect(canvas).toBeDefined()
 			expect(canvas:IsA("Frame")).toBe(true)
-			expect(canvas.Name).toBe("MovementStateMachineWidget")
+			expect(canvas.Name).toBe("PlayerMovementStateMachineWidget")
 		end)
 
 		it("makes the canvas background transparent", function()
@@ -258,7 +258,7 @@ describe("MovementStateMachineWidget", function()
 		end)
 
 		it("supports multiple widgets under one SurfaceGui", function()
-			local second = MovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
+			local second = PlayerMovementStateMachineWidget.new(makeStateMachine("Running", "Idle"))
 			widget:MountTo(surfaceGui)
 			second:MountTo(surfaceGui)
 
@@ -381,7 +381,7 @@ describe("MovementStateMachineWidget", function()
 			local otherGui = Instance.new("SurfaceGui")
 			otherGui.Parent = part
 			local otherMachine = makeStateMachine("Jumping", "Idle")
-			local other = MovementStateMachineWidget.new(otherMachine)
+			local other = PlayerMovementStateMachineWidget.new(otherMachine)
 			other:MountTo(otherGui)
 
 			widget:Render()
@@ -398,7 +398,7 @@ describe("MovementStateMachineWidget", function()
 		end)
 
 		it("does not throw before the widget is mounted", function()
-			local unmounted = MovementStateMachineWidget.new(makeStateMachine("Idle", nil))
+			local unmounted = PlayerMovementStateMachineWidget.new(makeStateMachine("Idle", nil))
 
 			expect(function()
 				unmounted:Render()
@@ -507,7 +507,7 @@ describe("MovementStateMachineWidget", function()
 		end)
 
 		it("does not affect other widgets", function()
-			local other = MovementStateMachineWidget.new(makeStateMachine("Jumping", "Idle"))
+			local other = PlayerMovementStateMachineWidget.new(makeStateMachine("Jumping", "Idle"))
 			other:MountTo(surfaceGui)
 			widget:MountTo(surfaceGui)
 
@@ -521,12 +521,12 @@ describe("MovementStateMachineWidget", function()
 		end)
 	end)
 
-	describe("MovementStateMachineWidget class", function()
+	describe("PlayerMovementStateMachineWidget class", function()
 		it("exposes the public API", function()
-			expect(typeof(MovementStateMachineWidget.new)).toBe("function")
-			expect(typeof(MovementStateMachineWidget.MountTo)).toBe("function")
-			expect(typeof(MovementStateMachineWidget.Render)).toBe("function")
-			expect(typeof(MovementStateMachineWidget.Destroy)).toBe("function")
+			expect(typeof(PlayerMovementStateMachineWidget.new)).toBe("function")
+			expect(typeof(PlayerMovementStateMachineWidget.MountTo)).toBe("function")
+			expect(typeof(PlayerMovementStateMachineWidget.Render)).toBe("function")
+			expect(typeof(PlayerMovementStateMachineWidget.Destroy)).toBe("function")
 		end)
 	end)
 end)

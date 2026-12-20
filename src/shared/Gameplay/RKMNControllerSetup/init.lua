@@ -61,7 +61,7 @@ local BugReportPacket = require(BugReportFolder.BugReportPacket)
 local BugReportScreen = require(BugReportFolder.UserInterface.BugReportScreen)
 local BugReportPresenter = require(BugReportFolder.BugReportPresenter)
 local PlatformDetector = require(BugReportFolder.PlatformDetector)
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local AnimationControllerFacade = require(RKMNControllerFolder.AnimationController.AnimationControllerFacade)
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
@@ -87,7 +87,7 @@ type TouchLayoutCanvas = TouchLayoutCanvas.TouchLayoutCanvas
 type TouchLayoutScreen = TouchLayoutScreen.TouchLayoutScreen
 type TouchGamepadUI = TouchGamepadUI.TouchGamepadUI
 type MobileButtonPositioner = MobileButtonPositioner.MobileButtonPositioner
-type MovementStateMachine = MovementStateMachine.MovementStateMachine
+type PlayerMovementStateMachine = PlayerMovementStateMachine.PlayerMovementStateMachine
 type PhysicsResolverFacade = PhysicsResolverFacade.PhysicsResolverFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RKMNControllerFacadeDependencies = RKMNControllerFacade.RKMNControllerFacadeDependencies
@@ -121,7 +121,7 @@ end
 
 -- OnStateChanged hands over (newStateId, previousStateId), so each sound says which transition it belongs to.
 -- A wall jump is a Jump entered from WallSlide, so the plain jump sound excludes that case.
-local function makeMovementSFXEmitter(movementStateMachine: MovementStateMachine): SFXEmitterFacade
+local function makeMovementSFXEmitter(movementStateMachine: PlayerMovementStateMachine): SFXEmitterFacade
     local emitter = SFXEmitterFacade.new()
     local stateChanged = movementStateMachine.OnStateChanged
 
@@ -163,7 +163,7 @@ local function makeDependencies(character: Model, collisionQuery: CollisionQuery
         TimerRegistry = timerRegistry
     }
     local stateMachineContext = StateMachineContext.new(stateMachineContextDependencies)
-    local movementStateMachine = MovementStateMachine.new(stateMachineContext)
+    local movementStateMachine = PlayerMovementStateMachine.new(stateMachineContext)
     local animationController = AnimationControllerFacade.new(character, movementStateMachine, physicsResolver)
     local sfxEmitter = makeMovementSFXEmitter(movementStateMachine)
 
@@ -171,7 +171,7 @@ local function makeDependencies(character: Model, collisionQuery: CollisionQuery
         TimerRegistry = timerRegistry,
         CollisionQuery = collisionQuery,
         PlayerInput = playerInput,
-        MovementStateMachine = movementStateMachine,
+        PlayerMovementStateMachine = movementStateMachine,
         PhysicsResolver = physicsResolver,
         AnimationController = animationController,
         SFXEmitter = sfxEmitter

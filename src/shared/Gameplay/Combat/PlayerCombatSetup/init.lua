@@ -56,7 +56,7 @@ function PlayerCombatSetup.Setup(
 		weapon:ReleaseTrigger()
 	end)
 
-	local stateConnection = controller.MovementStateMachine.OnStateChanged:Connect(function(stateId: string)
+	local stateConnection = controller.PlayerMovementStateMachine.OnStateChanged:Connect(function(stateId: string)
 		weapon:SetEnabled(stateId ~= MovementStateID.Stun)
 	end)
 

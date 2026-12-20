@@ -15,7 +15,7 @@ local TimerRegistry = require(RKMNControllerFolder.TimerRegistry)
 local MovementStateID = require(RKMNControllerFolder.MovementStateIDs)
 local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.PlayerInputFacade)
 local CollisionQuery = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 local PhysicsResolver = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local AnimationController = require(RKMNControllerFolder.AnimationController.AnimationControllerFacade)
 local SFXEmitter = require(ReplicatedStorage.Gameplay.SFXEmitter.SFXEmitterFacade)
@@ -26,7 +26,7 @@ local SUBSYSTEMS = {
 	{ field = "TimerRegistry", class = TimerRegistry, method = "Step", takesDt = true },
 	{ field = "PlayerInput", class = PlayerInputFacade, method = "Poll", takesDt = true },
 	{ field = "CollisionQuery", class = CollisionQuery, method = "UpdateState", takesDt = false },
-	{ field = "MovementStateMachine", class = MovementStateMachine, method = "Update", takesDt = true },
+	{ field = "PlayerMovementStateMachine", class = PlayerMovementStateMachine, method = "Update", takesDt = true },
 	{ field = "PhysicsResolver", class = PhysicsResolver, method = "Resolve", takesDt = true },
 	{ field = "AnimationController", class = AnimationController, method = "Update", takesDt = true },
 }
@@ -56,8 +56,8 @@ describe("RKMNControllerFacade", function()
 
 	describe("Stun", function()
 		it("should put the player in the stun state", function()
-			local stateMachineMocks = MockerUtils.createMockClass(MovementStateMachine)
-			instances.MovementStateMachine = stateMachineMocks.Instance
+			local stateMachineMocks = MockerUtils.createMockClass(PlayerMovementStateMachine)
+			instances.PlayerMovementStateMachine = stateMachineMocks.Instance
 			controller = RKMNControllerFacade.new(instances)
 
 			controller:Stun()
@@ -92,7 +92,7 @@ describe("RKMNControllerFacade", function()
 			"AnimationController",
 			"SFXEmitter",
 			"PhysicsResolver",
-			"MovementStateMachine",
+			"PlayerMovementStateMachine",
 			"CollisionQuery",
 		}
 		local BORROWED_FIELDS = { "PlayerInput", "TimerRegistry" }

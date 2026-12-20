@@ -5,13 +5,13 @@ AnimationControllerFacade.ClassName = "AnimationControllerFacade"
 
 local AnimationControllerFolder = script.Parent
 local RKMNControllerFolder = AnimationControllerFolder.Parent
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local MovementAnimationSet = require(AnimationControllerFolder.MovementAnimationSet)
 local AnimationTrackPlayer = require(AnimationControllerFolder.AnimationTrackPlayer)
 local StateAnimationBinder = require(AnimationControllerFolder.StateAnimationBinder)
 
-type MovementStateMachine = MovementStateMachine.MovementStateMachine
+type PlayerMovementStateMachine = PlayerMovementStateMachine.PlayerMovementStateMachine
 type MovementAnimationSet = MovementAnimationSet.MovementAnimationSet
 type AnimationEntry = MovementAnimationSet.AnimationEntry
 type PhysicsResolverFacade = PhysicsResolverFacade.PhysicsResolverFacade
@@ -54,7 +54,7 @@ end
 
 function AnimationControllerFacade.new(
 	characterModel: Model,
-	movementFSM: MovementStateMachine,
+	movementFSM: PlayerMovementStateMachine,
 	physicsResolver: PhysicsResolverFacade,
 		animationSet: MovementAnimationSet?): AnimationControllerFacade
 

@@ -1,63 +1,63 @@
 --!strict
-local MovementStateMachineWidget = {}
-MovementStateMachineWidget.__index = MovementStateMachineWidget
+local PlayerMovementStateMachineWidget = {}
+PlayerMovementStateMachineWidget.__index = PlayerMovementStateMachineWidget
 
 local WidgetsFolder = script.Parent
 local DataRow = require(WidgetsFolder.DataRow)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 
-type MovementStateMachine = MovementStateMachine.MovementStateMachine
+type PlayerMovementStateMachine = PlayerMovementStateMachine.PlayerMovementStateMachine
 type DataRow = DataRow.DataRow
 
-type MovementStateMachineWidgetData = {
+type PlayerMovementStateMachineWidgetData = {
     IsMounted: boolean,
-    _stateMachine: MovementStateMachine,
+    _stateMachine: PlayerMovementStateMachine,
     _canvas: Frame,
     _currentStateRow: DataRow,
     _previousStateRow: DataRow
 }
 
-type MovementStateMachineWidgetPrototype = typeof(MovementStateMachineWidget)
+type PlayerMovementStateMachineWidgetPrototype = typeof(PlayerMovementStateMachineWidget)
 
-export type MovementStateMachineWidget = typeof(setmetatable(
-    {} :: MovementStateMachineWidgetData,
-    {} :: MovementStateMachineWidgetPrototype
+export type PlayerMovementStateMachineWidget = typeof(setmetatable(
+    {} :: PlayerMovementStateMachineWidgetData,
+    {} :: PlayerMovementStateMachineWidgetPrototype
 ))
 
-function MovementStateMachineWidget.new(stateMachine: MovementStateMachine): MovementStateMachineWidget
+function PlayerMovementStateMachineWidget.new(stateMachine: PlayerMovementStateMachine): PlayerMovementStateMachineWidget
 
     local data = {
         IsMounted = false,
         _stateMachine = stateMachine,
-    } :: MovementStateMachineWidgetData
+    } :: PlayerMovementStateMachineWidgetData
 
-    local self = setmetatable(data, MovementStateMachineWidget)
+    local self = setmetatable(data, PlayerMovementStateMachineWidget)
     self:_createUI()
 
     return self
 end
 
-function MovementStateMachineWidget.MountTo(self: MovementStateMachineWidget, layerCollector: Instance): ()
+function PlayerMovementStateMachineWidget.MountTo(self: PlayerMovementStateMachineWidget, layerCollector: Instance): ()
     self._canvas.Parent = layerCollector
     self.IsMounted = true
 end
 
-function MovementStateMachineWidget.Dismount(self: MovementStateMachineWidget): ()
+function PlayerMovementStateMachineWidget.Dismount(self: PlayerMovementStateMachineWidget): ()
     self._canvas.Parent = nil
     self.IsMounted = false
 end
 
-function MovementStateMachineWidget.Render(self: MovementStateMachineWidget)
+function PlayerMovementStateMachineWidget.Render(self: PlayerMovementStateMachineWidget)
     local currentState: string = tostring(self._stateMachine.CurrentStateId)
     self._currentStateRow:UpdateValue(currentState)
     local previousState: string = tostring(self._stateMachine.Context.PreviousStateId or "None")
     self._previousStateRow:UpdateValue(previousState)
 end
 
-function MovementStateMachineWidget:Destroy()
+function PlayerMovementStateMachineWidget:Destroy()
     self._currentStateRow:Destroy()
     self._previousStateRow:Destroy()
     self._canvas:Destroy()
@@ -65,7 +65,7 @@ function MovementStateMachineWidget:Destroy()
     table.freeze(self)
 end
 
-function MovementStateMachineWidget._createDataRows(self: MovementStateMachineWidget): ()
+function PlayerMovementStateMachineWidget._createDataRows(self: PlayerMovementStateMachineWidget): ()
     self._currentStateRow = DataRow.new("Current State", "None")
     self._currentStateRow:MountTo(self._canvas)
     
@@ -73,13 +73,13 @@ function MovementStateMachineWidget._createDataRows(self: MovementStateMachineWi
     self._previousStateRow:MountTo(self._canvas)
 end
 
-function MovementStateMachineWidget._createCanvas(self: MovementStateMachineWidget): ()
+function PlayerMovementStateMachineWidget._createCanvas(self: PlayerMovementStateMachineWidget): ()
     self._canvas = Instance.new("Frame")
-    self._canvas.Name = "MovementStateMachineWidget"
+    self._canvas.Name = "PlayerMovementStateMachineWidget"
     self._canvas.BackgroundTransparency = 1
 end
 
-function MovementStateMachineWidget._createListLayout(self: MovementStateMachineWidget): ()
+function PlayerMovementStateMachineWidget._createListLayout(self: PlayerMovementStateMachineWidget): ()
     local listLayout = Instance.new("UIListLayout")
 	listLayout.Parent = self._canvas
     listLayout.FillDirection = Enum.FillDirection.Vertical
@@ -88,12 +88,12 @@ function MovementStateMachineWidget._createListLayout(self: MovementStateMachine
 	listLayout.VerticalFlex = Enum.UIFlexAlignment.Fill
 end
 
-function MovementStateMachineWidget._createUI(self: MovementStateMachineWidget): ()
+function PlayerMovementStateMachineWidget._createUI(self: PlayerMovementStateMachineWidget): ()
     self:_createCanvas()
     self:_createListLayout()
     self:_createDataRows()
 end
 
-table.freeze(MovementStateMachineWidget)
+table.freeze(PlayerMovementStateMachineWidget)
 
-return MovementStateMachineWidget
+return PlayerMovementStateMachineWidget

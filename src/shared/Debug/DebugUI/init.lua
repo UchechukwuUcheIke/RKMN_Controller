@@ -7,7 +7,7 @@ local DebugModuleFolder = script.Parent
 local WidgetsFolder = DebugModuleFolder.Widgets
 local PhysicsWidget = require(WidgetsFolder.PhysicsWidget)
 local InputWidget = require(WidgetsFolder.InputWidget)
-local MovementStateMachineWidget = require(WidgetsFolder.MovementStateMachineWidget)
+local PlayerMovementStateMachineWidget = require(WidgetsFolder.PlayerMovementStateMachineWidget)
 local FlagsWidget = require(WidgetsFolder.FlagsWidget)
 local CombatWidget = require(WidgetsFolder.CombatWidget)
 local CombatRecorder = require(DebugModuleFolder.CombatRecorder)
@@ -22,7 +22,7 @@ type FlagsWidget = FlagsWidget.FlagsWidget
 type CombatWidget = CombatWidget.CombatWidget
 type CombatRecorder = CombatRecorder.CombatRecorder
 type CombatSimulation = CombatSimulation.CombatSimulation
-type MovementStateMachineWidget = MovementStateMachineWidget.MovementStateMachineWidget
+type PlayerMovementStateMachineWidget = PlayerMovementStateMachineWidget.PlayerMovementStateMachineWidget
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
 type DebugUIData = {
@@ -33,7 +33,7 @@ type DebugUIData = {
 	_frame: Frame,
 	physicsWidget: PhysicsWidget,
 	inputWidget: InputWidget,
-	movementStateMachineWidget: MovementStateMachineWidget,
+	playerMovementStateMachineWidget: PlayerMovementStateMachineWidget,
 	flagsWidget: FlagsWidget,
 	combatWidget: CombatWidget,
 }
@@ -98,7 +98,7 @@ function DebugUI.Render(self: DebugUI): ()
 	self.physicsWidget:Render()
 	self.flagsWidget:Render({})
 	self.inputWidget:Render()
-	self.movementStateMachineWidget:Render()
+	self.playerMovementStateMachineWidget:Render()
 	self.combatWidget:Render()
 end
 
@@ -106,7 +106,7 @@ function DebugUI.Destroy(self: DebugUI)
 	self.physicsWidget:Destroy()
 	self.flagsWidget:Destroy()
 	self.inputWidget:Destroy()
-	self.movementStateMachineWidget:Destroy()
+	self.playerMovementStateMachineWidget:Destroy()
 	self.combatWidget:Destroy()
 
 	if self._frame then
@@ -126,10 +126,10 @@ function DebugUI._createAndMountFlagWidget(self: DebugUI): ()
 	self.flagsWidget:MountTo(self._frame)
 end
 
-function DebugUI._createAndMountMovementStateMachineWidget(self: DebugUI): ()
-	local movementStateMachineWidget: MovementStateMachineWidget = MovementStateMachineWidget.new(self._kinematicController.MovementStateMachine)
-	self.movementStateMachineWidget = movementStateMachineWidget
-	self.movementStateMachineWidget:MountTo(self._frame)
+function DebugUI._createAndMountPlayerMovementStateMachineWidget(self: DebugUI): ()
+	local playerMovementStateMachineWidget: PlayerMovementStateMachineWidget = PlayerMovementStateMachineWidget.new(self._kinematicController.PlayerMovementStateMachine)
+	self.playerMovementStateMachineWidget = playerMovementStateMachineWidget
+	self.playerMovementStateMachineWidget:MountTo(self._frame)
 end
 
 function DebugUI._createAndMountInputWidget(self: DebugUI): ()
@@ -147,7 +147,7 @@ end
 function DebugUI._createAndMountSubwidgets(self: DebugUI): ()
 	self:_createAndMountFlagWidget()
 	self:_createAndMountPhysicsWidget()
-	self:_createAndMountMovementStateMachineWidget()
+	self:_createAndMountPlayerMovementStateMachineWidget()
 	self:_createAndMountInputWidget()
 	self:_createAndMountCombatWidget()
 end

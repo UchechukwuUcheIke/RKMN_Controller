@@ -7,7 +7,7 @@ local TimerRegistry = require(RKMNControllerFolder.TimerRegistry)
 local CollisionQueryFacade = require(RKMNControllerFolder.CollisionQuery.CollisionQueryFacade)
 local PlayerInputFacade = require(game:GetService("ReplicatedStorage").Gameplay.Input.PlayerInput.PlayerInputFacade)
 local StateMachineContext = require(RKMNControllerFolder.StateMachineContext)
-local MovementStateMachine = require(RKMNControllerFolder.MovementStateMachine)
+local PlayerMovementStateMachine = require(RKMNControllerFolder.PlayerMovementStateMachine)
 local PhysicsResolverFacade = require(RKMNControllerFolder.PhysicsResolver.PhysicsResolverFacade)
 local AnimationControllerFacade = require(RKMNControllerFolder.AnimationController.AnimationControllerFacade)
 local SFXEmitterFacade = require(game:GetService("ReplicatedStorage").Gameplay.SFXEmitter.SFXEmitterFacade)
@@ -18,7 +18,7 @@ local MovementState = require(RKMNControllerFolder.MovementStateIDs)
 type TimerRegistry = TimerRegistry.TimerRegistry
 type CollisionQueryFacade = CollisionQueryFacade.CollisionQueryFacade
 type PlayerInputFacade = PlayerInputFacade.PlayerInputFacade
-type MovementStateMachine = MovementStateMachine.MovementStateMachine
+type PlayerMovementStateMachine = PlayerMovementStateMachine.PlayerMovementStateMachine
 type PhysicsResolverFacade = PhysicsResolverFacade.PhysicsResolverFacade
 type AnimationControllerFacade = AnimationControllerFacade.AnimationControllerFacade
 type SFXEmitterFacade = SFXEmitterFacade.SFXEmitterFacade
@@ -29,7 +29,7 @@ type RKMNControllerFacadeData = {
     TimerRegistry: TimerRegistry,
     CollisionQuery: CollisionQueryFacade,
     PlayerInput: PlayerInputFacade,
-    MovementStateMachine: MovementStateMachine,
+    PlayerMovementStateMachine: PlayerMovementStateMachine,
     PhysicsResolver: PhysicsResolverFacade,
     AnimationController: AnimationControllerFacade,
     SFXEmitter: SFXEmitterFacade,
@@ -42,7 +42,7 @@ export type RKMNControllerFacadeDependencies = {
     TimerRegistry: TimerRegistry,
     CollisionQuery: CollisionQueryFacade,
     PlayerInput: PlayerInputFacade,
-    MovementStateMachine: MovementStateMachine,
+    PlayerMovementStateMachine: PlayerMovementStateMachine,
     PhysicsResolver: PhysicsResolverFacade,
     AnimationController: AnimationControllerFacade,
     SFXEmitter: SFXEmitterFacade,
@@ -58,7 +58,7 @@ function RKMNControllerFacade.new(dependencies: RKMNControllerFacadeDependencies
     self.CollisionQuery = dependencies.CollisionQuery
     self.PlayerInput = dependencies.PlayerInput
     self.PhysicsResolver = dependencies.PhysicsResolver
-    self.MovementStateMachine = dependencies.MovementStateMachine
+    self.PlayerMovementStateMachine = dependencies.PlayerMovementStateMachine
     self.AnimationController = dependencies.AnimationController
     self.SFXEmitter = dependencies.SFXEmitter
 
@@ -70,18 +70,18 @@ function RKMNControllerFacade.Update(self: RKMNControllerFacade, deltaTime: numb
     self.TimerRegistry:Step(deltaTime)
     self.PlayerInput:Poll(deltaTime)
     self.CollisionQuery:UpdateState()
-    self.MovementStateMachine:Update(deltaTime)
+    self.PlayerMovementStateMachine:Update(deltaTime)
     self.PhysicsResolver:Resolve(deltaTime)
     self.AnimationController:Update(deltaTime)
 end
 
 function RKMNControllerFacade.Reset(self: RKMNControllerFacade): ()
-	self.MovementStateMachine:ChangeState(MovementState.Idle)
+	self.PlayerMovementStateMachine:ChangeState(MovementState.Idle)
 	self.TimerRegistry:FlushAll()
 end
 
 function RKMNControllerFacade.Stun(self: RKMNControllerFacade): ()
-	self.MovementStateMachine:ChangeState(MovementState.Stun)
+	self.PlayerMovementStateMachine:ChangeState(MovementState.Stun)
 end
 
 function RKMNControllerFacade.RespawnAt(self: RKMNControllerFacade, position: Vector3): ()
@@ -103,7 +103,7 @@ function RKMNControllerFacade.Destroy(self: RKMNControllerFacade)
 	self.AnimationController:Destroy()
 	self.SFXEmitter:Destroy()
 	self.PhysicsResolver:Destroy()
-	self.MovementStateMachine:Destroy()
+	self.PlayerMovementStateMachine:Destroy()
 	self.CollisionQuery:Destroy()
 end
 
