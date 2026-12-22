@@ -112,9 +112,10 @@ export type Preferences = {
     VolumePreferences: VolumePreferences.VolumePreferences,
 }
 
-local function mountScreenGui(): ScreenGui
+local function mountScreenGui(name: string): ScreenGui
     local PlayerGui = LocalPlayer.PlayerGui
     local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = name
     screenGui.Parent = PlayerGui
     return screenGui
 end
@@ -432,7 +433,7 @@ function RKMNControllerBuilder.Build(
     destroyTouchLayoutEditing()
     destroyController(simulation)
 
-    local screenGui = mountScreenGui()
+    local screenGui = mountScreenGui("GameScreenGui")
     local world = game.Workspace
 
     -- The detector loads the profile's scheme for the device in use into the mapper.
@@ -506,7 +507,8 @@ function RKMNControllerBuilder.Build(
         task.defer
     )
 
-    local debugTool = DebugFacade.new(world, screenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
+    local debugScreenGui = mountScreenGui("DebugScreenGui")
+    local debugTool = DebugFacade.new(world, debugScreenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
     activeDebugFacade = debugTool
     simulation:RegisterPlayer(kinematicController)
     activeController = kinematicController
