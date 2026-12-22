@@ -17,7 +17,7 @@ type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
 local MUZZLE_OFFSET = Vector2.new(2, 0.5)
 
-local PlayerCombatSetup = {}
+local PlayerCombatBuilder = {}
 
 export type PlayerCombat = {
 	Weapon: XBuster.XBuster,
@@ -26,7 +26,7 @@ export type PlayerCombat = {
 
 -- Adds the player's combat to the simulation, around an existing controller: the X-Buster and
 -- the trigger that fires it.
-function PlayerCombatSetup.Setup(
+function PlayerCombatBuilder.Build(
 	simulation: CombatSimulation,
 	controller: RKMNControllerFacade,
 	character: Model,
@@ -73,4 +73,4 @@ function PlayerCombatSetup.Setup(
 	return combat
 end
 
-return PlayerCombatSetup
+return PlayerCombatBuilder

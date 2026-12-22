@@ -13,9 +13,9 @@ type CheckpointTracker = CheckpointTracker.CheckpointTracker
 type CollisionBody = CollisionBody.CollisionBody
 type RespawnSequence = RespawnSequence.RespawnSequence
 
-local RespawnSetup = {}
+local RespawnBuilder = {}
 
-export type RespawnSetupDependencies = {
+export type RespawnBuilderDependencies = {
 	GetKillZoneBounds: () -> { Bounds },
 	CheckpointTracker: CheckpointTracker,
 	IsHealthDepleted: () -> boolean,
@@ -30,7 +30,7 @@ local function getBodyBounds(body: CollisionBody): Bounds
 	return Bounds.new(Vector2.new(center.X, center.Y), Vector2.new(size.X, size.Y))
 end
 
-function RespawnSetup.Setup(character: Model, dependencies: RespawnSetupDependencies): RespawnSequence
+function RespawnBuilder.Build(character: Model, dependencies: RespawnBuilderDependencies): RespawnSequence
 	local body = CollisionBody.new(character)
 	local startPosition = (character.PrimaryPart :: BasePart).Position
 	local detector = KillZoneDetector.new(function()
@@ -49,4 +49,4 @@ function RespawnSetup.Setup(character: Model, dependencies: RespawnSetupDependen
 	})
 end
 
-return RespawnSetup
+return RespawnBuilder

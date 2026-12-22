@@ -8,7 +8,7 @@ type Bounds = Bounds.Bounds
 
 local TAG = "KillZone"
 
-local KillZoneSetup = {}
+local KillZoneBuilder = {}
 
 -- A kill zone is only a marker: movement and shots must pass through it, and the player must not see it.
 local function makeMarker(instance: Instance): ()
@@ -36,7 +36,7 @@ local function getKillZoneBounds(): { Bounds }
 end
 
 -- Prepares every tagged part, including ones that appear later, and returns the way to look them up.
-function KillZoneSetup.Setup(): () -> { Bounds }
+function KillZoneBuilder.Build(): () -> { Bounds }
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(makeMarker)
 	for _, instance in CollectionService:GetTagged(TAG) do
 		makeMarker(instance)
@@ -45,4 +45,4 @@ function KillZoneSetup.Setup(): () -> { Bounds }
 	return getKillZoneBounds
 end
 
-return KillZoneSetup
+return KillZoneBuilder

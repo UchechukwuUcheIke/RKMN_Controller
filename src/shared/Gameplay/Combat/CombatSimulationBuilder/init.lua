@@ -12,7 +12,7 @@ type CombatSimulation = CombatSimulation.CombatSimulation
 type Step = SimulationLoop.Step
 type ProjectileID = ProjectileIDRegistry.ProjectileID
 
-local CombatSimulationSetup = {}
+local CombatSimulationBuilder = {}
 
 local function createProjectileModel(id: ProjectileID): Model
 	local template = ReplicatedStorage.Assets.Projectile:FindFirstChild(id)
@@ -28,7 +28,7 @@ local function createShotsFolder(world: Instance): Folder
 end
 
 -- Also returns the step that advances the simulation and shows its projectiles, for the loop to run.
-function CombatSimulationSetup.Setup(): (CombatSimulation, Step)
+function CombatSimulationBuilder.Build(): (CombatSimulation, Step)
 	local world = workspace
 
 	local simulation = CombatSimulation.new(WallQuery.new(world))
@@ -43,4 +43,4 @@ function CombatSimulationSetup.Setup(): (CombatSimulation, Step)
 	return simulation, step
 end
 
-return CombatSimulationSetup
+return CombatSimulationBuilder

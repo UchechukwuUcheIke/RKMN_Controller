@@ -12,7 +12,7 @@ local RKMNCameraFacade = require(RKMNCameraFolder.RKMNCameraFacade)
 type CameraZone = CameraZone.CameraZone
 type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 
-local RKMNCameraSetup = {}
+local RKMNCameraBuilder = {}
 
 local function indexById(zones: { CameraZone }): { [string]: CameraZone }
     local zonesById: { [string]: CameraZone } = {}
@@ -22,7 +22,7 @@ local function indexById(zones: { CameraZone }): { [string]: CameraZone }
     return zonesById
 end
 
-function RKMNCameraSetup.Setup(camera: Camera): RKMNCameraFacade
+function RKMNCameraBuilder.Build(camera: Camera): RKMNCameraFacade
     local tracker = CameraZoneTracker.new()
     local zones = indexById(CameraZoneRegistry)
     tracker:SetZones(zones)
@@ -40,4 +40,4 @@ function RKMNCameraSetup.Setup(camera: Camera): RKMNCameraFacade
     return facade
 end
 
-return RKMNCameraSetup
+return RKMNCameraBuilder

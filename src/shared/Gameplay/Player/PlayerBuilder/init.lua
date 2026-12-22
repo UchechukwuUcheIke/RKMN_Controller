@@ -5,7 +5,7 @@ local GameplayFolder = ReplicatedStorage.Gameplay
 local Bounds = require(GameplayFolder.Combat.Data.Bounds)
 local CombatSimulation = require(GameplayFolder.Combat.CombatSimulation)
 local Health = require(GameplayFolder.Combat.Health)
-local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
+local PlayerCombatBuilder = require(GameplayFolder.Combat.PlayerCombatBuilder)
 local DialogueBuilder = require(GameplayFolder.Dialogue.DialogueBuilder)
 local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
 local DialogueVoiceCache = require(GameplayFolder.Dialogue.DialogueVoiceCache)
@@ -17,8 +17,8 @@ local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
 local HealthBar = require(GameplayFolder.Player.HealthBar)
 local RKMNCameraFacade = require(GameplayFolder.RKMNCamera.RKMNCameraFacade)
 local RKMNControllerFacade = require(GameplayFolder.RKMNController.RKMNControllerFacade)
-local RKMNControllerSetup = require(GameplayFolder.RKMNControllerSetup)
-local RespawnSetup = require(GameplayFolder.Respawn.RespawnSetup)
+local RKMNControllerBuilder = require(GameplayFolder.RKMNControllerBuilder)
+local RespawnBuilder = require(GameplayFolder.Respawn.RespawnBuilder)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
 local CheckpointRegistry = require(GameplayFolder.Respawn.CheckpointRegistry)
 local CheckpointTracker = require(GameplayFolder.Respawn.CheckpointTracker)
@@ -61,7 +61,7 @@ export type PlayerBuilderDependencies = {
 	StepRequester: StepRequester,
 	Camera: RKMNCameraFacade,
 	VoiceCache: DialogueVoiceCache,
-	Preferences: RKMNControllerSetup.Preferences,
+	Preferences: RKMNControllerBuilder.Preferences,
 	CheckpointTracker: CheckpointTracker,
 	DeathPenalty: DeathPenalty,
 	-- NOTE: keeping this temporarily. Would prefer some unified KillZone hitbox system
@@ -86,7 +86,7 @@ local function buildController(
 	character: Model,
 	dialogue: DialogueSession
 ): RKMNControllerFacade
-	return RKMNControllerSetup.Setup(
+	return RKMNControllerBuilder.Build(
 		character,
 		dependencies.KinematicSimulation,
 		dependencies.CombatSimulation,
@@ -158,7 +158,7 @@ local function buildRespawn(
 	deathCutscene: DeathCutscene,
 	hurtbox: PlayerHurtbox
 ): RespawnSequence
-	local respawn = RespawnSetup.Setup(character, {
+	local respawn = RespawnBuilder.Build(character, {
 		GetKillZoneBounds = dependencies.GetKillZoneBounds,
 		CheckpointTracker = dependencies.CheckpointTracker,
 		IsHealthDepleted = function()
@@ -193,7 +193,7 @@ end
 function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character: Model): PlayerCharacter
 	local dialogue = buildDialogue(dependencies, character)
 	local controller = buildController(dependencies, character, dialogue)
-	local combat = PlayerCombatSetup.Setup(
+	local combat = PlayerCombatBuilder.Build(
 		dependencies.CombatSimulation,
 		controller,
 		character,

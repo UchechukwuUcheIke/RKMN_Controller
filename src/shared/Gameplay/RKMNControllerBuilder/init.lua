@@ -96,7 +96,7 @@ type StateMachineContext = StateMachineContext.StateMachineContext
 type StateMachineContextDependencies = StateMachineContext.StateMachineContextDependencies
 type DiagnosticControllerQuery = DiagnosticControllerQuery.DiagnosticCollisionQuery
 
-local RKMNControllerSetup = {}
+local RKMNControllerBuilder = {}
 
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type CombatSimulation = CombatSimulation.CombatSimulation
@@ -204,7 +204,7 @@ local function makeTouchGamepad(deviceDetector: DeviceDetector, playerInput: Pla
     return TouchGamepadPresenter.new(deviceDetector, playerInput, gamepadUI, positioner, touchLayoutProfile)
 end
 
--- The player's controls outlive any one character, so the profile is created once rather than per Setup.
+-- The player's controls outlive any one character, so the profile is created once rather than per Build.
 local controlProfile = ControlProfile.new(KeyboardSchemes.Standard, GamepadSchemes.Standard)
 
 -- Created once for the same reason, so a log attached to the merger survives respawns. Each character's
@@ -320,7 +320,7 @@ local function makeTouchLayoutEditing(deviceDetector: DeviceDetector, playerInpu
     return { Editor = editor, Screen = screen, Canvas = canvas, Positioner = positioner, GamepadUI = gamepadUI }
 end
 
--- Setup runs per character, so the previous character's device tracking and touch controls are torn down first.
+-- Build runs per character, so the previous character's device tracking and touch controls are torn down first.
 -- The touch controls must go before their PlayerInputFacade does.
 local activeDeviceDetector: DeviceDetector? = nil
 local activeTouchGamepad: TouchGamepadPresenter? = nil
@@ -418,7 +418,7 @@ local function destroyController(simulation: KinematicSimulation): ()
     sessionInput.TimerRegistry:FlushAll()
 end
 
-function RKMNControllerSetup.Setup(
+function RKMNControllerBuilder.Build(
     character: Model,
     simulation: KinematicSimulation,
     combatSimulation: CombatSimulation,
@@ -515,4 +515,4 @@ function RKMNControllerSetup.Setup(
     return kinematicController
 end
 
-return RKMNControllerSetup
+return RKMNControllerBuilder

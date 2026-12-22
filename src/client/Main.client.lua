@@ -1,9 +1,9 @@
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RKMNCameraSetup = require(ReplicatedStorage.Gameplay.RKMNCameraSetup)
-local CombatSimulationSetup = require(ReplicatedStorage.Gameplay.Combat.CombatSimulationSetup)
-local EnemyTrackingSetup = require(ReplicatedStorage.Gameplay.Combat.EnemyTrackingSetup)
+local RKMNCameraBuilder = require(ReplicatedStorage.Gameplay.RKMNCameraBuilder)
+local CombatSimulationBuilder = require(ReplicatedStorage.Gameplay.Combat.CombatSimulationBuilder)
+local EnemyTrackingBuilder = require(ReplicatedStorage.Gameplay.Combat.EnemyTrackingBuilder)
 local StandardEnemyDefinitions = require(ReplicatedStorage.Gameplay.Combat.Enemy.StandardEnemyDefinitions)
 local ShotFiredPacket = require(ReplicatedStorage.Gameplay.Combat.Network.ShotFiredPacket)
 local ShotHitPacket = require(ReplicatedStorage.Gameplay.Combat.Network.ShotHitPacket)
@@ -19,7 +19,7 @@ local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 local DialogueBuilder = require(ReplicatedStorage.Gameplay.Dialogue.DialogueBuilder)
 local SubtitlePreferences = require(ReplicatedStorage.Gameplay.Dialogue.SubtitlePreferences)
 local VolumePreferences = require(ReplicatedStorage.Gameplay.Settings.VolumePreferences)
-local KillZoneSetup = require(ReplicatedStorage.Gameplay.Respawn.KillZoneSetup)
+local KillZoneBuilder = require(ReplicatedStorage.Gameplay.Respawn.KillZoneBuilder)
 local PlayerBuilder = require(ReplicatedStorage.Gameplay.Player.PlayerBuilder)
 local SpawnRequestPacket = require(ReplicatedStorage.Gameplay.Player.Network.SpawnRequestPacket)
 local PlayerPositionPacket = require(ReplicatedStorage.Gameplay.Player.Network.PlayerPositionPacket)
@@ -47,9 +47,9 @@ RunServiceAdapter.new("SimulationFrame", RenderPriorities.Kinematic, function(dt
     simulationLoop:Update(dt)
 end):Start()
 
-local rkmnCamera = RKMNCameraSetup.Setup(workspace.CurrentCamera)
-local combatSimulation, stepCombat = CombatSimulationSetup.Setup()
-local stepEnemyBoxes = EnemyTrackingSetup.Setup(combatSimulation.HurtboxRegistry, combatSimulation.HitboxRegistry, StandardEnemyDefinitions)
+local rkmnCamera = RKMNCameraBuilder.Build(workspace.CurrentCamera)
+local combatSimulation, stepCombat = CombatSimulationBuilder.Build()
+local stepEnemyBoxes = EnemyTrackingBuilder.Build(combatSimulation.HurtboxRegistry, combatSimulation.HitboxRegistry, StandardEnemyDefinitions)
 
 simulationLoop:AddStep(stepEnemyBoxes)
 simulationLoop:AddStep(function(dt: number)
@@ -78,7 +78,7 @@ local playerBuilderDependencies: PlayerBuilder.PlayerBuilderDependencies = {
         SubtitlePreferences = SubtitlePreferences.new(),
         VolumePreferences = volumePreferences,
     },
-    GetKillZoneBounds = KillZoneSetup.Setup(),
+    GetKillZoneBounds = KillZoneBuilder.Build(),
     CheckpointTracker = checkpointTracker,
     DeathPenalty = deathPenalty,
 }

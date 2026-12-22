@@ -15,9 +15,9 @@ type HitboxRegistry = HitboxRegistry.HitboxRegistry
 type HurtboxRegistry = HurtboxRegistry.HurtboxRegistry
 type Step = SimulationLoop.Step
 
-local EnemyTrackingSetup = {}
+local EnemyTrackingBuilder = {}
 
-function EnemyTrackingSetup.Setup(
+function EnemyTrackingBuilder.Build(
 	hurtboxRegistry: HurtboxRegistry,
 	hitboxRegistry: HitboxRegistry,
 	definitions: EnemyDefinitionRegistry
@@ -48,4 +48,4 @@ function EnemyTrackingSetup.Setup(
 	end
 end
 
-return EnemyTrackingSetup
+return EnemyTrackingBuilder

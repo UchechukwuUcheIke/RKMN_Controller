@@ -5,14 +5,14 @@ local DialogueSession = require(GameplayFolder.Dialogue.DialogueSession)
 local PlayerHurtbox = require(GameplayFolder.Player.PlayerHurtbox)
 local InvincibilityBlink = require(GameplayFolder.Player.InvincibilityBlink)
 local HealthBar = require(GameplayFolder.Player.HealthBar)
-local PlayerCombatSetup = require(GameplayFolder.Combat.PlayerCombatSetup)
+local PlayerCombatBuilder = require(GameplayFolder.Combat.PlayerCombatBuilder)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
 local DeathCutscene = require(GameplayFolder.Respawn.DeathCutscene)
 
 type DeathCutscene = DeathCutscene.DeathCutscene
 type DialogueSession = DialogueSession.DialogueSession
-type PlayerCombat = PlayerCombatSetup.PlayerCombat
+type PlayerCombat = PlayerCombatBuilder.PlayerCombat
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
 type InvincibilityBlink = InvincibilityBlink.InvincibilityBlink
 type HealthBar = HealthBar.HealthBar
