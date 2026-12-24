@@ -26,7 +26,7 @@ export type InputWidget = typeof(setmetatable(
 ))
 
 function InputWidget.new(playerInput: PlayerInputFacade): InputWidget
-	local self = setmetatable(Widget.new("InputWidget") :: any, InputWidget) :: InputWidget
+	local self = setmetatable(Widget.new("InputWidget", "INPUT") :: any, InputWidget) :: InputWidget
 	self._playerInput = playerInput
 	self:_createDataRows()
 

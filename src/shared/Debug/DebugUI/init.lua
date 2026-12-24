@@ -4,6 +4,7 @@ local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 
 local DebugModuleFolder = script.Parent
+local DebugPanel = require(DebugModuleFolder.DebugPanel)
 local WidgetsFolder = DebugModuleFolder.Widgets
 local PhysicsWidget = require(WidgetsFolder.PhysicsWidget)
 local InputWidget = require(WidgetsFolder.InputWidget)
@@ -13,37 +14,43 @@ local CombatWidget = require(WidgetsFolder.CombatWidget)
 local CombatRecorder = require(DebugModuleFolder.CombatRecorder)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 
+type CombatRecorder = CombatRecorder.CombatRecorder
+type CombatSimulation = CombatSimulation.CombatSimulation
+type DebugPanel = DebugPanel.DebugPanel
+type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
+
+const BOTTOM_LEFT = Vector2.new(0, 1)
+const TOP_RIGHT = Vector2.new(1, 0)
+
 local DebugUI = {}
 DebugUI.__index = DebugUI
 
-type PhysicsWidget = PhysicsWidget.PhysicsWidget
-type InputWidget = InputWidget.InputWidget
-type FlagsWidget = FlagsWidget.FlagsWidget
-type CombatWidget = CombatWidget.CombatWidget
-type CombatRecorder = CombatRecorder.CombatRecorder
-type CombatSimulation = CombatSimulation.CombatSimulation
-type PlayerMovementStateMachineWidget = PlayerMovementStateMachineWidget.PlayerMovementStateMachineWidget
-type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
-
 type DebugUIData = {
-	_kinematicController: RKMNControllerFacade,
-	_combatSimulation: CombatSimulation,
-	_combatRecorder: CombatRecorder,
 	_canvas: LayerCollector,
-	_frame: Frame,
-	physicsWidget: PhysicsWidget,
-	inputWidget: InputWidget,
-	playerMovementStateMachineWidget: PlayerMovementStateMachineWidget,
-	flagsWidget: FlagsWidget,
-	combatWidget: CombatWidget,
+	_panels: { DebugPanel },
 }
-
-type DebugUIPrototype = typeof(DebugUI)
 
 export type DebugUI = typeof(setmetatable(
 	{} :: DebugUIData,
-	{} :: DebugUIPrototype
+	{} :: typeof(DebugUI)
 ))
+
+local function buildControllerPanel(controller: RKMNControllerFacade): DebugPanel
+	local panel = DebugPanel.new("ControllerPanel", BOTTOM_LEFT)
+	panel:AddWidget(InputWidget.new(controller.PlayerInput))
+	panel:AddWidget(PlayerMovementStateMachineWidget.new(controller.PlayerMovementStateMachine))
+	panel:AddWidget(PhysicsWidget.new(controller.PhysicsResolver))
+	panel:AddWidget(FlagsWidget.new(controller.PlayerMovementStateMachine.Context))
+
+	return panel
+end
+
+local function buildCombatPanel(simulation: CombatSimulation, recorder: CombatRecorder): DebugPanel
+	local panel = DebugPanel.new("CombatPanel", TOP_RIGHT)
+	panel:AddWidget(CombatWidget.new(simulation, recorder))
+
+	return panel
+end
 
 function DebugUI.new(
 	layerCollector: LayerCollector,
@@ -53,33 +60,23 @@ function DebugUI.new(
 ): DebugUI
 	assert(kinematicController)
 
-	local data = {
-        _kinematicController = kinematicController,
-        _combatSimulation = combatSimulation,
-        _combatRecorder = combatRecorder,
-        _canvas = layerCollector,
-    } :: DebugUIData
+	local data: DebugUIData = {
+		_canvas = layerCollector,
+		_panels = {
+			buildControllerPanel(kinematicController),
+			buildCombatPanel(combatSimulation, combatRecorder),
+		},
+	}
 
 	local self = setmetatable(data, DebugUI)
-	self:_createFrame()
-	self:_createAndMountSubwidgets()
+	self:_mountPanels()
 	return self
 end
 
-function DebugUI._createFrame(self: DebugUI): ()
-	local frame = Instance.new("Frame")
-	frame.Name = "DebugUIFrame"
-	frame.Size = UDim2.fromOffset(300, 500)
-	frame.Position = UDim2.fromOffset(10, 10)
-	frame.BackgroundColor3 = Color3.new(0, 0, 0)
-	frame.BackgroundTransparency = 0.5
-	frame.Parent = self._canvas
-	self._frame = frame
-	local listLayout = Instance.new("UIListLayout")
-	listLayout.Parent = self._frame
-	listLayout.FillDirection = Enum.FillDirection.Vertical
-	listLayout.HorizontalFlex = Enum.UIFlexAlignment.Fill
-	listLayout.VerticalFlex = Enum.UIFlexAlignment.Fill
+function DebugUI._mountPanels(self: DebugUI): ()
+	for _, panel in self._panels do
+		panel:MountTo(self._canvas)
+	end
 end
 
 function DebugUI.Enable(self: DebugUI): ()
@@ -95,61 +92,16 @@ function DebugUI.Disable(self: DebugUI): ()
 end
 
 function DebugUI.Render(self: DebugUI): ()
-	self.physicsWidget:Render()
-	self.flagsWidget:Render({})
-	self.inputWidget:Render()
-	self.playerMovementStateMachineWidget:Render()
-	self.combatWidget:Render()
-end
-
-function DebugUI.Destroy(self: DebugUI)
-	self.physicsWidget:Destroy()
-	self.flagsWidget:Destroy()
-	self.inputWidget:Destroy()
-	self.playerMovementStateMachineWidget:Destroy()
-	self.combatWidget:Destroy()
-
-	if self._frame then
-		self._frame:Destroy()
+	for _, panel in self._panels do
+		panel:Render()
 	end
 end
 
-function DebugUI._createAndMountPhysicsWidget(self: DebugUI): ()
-	local physicsWidget: PhysicsWidget = PhysicsWidget.new(self._kinematicController.PhysicsResolver)
-	self.physicsWidget = physicsWidget
-	self.physicsWidget:MountTo(self._frame)
-end
-
-function DebugUI._createAndMountFlagWidget(self: DebugUI): ()
-	local flagsWidget: FlagsWidget = FlagsWidget.new()
-	self.flagsWidget = flagsWidget
-	self.flagsWidget:MountTo(self._frame)
-end
-
-function DebugUI._createAndMountPlayerMovementStateMachineWidget(self: DebugUI): ()
-	local playerMovementStateMachineWidget: PlayerMovementStateMachineWidget = PlayerMovementStateMachineWidget.new(self._kinematicController.PlayerMovementStateMachine)
-	self.playerMovementStateMachineWidget = playerMovementStateMachineWidget
-	self.playerMovementStateMachineWidget:MountTo(self._frame)
-end
-
-function DebugUI._createAndMountInputWidget(self: DebugUI): ()
-	local inputWidget: InputWidget = InputWidget.new(self._kinematicController.PlayerInput)
-	self.inputWidget = inputWidget
-	self.inputWidget:MountTo(self._frame)
-end
-
-function DebugUI._createAndMountCombatWidget(self: DebugUI): ()
-	local combatWidget: CombatWidget = CombatWidget.new(self._combatSimulation, self._combatRecorder)
-	self.combatWidget = combatWidget
-	self.combatWidget:MountTo(self._frame)
-end
-
-function DebugUI._createAndMountSubwidgets(self: DebugUI): ()
-	self:_createAndMountFlagWidget()
-	self:_createAndMountPhysicsWidget()
-	self:_createAndMountPlayerMovementStateMachineWidget()
-	self:_createAndMountInputWidget()
-	self:_createAndMountCombatWidget()
+function DebugUI.Destroy(self: DebugUI): ()
+	for _, panel in self._panels do
+		panel:Destroy()
+	end
+	table.clear(self._panels)
 end
 
 table.freeze(DebugUI)

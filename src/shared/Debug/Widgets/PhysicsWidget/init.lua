@@ -27,7 +27,7 @@ export type PhysicsWidget = typeof(setmetatable(
 ))
 
 function PhysicsWidget.new(physicsResolver: PhysicsResolverFacade): PhysicsWidget
-	local self = setmetatable(Widget.new("PhysicsWidget") :: any, PhysicsWidget) :: PhysicsWidget
+	local self = setmetatable(Widget.new("PhysicsWidget", "PHYSICS") :: any, PhysicsWidget) :: PhysicsWidget
 	self._physicsResolver = physicsResolver
 	self:_createDataRows()
 

@@ -27,7 +27,7 @@ export type PlayerMovementStateMachineWidget = typeof(setmetatable(
 ))
 
 function PlayerMovementStateMachineWidget.new(stateMachine: PlayerMovementStateMachine): PlayerMovementStateMachineWidget
-	local self = setmetatable(Widget.new("PlayerMovementStateMachineWidget") :: any, PlayerMovementStateMachineWidget) :: PlayerMovementStateMachineWidget
+	local self = setmetatable(Widget.new("PlayerMovementStateMachineWidget", "MOVEMENT") :: any, PlayerMovementStateMachineWidget) :: PlayerMovementStateMachineWidget
 	self._stateMachine = stateMachine
 	self:_createDataRows()
 

@@ -55,6 +55,16 @@ function StateMachineContext.HasFlag(self: StateMachineContext, key: string): bo
 	return self._flags[key] or false
 end
 
+function StateMachineContext.GetActiveFlags(self: StateMachineContext): { string }
+	local activeFlags = {}
+	for flag in self._flags do
+		table.insert(activeFlags, flag)
+	end
+	table.sort(activeFlags)
+
+	return activeFlags
+end
+
 function StateMachineContext.ClearFlag(self: StateMachineContext, key: string): ()
 	self._flags[key] = nil
 end

@@ -33,7 +33,7 @@ export type CombatWidget = typeof(setmetatable(
 ))
 
 function CombatWidget.new(combatSimulation: CombatSimulation, recorder: CombatRecorder): CombatWidget
-	local self = setmetatable(Widget.new("CombatWidget") :: any, CombatWidget) :: CombatWidget
+	local self = setmetatable(Widget.new("CombatWidget", "COMBAT") :: any, CombatWidget) :: CombatWidget
 	self._combatSimulation = combatSimulation
 	self._recorder = recorder
 	self:_createDataRows()

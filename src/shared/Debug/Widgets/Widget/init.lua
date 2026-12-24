@@ -7,6 +7,9 @@ local DataRow = require(WidgetsFolder.DataRow)
 
 type DataRow = DataRow.DataRow
 
+const HEADING_HEIGHT = 22
+const HEADING_TEXT_COLOR = Color3.fromRGB(255, 200, 80)
+
 export type WidgetData = {
 	IsMounted: boolean,
 	_canvas: Frame,
@@ -25,6 +28,20 @@ local function addVerticalLayout(canvas: Frame): ()
 	listLayout.Parent = canvas
 end
 
+local function addHeading(canvas: Frame, title: string): ()
+	local heading = Instance.new("TextLabel")
+	heading.Name = "Heading"
+	heading.Size = UDim2.new(1, 0, 0, HEADING_HEIGHT)
+	heading.LayoutOrder = -1
+	heading.BackgroundTransparency = 1
+	heading.Font = Enum.Font.RobotoMono
+	heading.TextSize = 14
+	heading.TextColor3 = HEADING_TEXT_COLOR
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.Text = title
+	heading.Parent = canvas
+end
+
 local function createCanvas(name: string): Frame
 	local canvas = Instance.new("Frame")
 	canvas.Name = name
@@ -36,11 +53,12 @@ local function createCanvas(name: string): Frame
 	return canvas
 end
 
-function Widget.new(name: string): Widget
+function Widget.new(name: string, title: string): Widget
 	local data: WidgetData = {
 		IsMounted = false,
 		_canvas = createCanvas(name),
 	}
+	addHeading(data._canvas, title)
 
 	return setmetatable(data, Widget)
 end
