@@ -2,17 +2,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DebuggerFolder = script.Parent
-local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
+local DebugInput = require(DebuggerFolder.DebugInput)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local CombatRecorder = require(DebuggerFolder.CombatRecorder)
 local VisualizerRenderer = require(DebuggerFolder.Visualizer.VisualizerRenderer)
-local StepRequester = require(DebuggerFolder.StepRequester)
-local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
 local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 
-type StepRequester = StepRequester.StepRequester
-type PauseRequester = PauseRequester.PauseRequester
-type DebugInputHandler = DebugInputHandler.InputHandler
+type DebugInput = DebugInput.DebugInput
 type DebugUI = DebugUI.DebugUI
 type CombatRecorder = CombatRecorder.CombatRecorder
 type VisualizerRenderer = VisualizerRenderer.VisualizerRenderer
@@ -20,12 +16,10 @@ type RunServiceAdapter = RunServiceAdapter.RunServiceAdapter
 type Connection = { Disconnect: (self: any) -> () }
 
 export type DebugFacadeDependencies = {
-	InputHandler: DebugInputHandler,
+	DebugInput: DebugInput,
 	CombatRecorder: CombatRecorder,
 	UserInterface: DebugUI,
 	Visualizers: { VisualizerRenderer },
-	PauseRequester: PauseRequester,
-	StepRequester: StepRequester,
 	RenderLoop: RunServiceAdapter,
 }
 
@@ -35,14 +29,11 @@ DebugFacade.ClassName = "DebugFacade"
 
 type DebugFacadeData = {
 	_isActive: boolean,
-	_pauseRequester: PauseRequester,
-	_stepRequester: StepRequester,
-	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
 	_combatRecorder: CombatRecorder,
 	_visualizers: { VisualizerRenderer },
 	_renderLoop: RunServiceAdapter,
-	_connections: {Connection},
+	_toggleConnection: Connection?,
 }
 
 type DebugFacadePrototype = typeof({__index = DebugFacade})
@@ -55,58 +46,23 @@ export type DebugFacade = typeof(setmetatable(
 function DebugFacade.new(dependencies: DebugFacadeDependencies): DebugFacade
 	local data: DebugFacadeData = {
 		_isActive = false,
-		_pauseRequester = dependencies.PauseRequester,
-		_stepRequester = dependencies.StepRequester,
-		_inputHandler = dependencies.InputHandler,
 		_userInterface = dependencies.UserInterface,
 		_combatRecorder = dependencies.CombatRecorder,
 		_visualizers = dependencies.Visualizers,
 		_renderLoop = dependencies.RenderLoop,
-		_connections = {},
+		_toggleConnection = nil,
 	}
 
 	local self = setmetatable(data, DebugFacade)
-	self:_bindInputSignals()
-	self._inputHandler:Enable()
+	self:_bindToggleSignal(dependencies.DebugInput)
 
 	return self
 end
 
-function DebugFacade._handlePauseToggled(self: DebugFacade): ()
-	if not self._isActive then
-		return
-	end
-
-	self._pauseRequester:Toggle()
-end
-
-function DebugFacade._handleOnStepForward(self: DebugFacade): ()
-	if not self._isActive then
-		return
-	end
-
-	self._stepRequester:RequestStep()
-end
-
-function DebugFacade._bindInputSignals(self: DebugFacade): ()
-	table.insert(self._connections, self._inputHandler.OnDebugToggled:Connect(function()
+function DebugFacade._bindToggleSignal(self: DebugFacade, debugInput: DebugInput): ()
+	self._toggleConnection = debugInput.OnDebugToggled:Connect(function()
 		self:Toggle()
-	end))
-
-	table.insert(self._connections, self._inputHandler.OnPauseToggled:Connect(function()
-		self:_handlePauseToggled()
-	end))
-
-	table.insert(self._connections, self._inputHandler.OnStepForward:Connect(function()
-		self:_handleOnStepForward()
-	end))
-end
-
-function DebugFacade._unbindSignals(self: DebugFacade): ()
-	for _, connection: Connection in ipairs(self._connections) do
-		connection:Disconnect()
-	end
-	table.clear(self._connections)
+	end)
 end
 
 function DebugFacade.Toggle(self: DebugFacade): ()
@@ -161,8 +117,9 @@ end
 
 function DebugFacade.Destroy(self: DebugFacade)
 	self:Disable()
-	self:_unbindSignals()
-	self._inputHandler:Destroy()
+	if self._toggleConnection then
+		self._toggleConnection:Disconnect()
+	end
 	self._userInterface:Destroy()
 	for _, visualizer in self._visualizers do
 		visualizer:Destroy()

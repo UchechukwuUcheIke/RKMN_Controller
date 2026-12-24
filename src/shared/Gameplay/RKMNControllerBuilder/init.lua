@@ -11,7 +11,7 @@ local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
-local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
+local DebugInput = require(ReplicatedStorage.Debug.DebugInput)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 local MovementStats = require(RKMNControllerFolder.MovementStats)
@@ -102,7 +102,7 @@ local RKMNControllerBuilder = {}
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type CombatSimulation = CombatSimulation.CombatSimulation
 type PauseRequester = PauseRequester.PauseRequester
-type StepRequester = StepRequester.StepRequester
+type DebugInput = DebugInput.DebugInput
 type DebugFacade = DebugFacade.DebugFacade
 type ScreenPauser = ScreenPauser.ScreenPauser
 type MainMenuPresenter = MainMenuPresenter.MainMenuPresenter
@@ -425,7 +425,7 @@ function RKMNControllerBuilder.Build(
     simulation: KinematicSimulation,
     combatSimulation: CombatSimulation,
     pauseRequester: PauseRequester,
-    stepRequester: StepRequester,
+    debugInput: DebugInput,
     dialogueEntryPoint: ExclusiveScreenMediator.EntryPoint,
     preferences: Preferences
 ): RKMNControllerFacade
@@ -509,7 +509,7 @@ function RKMNControllerBuilder.Build(
     )
 
     local debugScreenGui = mountScreenGui("DebugScreenGui")
-    local debugTool = DebugBuilder.Build(world, debugScreenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
+    local debugTool = DebugBuilder.Build(world, debugScreenGui, kinematicController, combatSimulation, debugInput)
     activeDebugFacade = debugTool
     simulation:RegisterPlayer(kinematicController)
     activeController = kinematicController

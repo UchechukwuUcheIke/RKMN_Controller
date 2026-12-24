@@ -6,6 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local DebugStep = require(ReplicatedStorage.Debug.DebugStep)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
@@ -22,7 +23,8 @@ local function makeRequester(isPaused)
 		self.Asks += 1
 		return self.Reply
 	end
-	return StepRequester.new(loop, packet), packet, stepDts
+	local debugInput = { OnStepForward = Signal.new() }
+	return StepRequester.new(loop, packet, debugInput), packet, stepDts, debugInput
 end
 
 describe("StepRequester", function()
@@ -30,6 +32,14 @@ describe("StepRequester", function()
 		local requester, _, stepDts = makeRequester(true)
 
 		requester:RequestStep()
+
+		expect(stepDts).toEqual({ DebugStep.Duration })
+	end)
+
+	it("asks for a step when the step key is pressed", function()
+		local _, _, stepDts, debugInput = makeRequester(true)
+
+		debugInput.OnStepForward:Fire()
 
 		expect(stepDts).toEqual({ DebugStep.Duration })
 	end)

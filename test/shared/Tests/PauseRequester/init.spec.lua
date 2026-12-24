@@ -6,6 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
+local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 
@@ -22,7 +23,8 @@ end
 local function makeRequester()
 	local loop = SimulationLoop.new()
 	local packet = makePacket()
-	return PauseRequester.new(loop, packet), loop, packet
+	local toggleRequested = Signal.new()
+	return PauseRequester.new(loop, packet, toggleRequested), loop, packet, toggleRequested
 end
 
 describe("PauseRequester", function()
@@ -64,6 +66,15 @@ describe("PauseRequester", function()
 
 		expect(packet.Asked).toEqual({ true, false })
 		expect(loop:IsPaused()).toBe(false)
+	end)
+
+	it("toggles when asked to through the signal", function()
+		local _, loop, packet, toggleRequested = makeRequester()
+		packet.Reply = true
+
+		toggleRequested:Fire()
+
+		expect(loop:IsPaused()).toBe(true)
 	end)
 
 	it("ignores a request made while another is waiting", function()

@@ -5,6 +5,7 @@ local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 type SimulationLoop = SimulationLoop.SimulationLoop
 -- Replies with whether the game is now paused, or nil if the server never answered.
 type SetPausedPacket = { Fire: (self: any, isPaused: boolean) -> boolean? }
+type ToggleRequested = { Connect: (self: any, onRequested: () -> ()) -> any }
 
 local PauseRequester = {}
 PauseRequester.__index = PauseRequester
@@ -22,14 +23,23 @@ export type PauseRequester = typeof(setmetatable(
 	{} :: PauseRequesterPrototype
 ))
 
-function PauseRequester.new(simulationLoop: SimulationLoop, setPausedPacket: SetPausedPacket): PauseRequester
+function PauseRequester.new(
+	simulationLoop: SimulationLoop,
+	setPausedPacket: SetPausedPacket,
+	toggleRequested: ToggleRequested
+): PauseRequester
 	local data: PauseRequesterData = {
 		_simulationLoop = simulationLoop,
 		_setPausedPacket = setPausedPacket,
 		_isWaiting = false,
 	}
 
-	return setmetatable(data, PauseRequester)
+	local self = setmetatable(data, PauseRequester)
+	toggleRequested:Connect(function()
+		self:Toggle()
+	end)
+
+	return self
 end
 
 function PauseRequester.IsPaused(self: PauseRequester): boolean

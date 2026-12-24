@@ -30,7 +30,7 @@ local ScreenFade = require(GameplayFolder.Respawn.ScreenFade)
 local SFXIDs = require(GameplayFolder.SFXEmitter.SFXIDs)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local SimulationLoop = require(GameplayFolder.SimulationLoop)
-local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
+local DebugInput = require(ReplicatedStorage.Debug.DebugInput)
 
 type Bounds = Bounds.Bounds
 type CheckpointTracker = CheckpointTracker.CheckpointTracker
@@ -50,7 +50,7 @@ type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
 type SimulationLoop = SimulationLoop.SimulationLoop
-type StepRequester = StepRequester.StepRequester
+type DebugInput = DebugInput.DebugInput
 type TripwireCrossingDetector = TripwireCrossingDetector.TripwireCrossingDetector
 
 export type PlayerBuilderDependencies = {
@@ -58,7 +58,7 @@ export type PlayerBuilderDependencies = {
 	KinematicSimulation: KinematicSimulation,
 	CombatSimulation: CombatSimulation,
 	PauseRequester: PauseRequester,
-	StepRequester: StepRequester,
+	DebugInput: DebugInput,
 	Camera: RKMNCameraFacade,
 	VoiceCache: DialogueVoiceCache,
 	Preferences: RKMNControllerBuilder.Preferences,
@@ -91,7 +91,7 @@ local function buildController(
 		dependencies.KinematicSimulation,
 		dependencies.CombatSimulation,
 		dependencies.PauseRequester,
-		dependencies.StepRequester,
+		dependencies.DebugInput,
 		dialogue,
 		dependencies.Preferences
 	)

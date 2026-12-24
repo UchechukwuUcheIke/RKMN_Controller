@@ -7,29 +7,29 @@ local Signal = require(DevPackages.goodsignal)
 local DebuggerFolder = script.Parent
 local KeyBindings = require(DebuggerFolder.KeyBindings)
 
-local DebugInputHandler = {}
-DebugInputHandler.__index = DebugInputHandler
+local DebugInput = {}
+DebugInput.__index = DebugInput
 
 type Signal = typeof(Signal)
 
-type InputHandlerData = {
+type DebugInputData = {
 	OnDebugToggled: Signal,
 	OnPauseToggled: Signal,
     OnStepForward: Signal,
     _inputConnection: RBXScriptConnection?
 }
 
-type InputHandlerPrototype = typeof(DebugInputHandler)
+type DebugInputPrototype = typeof(DebugInput)
 
 type KeyBindings = KeyBindings.KeyBindings
 
-export type InputHandler = typeof(setmetatable(
-	{} :: InputHandlerData,
-	{} :: InputHandlerPrototype
+export type DebugInput = typeof(setmetatable(
+	{} :: DebugInputData,
+	{} :: DebugInputPrototype
 ))
 
-function DebugInputHandler.new(): InputHandler
-	local self = setmetatable({}, DebugInputHandler)
+function DebugInput.new(): DebugInput
+	local self = setmetatable({}, DebugInput)
 	
 	self.OnDebugToggled = Signal.new()
 	self.OnPauseToggled = Signal.new()
@@ -43,7 +43,7 @@ function checkIsKeyPressed(keyCode: Enum.KeyCode, keyBindings: KeyBindings): boo
     return keyBindings[keyCode] ~= nil
 end
 
-function DebugInputHandler._handleInputBegan(self: InputHandler, input: InputObject, gameProcessed: boolean): ()
+function DebugInput._handleInputBegan(self: DebugInput, input: InputObject, gameProcessed: boolean): ()
     if gameProcessed then
         return
     end
@@ -57,7 +57,7 @@ function DebugInputHandler._handleInputBegan(self: InputHandler, input: InputObj
 	end
 end
 
-function DebugInputHandler.Enable(self: InputHandler): ()
+function DebugInput.Enable(self: DebugInput): ()
 	if self._inputConnection then
         return
     end
@@ -67,7 +67,7 @@ function DebugInputHandler.Enable(self: InputHandler): ()
 	end)
 end
 
-function DebugInputHandler.Disable(self: InputHandler): ()
+function DebugInput.Disable(self: DebugInput): ()
 	if not self._inputConnection then
 		return
 	end
@@ -76,12 +76,12 @@ function DebugInputHandler.Disable(self: InputHandler): ()
 	self._inputConnection = nil
 end
 
-function DebugInputHandler.Destroy(self: InputHandler): ()
+function DebugInput.Destroy(self: DebugInput): ()
 	self:Disable()
 	self.OnDebugToggled:Destroy()
 	self.OnPauseToggled:Destroy()
 	self.OnStepForward:Destroy()
 end
 
-return DebugInputHandler
+return DebugInput
 

@@ -14,6 +14,7 @@ local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulati
 local SimulationLoop = require(ReplicatedStorage.Gameplay.SimulationLoop)
 local StepPacket = require(ReplicatedStorage.Debug.Network.StepPacket)
 local StepRequester = require(ReplicatedStorage.Debug.StepRequester)
+local DebugInput = require(ReplicatedStorage.Debug.DebugInput)
 local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
 local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 local DialogueBuilder = require(ReplicatedStorage.Gameplay.Dialogue.DialogueBuilder)
@@ -41,8 +42,11 @@ end)
 
 local simulationLoop = SimulationLoop.new()
 local kinematicSimulation = KinematicSimulation.new()
-local pauseRequester = PauseRequester.new(simulationLoop, SetPausedPacket)
-local stepRequester = StepRequester.new(simulationLoop, StepPacket)
+local debugInput = DebugInput.new()
+local pauseRequester = PauseRequester.new(simulationLoop, SetPausedPacket, debugInput.OnPauseToggled)
+-- Listens for as long as the session runs, so nothing needs to hold on to it.
+StepRequester.new(simulationLoop, StepPacket, debugInput)
+debugInput:Enable()
 RunServiceAdapter.new("SimulationFrame", RenderPriorities.Kinematic, function(dt: number)
     simulationLoop:Update(dt)
 end):Start()
@@ -71,7 +75,7 @@ local playerBuilderDependencies: PlayerBuilder.PlayerBuilderDependencies = {
     KinematicSimulation = kinematicSimulation,
     CombatSimulation = combatSimulation,
     PauseRequester = pauseRequester,
-    StepRequester = stepRequester,
+    DebugInput = debugInput,
     Camera = rkmnCamera,
     VoiceCache = voiceCache,
     Preferences = {
