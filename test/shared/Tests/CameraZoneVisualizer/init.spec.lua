@@ -8,7 +8,7 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 
 local CameraZone = require(ReplicatedStorage.Gameplay.RKMNCamera.Data.CameraZone)
-local visualizeCameraZones = require(ReplicatedStorage.Debug.Visualizers.CameraZoneVisualizer)
+local visualizeCameraZones = require(ReplicatedStorage.Debug.Visualizer.CameraZoneVisualizer)
 local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
 
 describe("CameraZoneVisualizer", function()

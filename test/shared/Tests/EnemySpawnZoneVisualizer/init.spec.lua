@@ -9,7 +9,7 @@ local beforeEach = JestGlobals.beforeEach
 
 local EnemyPlacement = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemyPlacement)
 local EnemySpawnZoneDefinition = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemySpawnZoneDefinition)
-local visualizeEnemySpawnZones = require(ReplicatedStorage.Debug.Visualizers.EnemySpawnZoneVisualizer)
+local visualizeEnemySpawnZones = require(ReplicatedStorage.Debug.Visualizer.EnemySpawnZoneVisualizer)
 local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
 
 const ENEMY_TYPE = "TestEnemy"

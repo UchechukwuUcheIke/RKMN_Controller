@@ -1,7 +1,8 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local DebugFolder = script.Parent.Parent
-local BoxSpecification = require(DebugFolder.Data.BoxSpecification)
+local VisualizerFolder = script.Parent
+local DebugFolder = VisualizerFolder.Parent
+local BoxSpecification = require(VisualizerFolder.Data.BoxSpecification)
 local BoxColors = require(DebugFolder.Data.BoxColors)
 local CombatRecorder = require(DebugFolder.CombatRecorder)
 local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)

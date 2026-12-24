@@ -6,7 +6,7 @@ local describe = JestGlobals.describe
 local it = JestGlobals.it
 local expect = JestGlobals.expect
 
-local BoxSpecification = require(ReplicatedStorage.Debug.Data.BoxSpecification)
+local BoxSpecification = require(ReplicatedStorage.Debug.Visualizer.Data.BoxSpecification)
 
 describe("BoxSpecification", function()
 	it("holds the center, size, color and transparency it was built with", function()

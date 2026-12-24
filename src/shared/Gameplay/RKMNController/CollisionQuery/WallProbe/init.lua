@@ -57,7 +57,7 @@ function WallProbe.CheckContact(self: WallProbe, direction: Direction): CastResu
 	local raycastResult: RaycastResult<BasePart>? = self._world:Raycast(rayOrigin, direction * castDistance, self._raycastParams)
 	local hasContact: boolean = (raycastResult ~= nil) and not self._slopeClassifier:IsSurfaceWalkable(raycastResult.Normal)
 
-	return CastResult.fromRaycast(hasContact, rayOrigin, direction)
+	return CastResult.fromRaycast(hasContact, rayOrigin, direction * castDistance)
 end
 
 table.freeze(WallProbe)

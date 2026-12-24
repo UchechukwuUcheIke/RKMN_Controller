@@ -97,6 +97,14 @@ describe("WallProbe", function()
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(true)
 		end)
 
+		it("should record a cast volume as long as the distance it cast", function()
+			local castDistance = tolerances.WallCheckDistance + tolerances.SkinWidth
+
+			local result = probe:CheckContact(Direction.Right)
+
+			expect(result.CastVolume.Size.Z).toBeCloseTo(castDistance, 4)
+		end)
+
 		it("should return no contact for Direction.None", function()
 			WorldFixtures.spawnWallWithNearFaceAtX(world, 1.3)
 			WorldFixtures.spawnWallWithNearFaceAtX(world, -1.3)

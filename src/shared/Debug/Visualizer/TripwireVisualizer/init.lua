@@ -1,7 +1,8 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local DebugFolder = script.Parent.Parent
-local BoxSpecification = require(DebugFolder.Data.BoxSpecification)
+local VisualizerFolder = script.Parent
+local DebugFolder = VisualizerFolder.Parent
+local BoxSpecification = require(VisualizerFolder.Data.BoxSpecification)
 local BoxColors = require(DebugFolder.Data.BoxColors)
 local DialogueTripwire = require(ReplicatedStorage.Gameplay.Dialogue.Data.DialogueTripwire)
 

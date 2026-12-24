@@ -1,7 +1,7 @@
 --!strict
-local DebugFolder = script.Parent
-local BoxAdornmentPool = require(DebugFolder.BoxAdornmentPool)
-local BoxSpecification = require(DebugFolder.Data.BoxSpecification)
+local VisualizerFolder = script.Parent
+local BoxAdornmentPool = require(VisualizerFolder.BoxAdornmentPool)
+local BoxSpecification = require(VisualizerFolder.Data.BoxSpecification)
 
 type BoxAdornmentPool = BoxAdornmentPool.BoxAdornmentPool
 type BoxSpecification = BoxSpecification.BoxSpecification

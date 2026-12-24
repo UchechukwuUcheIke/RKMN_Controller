@@ -8,8 +8,8 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local BoxAdornmentPool = require(ReplicatedStorage.Debug.BoxAdornmentPool)
-local BoxSpecification = require(ReplicatedStorage.Debug.Data.BoxSpecification)
+local BoxAdornmentPool = require(ReplicatedStorage.Debug.Visualizer.BoxAdornmentPool)
+local BoxSpecification = require(ReplicatedStorage.Debug.Visualizer.Data.BoxSpecification)
 
 local function makeBoxSpecification(center, size, color, transparency)
 	return BoxSpecification.new(center or Vector2.zero, size or Vector2.one, color or Color3.new(), transparency or 0)

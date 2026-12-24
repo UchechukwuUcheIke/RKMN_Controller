@@ -8,8 +8,8 @@ local expect = JestGlobals.expect
 local beforeEach = JestGlobals.beforeEach
 local afterEach = JestGlobals.afterEach
 
-local VisualizerRenderer = require(ReplicatedStorage.Debug.VisualizerRenderer)
-local BoxSpecification = require(ReplicatedStorage.Debug.Data.BoxSpecification)
+local VisualizerRenderer = require(ReplicatedStorage.Debug.Visualizer.VisualizerRenderer)
+local BoxSpecification = require(ReplicatedStorage.Debug.Visualizer.Data.BoxSpecification)
 
 const FOLDER_NAME = "TestVisualizerFolder"
 const BOX_CENTER = Vector2.new(5, 1)

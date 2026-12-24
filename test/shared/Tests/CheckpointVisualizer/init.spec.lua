@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local Checkpoint = require(ReplicatedStorage.Gameplay.Respawn.Checkpoint)
-local visualizeCheckpoints = require(ReplicatedStorage.Debug.Visualizers.CheckpointVisualizer)
+local visualizeCheckpoints = require(ReplicatedStorage.Debug.Visualizer.CheckpointVisualizer)
 local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
 
 const LINE_X = 5

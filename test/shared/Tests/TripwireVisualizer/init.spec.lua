@@ -7,7 +7,7 @@ local it = JestGlobals.it
 local expect = JestGlobals.expect
 
 local DialogueTripwire = require(ReplicatedStorage.Gameplay.Dialogue.Data.DialogueTripwire)
-local visualizeTripwires = require(ReplicatedStorage.Debug.Visualizers.TripwireVisualizer)
+local visualizeTripwires = require(ReplicatedStorage.Debug.Visualizer.TripwireVisualizer)
 local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
 
 const FIRST_X = 5
