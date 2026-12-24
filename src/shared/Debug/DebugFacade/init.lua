@@ -1,36 +1,33 @@
 --!strict
-
-local RunService = game:GetService("RunService")
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
-local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 
 local DebuggerFolder = script.Parent
 local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local CombatRecorder = require(DebuggerFolder.CombatRecorder)
 local VisualizerRenderer = require(DebuggerFolder.Visualizer.VisualizerRenderer)
-local VisualizersBuilder = require(DebuggerFolder.Visualizer.VisualizersBuilder)
-local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
-local DiagnosticCollisionQuery = require(DebuggerFolder.DiagnosticCollisionQuery)
 local StepRequester = require(DebuggerFolder.StepRequester)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
-local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
+local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 
 type StepRequester = StepRequester.StepRequester
 type PauseRequester = PauseRequester.PauseRequester
-type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type DebugInputHandler = DebugInputHandler.InputHandler
-type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
 type CombatRecorder = CombatRecorder.CombatRecorder
 type VisualizerRenderer = VisualizerRenderer.VisualizerRenderer
-type CombatSimulation = CombatSimulation.CombatSimulation
+type RunServiceAdapter = RunServiceAdapter.RunServiceAdapter
 type Connection = { Disconnect: (self: any) -> () }
 
-local RENDER_BIND_NAME = "DebugKinematicLoop"
+export type DebugFacadeDependencies = {
+	InputHandler: DebugInputHandler,
+	CombatRecorder: CombatRecorder,
+	UserInterface: DebugUI,
+	Visualizers: { VisualizerRenderer },
+	PauseRequester: PauseRequester,
+	StepRequester: StepRequester,
+	RenderLoop: RunServiceAdapter,
+}
 
 local DebugFacade = {}
 DebugFacade.__index = DebugFacade
@@ -38,16 +35,13 @@ DebugFacade.ClassName = "DebugFacade"
 
 type DebugFacadeData = {
 	_isActive: boolean,
-	_world: WorldRoot,
-	_combatSimulation: CombatSimulation,
 	_pauseRequester: PauseRequester,
 	_stepRequester: StepRequester,
-	_layerCollector: LayerCollector,
-	_kinematicController: RKMNControllerFacade,
 	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
 	_combatRecorder: CombatRecorder,
 	_visualizers: { VisualizerRenderer },
+	_renderLoop: RunServiceAdapter,
 	_connections: {Connection},
 }
 
@@ -58,32 +52,24 @@ export type DebugFacade = typeof(setmetatable(
 	{} :: DebugFacadePrototype
 ))
 
-function DebugFacade.new(world: WorldRoot, layerCollector: LayerCollector, kinematicController: RKMNControllerFacade, combatSimulation: CombatSimulation, pauseRequester: PauseRequester, stepRequester: StepRequester): DebugFacade
-	local self = setmetatable({}, DebugFacade)
+function DebugFacade.new(dependencies: DebugFacadeDependencies): DebugFacade
+	local data: DebugFacadeData = {
+		_isActive = false,
+		_pauseRequester = dependencies.PauseRequester,
+		_stepRequester = dependencies.StepRequester,
+		_inputHandler = dependencies.InputHandler,
+		_userInterface = dependencies.UserInterface,
+		_combatRecorder = dependencies.CombatRecorder,
+		_visualizers = dependencies.Visualizers,
+		_renderLoop = dependencies.RenderLoop,
+		_connections = {},
+	}
 
-	self._world = world
-	self._combatSimulation = combatSimulation
-	self._pauseRequester = pauseRequester
-	self._stepRequester = stepRequester
-	self._kinematicController = kinematicController
-	self._layerCollector = layerCollector
-	self._isActive = false
-	self._connections = {}
-
-	self:_instantiateSubModules()
+	local self = setmetatable(data, DebugFacade)
 	self:_bindInputSignals()
 	self._inputHandler:Enable()
 
 	return self
-end
-
-function DebugFacade._instantiateSubModules(self: DebugFacade): ()
-	self._inputHandler = DebugInputHandler.new()
-	self._combatRecorder = CombatRecorder.new(self._combatSimulation)
-	self._userInterface = DebugUI.new(self._layerCollector, self._kinematicController, self._combatSimulation, self._combatRecorder)
-
-	local collisionQuery: DiagnosticCollisionQuery = (self._kinematicController.CollisionQuery :: any) :: DiagnosticCollisionQuery
-	self._visualizers = VisualizersBuilder.Build(self._world, self._combatSimulation, self._combatRecorder, collisionQuery)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -139,12 +125,6 @@ function DebugFacade._enableSubmodules(self: DebugFacade): ()
 	self._userInterface:Enable()
 end
 
-function DebugFacade._bindRenderStep(self: DebugFacade): ()
-	RunService:BindToRenderStep(RENDER_BIND_NAME, RenderPriorities.Debug, function(deltaTime: number)
-		self:Update(deltaTime)
-	end)
-end
-
 function DebugFacade.Enable(self: DebugFacade): ()
 	if self._isActive then
 		return
@@ -152,7 +132,7 @@ function DebugFacade.Enable(self: DebugFacade): ()
 
 	self._isActive = true
 	self:_enableSubmodules()
-	self:_bindRenderStep()
+	self._renderLoop:Start()
 end
 
 function DebugFacade._disableSubmodules(self: DebugFacade): ()
@@ -168,7 +148,7 @@ function DebugFacade.Disable(self: DebugFacade): ()
 	end
 
 	self._isActive = false
-	RunService:UnbindFromRenderStep(RENDER_BIND_NAME)
+	self._renderLoop:Stop()
 	self:_disableSubmodules()
 end
 
@@ -188,6 +168,7 @@ function DebugFacade.Destroy(self: DebugFacade)
 		visualizer:Destroy()
 	end
 	self._combatRecorder:Destroy()
+	self._renderLoop:Destroy()
 end
 
 return DebugFacade

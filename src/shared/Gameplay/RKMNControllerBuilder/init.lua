@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DebugModuleFolder = ReplicatedStorage.Debug
 local DebugFacade = require(DebugModuleFolder.DebugFacade)
+local DebugBuilder = require(DebugModuleFolder.DebugBuilder)
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
@@ -508,7 +509,7 @@ function RKMNControllerBuilder.Build(
     )
 
     local debugScreenGui = mountScreenGui("DebugScreenGui")
-    local debugTool = DebugFacade.new(world, debugScreenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
+    local debugTool = DebugBuilder.Build(world, debugScreenGui, kinematicController, combatSimulation, pauseRequester, stepRequester)
     activeDebugFacade = debugTool
     simulation:RegisterPlayer(kinematicController)
     activeController = kinematicController
