@@ -10,6 +10,7 @@ local VisualizersBuilder = require(DebugFolder.Visualizer.VisualizersBuilder)
 local DiagnosticCollisionQuery = require(DebugFolder.DiagnosticCollisionQuery)
 local RKMNControllerFacade = require(ReplicatedStorage.Gameplay.RKMNController.RKMNControllerFacade)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
+local RKMNCameraFacade = require(ReplicatedStorage.Gameplay.RKMNCamera.RKMNCameraFacade)
 local RenderPriorities = require(ReplicatedStorage.Core.RenderPriorities)
 local RunServiceAdapter = require(ReplicatedStorage.Core.RunServiceAdapter)
 
@@ -18,6 +19,7 @@ type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuer
 type DebugInput = DebugInput.DebugInput
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type CombatSimulation = CombatSimulation.CombatSimulation
+type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 
 const RENDER_BIND_NAME = "DebugKinematicLoop"
 
@@ -28,6 +30,7 @@ function DebugBuilder.Build(
 	layerCollector: LayerCollector,
 	kinematicController: RKMNControllerFacade,
 	combatSimulation: CombatSimulation,
+	camera: RKMNCameraFacade,
 	debugInput: DebugInput
 ): DebugFacade
 	local combatRecorder = CombatRecorder.new(combatSimulation)
@@ -39,7 +42,7 @@ function DebugBuilder.Build(
 	end)
 
 	local visualizers = VisualizersBuilder.Build(world, combatSimulation, combatRecorder, collisionQuery)
-	local debugUI = DebugUI.new(layerCollector, kinematicController, combatSimulation, combatRecorder)
+	local debugUI = DebugUI.new(layerCollector, kinematicController, combatSimulation, combatRecorder, camera)
 	debugFacade = DebugFacade.new({
 		DebugInput = debugInput,
 		CombatRecorder = combatRecorder,

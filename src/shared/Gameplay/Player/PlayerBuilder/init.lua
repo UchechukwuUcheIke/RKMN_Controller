@@ -92,6 +92,7 @@ local function buildController(
 		dependencies.CombatSimulation,
 		dependencies.PauseRequester,
 		dependencies.DebugInput,
+		dependencies.Camera,
 		dialogue,
 		dependencies.Preferences
 	)

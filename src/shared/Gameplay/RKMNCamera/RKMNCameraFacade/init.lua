@@ -116,6 +116,10 @@ function RKMNCameraFacade._getPlayerCFrame(self: RKMNCameraFacade): CFrame?
     return rootPart.CFrame
 end
 
+function RKMNCameraFacade.GetPosition(self: RKMNCameraFacade): Vector3
+    return self._camera.CFrame.Position
+end
+
 function RKMNCameraFacade.GetViewParams(self: RKMNCameraFacade): ViewParams
     return self._viewParams
 end

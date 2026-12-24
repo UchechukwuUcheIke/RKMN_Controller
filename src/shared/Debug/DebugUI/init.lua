@@ -11,16 +11,20 @@ local InputWidget = require(WidgetsFolder.InputWidget)
 local PlayerMovementStateMachineWidget = require(WidgetsFolder.PlayerMovementStateMachineWidget)
 local FlagsWidget = require(WidgetsFolder.FlagsWidget)
 local CombatWidget = require(WidgetsFolder.CombatWidget)
+local CameraWidget = require(WidgetsFolder.CameraWidget)
+local RKMNCameraFacade = require(ReplicatedStorage.Gameplay.RKMNCamera.RKMNCameraFacade)
 local CombatRecorder = require(DebugModuleFolder.CombatRecorder)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 
 type CombatRecorder = CombatRecorder.CombatRecorder
 type CombatSimulation = CombatSimulation.CombatSimulation
+type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type DebugPanel = DebugPanel.DebugPanel
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 
 const BOTTOM_LEFT = Vector2.new(0, 1)
 const TOP_RIGHT = Vector2.new(1, 0)
+const BOTTOM_RIGHT = Vector2.new(1, 1)
 
 local DebugUI = {}
 DebugUI.__index = DebugUI
@@ -52,11 +56,19 @@ local function buildCombatPanel(simulation: CombatSimulation, recorder: CombatRe
 	return panel
 end
 
+local function buildCameraPanel(camera: RKMNCameraFacade): DebugPanel
+	local panel = DebugPanel.new("CameraPanel", BOTTOM_RIGHT)
+	panel:AddWidget(CameraWidget.new(camera))
+
+	return panel
+end
+
 function DebugUI.new(
 	layerCollector: LayerCollector,
 	kinematicController: RKMNControllerFacade,
 	combatSimulation: CombatSimulation,
-	combatRecorder: CombatRecorder
+	combatRecorder: CombatRecorder,
+	camera: RKMNCameraFacade
 ): DebugUI
 	assert(kinematicController)
 
@@ -65,6 +77,7 @@ function DebugUI.new(
 		_panels = {
 			buildControllerPanel(kinematicController),
 			buildCombatPanel(combatSimulation, combatRecorder),
+			buildCameraPanel(camera),
 		},
 	}
 
