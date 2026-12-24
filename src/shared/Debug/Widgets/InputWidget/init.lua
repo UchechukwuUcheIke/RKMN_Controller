@@ -1,20 +1,19 @@
 --!strict
-local InputWidget = {}
-InputWidget.__index = InputWidget
-
 local WidgetsFolder = script.Parent
+local Widget = require(WidgetsFolder.Widget)
 local DataRow = require(WidgetsFolder.DataRow)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PlayerInputFacade = require(ReplicatedStorage.Gameplay.Input.PlayerInput.PlayerInputFacade)
 
+local InputWidget = setmetatable({}, { __index = Widget })
+InputWidget.__index = InputWidget
+
 type PlayerInputFacade = PlayerInputFacade.PlayerInputFacade
 type DataRow = DataRow.DataRow
 
-type InputWidgetData = {
-    IsMounted: boolean,
+type InputWidgetData = Widget.WidgetData & {
     _playerInput: PlayerInputFacade,
-    _canvas: Frame,
     _moveDirectionRow: DataRow,
     _isHoldingJumpRow: DataRow
 }
@@ -27,25 +26,11 @@ export type InputWidget = typeof(setmetatable(
 ))
 
 function InputWidget.new(playerInput: PlayerInputFacade): InputWidget
-    local data = {
-        IsMounted = false,
-        _playerInput = playerInput,
-    } :: InputWidgetData
+	local self = setmetatable(Widget.new("InputWidget") :: any, InputWidget) :: InputWidget
+	self._playerInput = playerInput
+	self:_createDataRows()
 
-    local self = setmetatable(data, InputWidget)
-    self:_createUI()
-
-    return self
-end
-
-function InputWidget.MountTo(self: InputWidget, layerCollector: Instance)
-    self._canvas.Parent = layerCollector
-    self.IsMounted = true
-end
-
-function InputWidget.Dismount(self: InputWidget)
-    self._canvas.Parent = nil
-    self.IsMounted = true
+	return self
 end
 
 function InputWidget.Render(self: InputWidget)
@@ -53,41 +38,9 @@ function InputWidget.Render(self: InputWidget)
     self._isHoldingJumpRow:UpdateValue(tostring(self._playerInput:IsHoldingJump()))
 end
 
-function InputWidget.Destroy(self: InputWidget)
-    self._moveDirectionRow:Destroy()
-    self._isHoldingJumpRow:Destroy()
-    self._canvas:Destroy()
-    setmetatable(self :: any, nil)
-    table.freeze(self)
-end
-
-function InputWidget._createUI(self: InputWidget): ()
-    self:_createCanvas()
-    self:_createListLayout()
-    self:_createDataRows()
-end
-
 function InputWidget._createDataRows(self: InputWidget): ()
-    self._moveDirectionRow = DataRow.new("Move Direction", "0")
-    self._moveDirectionRow:MountTo(self._canvas)
-    
-    self._isHoldingJumpRow = DataRow.new("Holding Jump", "false")
-    self._isHoldingJumpRow:MountTo(self._canvas)
-end
-
-function InputWidget._createCanvas(self: InputWidget): ()
-    self._canvas = Instance.new("Frame")
-    self._canvas.Name = "InputWidget"
-    self._canvas.BackgroundTransparency = 1
-end
-
-function InputWidget._createListLayout(self: InputWidget): ()
-    local listLayout = Instance.new("UIListLayout")
-	listLayout.Parent = self._canvas
-    listLayout.FillDirection = Enum.FillDirection.Vertical
-    listLayout.ItemLineAlignment = Enum.ItemLineAlignment.Automatic
-    listLayout.HorizontalFlex = Enum.UIFlexAlignment.Fill
-	listLayout.VerticalFlex = Enum.UIFlexAlignment.Fill
+	self._moveDirectionRow = self:AddRow("Move Direction", "0")
+	self._isHoldingJumpRow = self:AddRow("Holding Jump", "false")
 end
 
 table.freeze(InputWidget)
