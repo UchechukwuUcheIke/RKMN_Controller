@@ -17,4 +17,12 @@ describe("BoxSpecification", function()
 		expect(specification.Color).toEqual(Color3.new(1, 0, 0))
 		expect(specification.Transparency).toBe(0.5)
 	end)
+
+	it("makes a tall thin line at an x coordinate", function()
+		local xCoordinate = 5
+		local line = BoxSpecification.verticalLine(xCoordinate, Color3.new(1, 0, 0), 0.5)
+
+		expect(line.Center).toEqual(Vector2.new(xCoordinate, 0))
+		expect(line.Size.Y).toBeGreaterThan(line.Size.X)
+	end)
 end)

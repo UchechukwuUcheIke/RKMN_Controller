@@ -11,18 +11,9 @@ local DebuggerFolder = script.Parent
 local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
 local DebugWorldVisualizer = require(DebuggerFolder.DebugWorldVisualizer)
-local CombatEventVisualizer = require(DebuggerFolder.CombatEventVisualizer)
 local CombatRecorder = require(DebuggerFolder.CombatRecorder)
-local HitboxVisualizer = require(DebuggerFolder.HitboxVisualizer)
-local HurtboxVisualizer = require(DebuggerFolder.HurtboxVisualizer)
-local TripwireVisualizer = require(DebuggerFolder.TripwireVisualizer)
-local CheckpointVisualizer = require(DebuggerFolder.CheckpointVisualizer)
-local EnemySpawnZoneVisualizer = require(DebuggerFolder.EnemySpawnZoneVisualizer)
-local CameraZoneVisualizer = require(DebuggerFolder.CameraZoneVisualizer)
-local CameraZoneRegistry = require(ReplicatedStorage.Gameplay.RKMNCamera.CameraZoneRegistry)
-local DialogueTripwireRegistry = require(ReplicatedStorage.Gameplay.Dialogue.DialogueTripwireRegistry)
-local CheckpointRegistry = require(ReplicatedStorage.Gameplay.Respawn.CheckpointRegistry)
-local EnemySpawnZoneRegistry = require(ReplicatedStorage.Gameplay.Combat.Enemy.EnemySpawnZoneRegistry)
+local VisualizerRenderer = require(DebuggerFolder.VisualizerRenderer)
+local VisualizersBuilder = require(DebuggerFolder.VisualizersBuilder)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local DiagnosticCollisionQuery = require(DebuggerFolder.DiagnosticCollisionQuery)
 local StepRequester = require(DebuggerFolder.StepRequester)
@@ -36,14 +27,8 @@ type DebugInputHandler = DebugInputHandler.InputHandler
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
 type DebugWorldVisualizer = DebugWorldVisualizer.DebugWorldVisualizer
-type CombatEventVisualizer = CombatEventVisualizer.CombatEventVisualizer
 type CombatRecorder = CombatRecorder.CombatRecorder
-type HitboxVisualizer = HitboxVisualizer.HitboxVisualizer
-type HurtboxVisualizer = HurtboxVisualizer.HurtboxVisualizer
-type TripwireVisualizer = TripwireVisualizer.TripwireVisualizer
-type CheckpointVisualizer = CheckpointVisualizer.CheckpointVisualizer
-type EnemySpawnZoneVisualizer = EnemySpawnZoneVisualizer.EnemySpawnZoneVisualizer
-type CameraZoneVisualizer = CameraZoneVisualizer.CameraZoneVisualizer
+type VisualizerRenderer = VisualizerRenderer.VisualizerRenderer
 type CombatSimulation = CombatSimulation.CombatSimulation
 type Connection = { Disconnect: (self: any) -> () }
 
@@ -64,14 +49,8 @@ type DebugFacadeData = {
 	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
 	_worldVisualizer: DebugWorldVisualizer,
-	_hurtboxVisualizer: HurtboxVisualizer,
-	_hitboxVisualizer: HitboxVisualizer,
-	_tripwireVisualizer: TripwireVisualizer,
-	_checkpointVisualizer: CheckpointVisualizer,
-	_enemySpawnZoneVisualizer: EnemySpawnZoneVisualizer,
-	_cameraZoneVisualizer: CameraZoneVisualizer,
 	_combatRecorder: CombatRecorder,
-	_combatEventVisualizer: CombatEventVisualizer,
+	_visualizers: { VisualizerRenderer },
 	_connections: {Connection},
 }
 
@@ -108,13 +87,7 @@ function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 
 	local collisionQuery: DiagnosticCollisionQuery = (self._kinematicController.CollisionQuery :: any) :: DiagnosticCollisionQuery
 	self._worldVisualizer = DebugWorldVisualizer.new(self._world, collisionQuery)
-	self._hurtboxVisualizer = HurtboxVisualizer.new(self._world, self._combatSimulation.HurtboxRegistry)
-	self._hitboxVisualizer = HitboxVisualizer.new(self._world, self._combatSimulation.HitboxRegistry)
-	self._combatEventVisualizer = CombatEventVisualizer.new(self._world, self._combatRecorder)
-	self._tripwireVisualizer = TripwireVisualizer.new(self._world, DialogueTripwireRegistry)
-	self._checkpointVisualizer = CheckpointVisualizer.new(self._world, CheckpointRegistry)
-	self._enemySpawnZoneVisualizer = EnemySpawnZoneVisualizer.new(self._world, EnemySpawnZoneRegistry)
-	self._cameraZoneVisualizer = CameraZoneVisualizer.new(self._world, CameraZoneRegistry)
+	self._visualizers = VisualizersBuilder.Build(self._world, self._combatSimulation, self._combatRecorder)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -190,13 +163,9 @@ end
 function DebugFacade._disableSubmodules(self: DebugFacade): ()
 	self._userInterface:Disable()
 	self._worldVisualizer:Disable()
-	self._hurtboxVisualizer:Hide()
-	self._hitboxVisualizer:Hide()
-	self._combatEventVisualizer:Hide()
-	self._tripwireVisualizer:Hide()
-	self._checkpointVisualizer:Hide()
-	self._enemySpawnZoneVisualizer:Hide()
-	self._cameraZoneVisualizer:Hide()
+	for _, visualizer in self._visualizers do
+		visualizer:Hide()
+	end
 end
 
 function DebugFacade.Disable(self: DebugFacade): ()
@@ -212,13 +181,9 @@ end
 function DebugFacade.Update(self: DebugFacade, dt: number): ()
 	self._userInterface:Render()
 	self._worldVisualizer:Render()
-	self._hurtboxVisualizer:Render()
-	self._hitboxVisualizer:Render()
-	self._combatEventVisualizer:Render()
-	self._tripwireVisualizer:Render()
-	self._checkpointVisualizer:Render()
-	self._enemySpawnZoneVisualizer:Render()
-	self._cameraZoneVisualizer:Render()
+	for _, visualizer in self._visualizers do
+		visualizer:Render()
+	end
 end
 
 function DebugFacade.Destroy(self: DebugFacade)
@@ -227,13 +192,9 @@ function DebugFacade.Destroy(self: DebugFacade)
 	self._inputHandler:Destroy()
 	self._userInterface:Destroy()
 	self._worldVisualizer:Destroy()
-	self._hurtboxVisualizer:Destroy()
-	self._hitboxVisualizer:Destroy()
-	self._combatEventVisualizer:Destroy()
-	self._tripwireVisualizer:Destroy()
-	self._checkpointVisualizer:Destroy()
-	self._enemySpawnZoneVisualizer:Destroy()
-	self._cameraZoneVisualizer:Destroy()
+	for _, visualizer in self._visualizers do
+		visualizer:Destroy()
+	end
 	self._combatRecorder:Destroy()
 end
 

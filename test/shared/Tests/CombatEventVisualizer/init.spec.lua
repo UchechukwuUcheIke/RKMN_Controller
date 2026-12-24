@@ -11,21 +11,13 @@ local afterEach = JestGlobals.afterEach
 local Signal = require(ReplicatedStorage.DevPackages.goodsignal)
 local Bounds = require(ReplicatedStorage.Gameplay.Combat.Data.Bounds)
 local BoxColors = require(ReplicatedStorage.Debug.Data.BoxColors)
-local CombatEventVisualizer = require(ReplicatedStorage.Debug.CombatEventVisualizer)
+local visualizeCombatEvents = require(ReplicatedStorage.Debug.Visualizers.CombatEventVisualizer)
 local CombatRecorder = require(ReplicatedStorage.Debug.CombatRecorder)
 local DeliveredHit = require(ReplicatedStorage.Gameplay.Combat.Hitbox.DeliveredHit)
 local HitResult = require(ReplicatedStorage.Gameplay.Combat.Hurtbox.HitResult)
 local ProjectileStepOutcome = require(ReplicatedStorage.Gameplay.Combat.Projectile.ProjectileStepOutcome)
 
-local function visibleBoxes(folder)
-	local visible = {}
-	for _, box in folder:GetChildren() do
-		if box.Visible then
-			table.insert(visible, box)
-		end
-	end
-	return visible
-end
+const LINGER_SECONDS = 0.5
 
 local function makeHit()
 	return DeliveredHit.new(
@@ -39,82 +31,66 @@ local function makeHit()
 end
 
 describe("CombatEventVisualizer", function()
-	local world
 	local simulation
 	local recorder
-	local visualizer
 
 	beforeEach(function()
-		world = Instance.new("Folder")
 		simulation = {
 			HitDelivered = Signal.new(),
 			Stepped = Signal.new(),
 			Projectiles = { ProjectileDespawned = Signal.new() },
 		}
-		recorder = CombatRecorder.new(simulation, 0.5)
-		visualizer = CombatEventVisualizer.new(world, recorder)
+		recorder = CombatRecorder.new(simulation, LINGER_SECONDS)
 	end)
 
 	afterEach(function()
-		visualizer:Destroy()
 		recorder:Destroy()
-		world:Destroy()
 	end)
 
-	it("draws the swept ghost, the hitbox at contact and the struck hurtbox for a hit", function()
+	it("boxes the swept ghost, the hitbox at contact and the struck hurtbox for a hit", function()
 		simulation.HitDelivered:Fire(makeHit())
-		visualizer:Render()
 
-		local boxes = visibleBoxes(world.CombatEventVisualizerFolder)
+		local boxes = visualizeCombatEvents(recorder)
+
 		expect(#boxes).toBe(3)
-		expect(boxes[2].CFrame.Position).toEqual(Vector3.new(5, 0, 0))
-		expect(boxes[3].CFrame.Position).toEqual(Vector3.new(5, 0, 0))
-		expect(boxes[3].Color3).toEqual(BoxColors.HitContact)
+		expect(boxes[2].Center).toEqual(Vector2.new(5, 0))
+		expect(boxes[3].Center).toEqual(Vector2.new(5, 0))
+		expect(boxes[3].Color).toEqual(BoxColors.HitContact)
 	end)
 
-	it("draws a despawned projectile where it ended", function()
+	it("boxes a despawned projectile where it ended", function()
+		local endCenter = Vector2.new(7, 2)
 		local projectile = {
 			Hitbox = {
 				Size = Vector2.new(1, 1),
 				GetCenter = function()
-					return Vector2.new(7, 2)
+					return endCenter
 				end,
 			},
 		}
 		simulation.Projectiles.ProjectileDespawned:Fire(projectile, ProjectileStepOutcome.Blocked)
-		visualizer:Render()
 
-		local boxes = visibleBoxes(world.CombatEventVisualizerFolder)
+		local boxes = visualizeCombatEvents(recorder)
+
 		expect(#boxes).toBe(1)
-		expect(boxes[1].CFrame.Position).toEqual(Vector3.new(7, 2, 0))
-		expect(boxes[1].Color3).toEqual(BoxColors.Despawn)
+		expect(boxes[1].Center).toEqual(endCenter)
+		expect(boxes[1].Color).toEqual(BoxColors.Despawn)
 	end)
 
 	it("fades a record as it ages", function()
 		simulation.HitDelivered:Fire(makeHit())
-		visualizer:Render()
-		local freshTransparency = visibleBoxes(world.CombatEventVisualizerFolder)[3].Transparency
+		local freshTransparency = visualizeCombatEvents(recorder)[3].Transparency
 
-		simulation.Stepped:Fire(0.25)
-		visualizer:Render()
-		local agedTransparency = visibleBoxes(world.CombatEventVisualizerFolder)[3].Transparency
+		simulation.Stepped:Fire(LINGER_SECONDS / 2)
+		local agedTransparency = visualizeCombatEvents(recorder)[3].Transparency
 
 		expect(agedTransparency).toBeGreaterThan(freshTransparency)
 	end)
 
-	it("hides everything once the records expire", function()
+	it("boxes nothing once the records expire", function()
 		simulation.HitDelivered:Fire(makeHit())
-		simulation.Stepped:Fire(0.5)
-		visualizer:Render()
+		simulation.Stepped:Fire(LINGER_SECONDS)
 
-		expect(#visibleBoxes(world.CombatEventVisualizerFolder)).toBe(0)
-	end)
-
-	it("hides everything on Hide", function()
-		simulation.HitDelivered:Fire(makeHit())
-		visualizer:Render()
-		visualizer:Hide()
-
-		expect(#visibleBoxes(world.CombatEventVisualizerFolder)).toBe(0)
+		expect(#visualizeCombatEvents(recorder)).toBe(0)
 	end)
 end)
