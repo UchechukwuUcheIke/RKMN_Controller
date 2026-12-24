@@ -2,13 +2,13 @@
 local CastResult = {}
 CastResult.__index = CastResult
 
-local CastVolume = require(script.Parent.CastVolume)
+local CastBounds = require(script.Parent.CastBounds)
 
-export type CastVolume = CastVolume.CastVolume
+export type CastBounds = CastBounds.CastBounds
 
 type CastResultData = {
     Success: boolean,
-    CastVolume: CastVolume
+    CastBounds: CastBounds
 }
 
 type CastResultPrototype = typeof(CastResult)
@@ -18,10 +18,10 @@ export type CastResult = typeof(setmetatable(
     {} :: CastResultPrototype
 ))
 
-function CastResult.new(success: boolean, castVolume: CastVolume): CastResult
+function CastResult.new(success: boolean, castBounds: CastBounds): CastResult
     local data = {
         Success = success,
-        CastVolume = castVolume,
+        CastBounds = castBounds,
     } :: CastResultData
 
     local self = setmetatable(data, CastResult)
@@ -30,17 +30,17 @@ function CastResult.new(success: boolean, castVolume: CastVolume): CastResult
 end
 
 function CastResult.fromRaycast(success: boolean, origin: Vector3, direction: Vector3): CastResult
-    local castVolume: CastVolume = CastVolume.fromRaycast(origin, direction)
-    return CastResult.new(success, castVolume)
+    local castBounds: CastBounds = CastBounds.fromRaycast(origin, direction)
+    return CastResult.new(success, castBounds)
 end
 
 function CastResult.fromBlockcast(success: boolean, origin: CFrame, size: Vector3, direction: Vector3): CastResult
-    local castVolume: CastVolume = CastVolume.fromBlockcast(origin, size, direction)
-    return CastResult.new(success, castVolume)
+    local castBounds: CastBounds = CastBounds.fromBlockcast(origin, size, direction)
+    return CastResult.new(success, castBounds)
 end
 
 function CastResult.Destroy(self: CastResult): ()
-    self.CastVolume = nil :: any
+    self.CastBounds = nil :: any
     setmetatable(self :: any, nil)
     table.freeze(self)
 end

@@ -12,6 +12,8 @@ local visualizeTripwires = require(VisualizerFolder.TripwireVisualizer)
 local visualizeCheckpoints = require(VisualizerFolder.CheckpointVisualizer)
 local visualizeEnemySpawnZones = require(VisualizerFolder.EnemySpawnZoneVisualizer)
 local visualizeCameraZones = require(VisualizerFolder.CameraZoneVisualizer)
+local visualizeRKMNCollisionCasts = require(VisualizerFolder.RKMNCollisionCastVisualizer)
+local DiagnosticCollisionQuery = require(DebugFolder.DiagnosticCollisionQuery)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local CameraZoneRegistry = require(ReplicatedStorage.Gameplay.RKMNCamera.CameraZoneRegistry)
 local DialogueTripwireRegistry = require(ReplicatedStorage.Gameplay.Dialogue.DialogueTripwireRegistry)
@@ -21,15 +23,20 @@ local EnemySpawnZoneRegistry = require(ReplicatedStorage.Gameplay.Combat.Enemy.E
 type VisualizerRenderer = VisualizerRenderer.VisualizerRenderer
 type CombatRecorder = CombatRecorder.CombatRecorder
 type CombatSimulation = CombatSimulation.CombatSimulation
+type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 
 local VisualizersBuilder = {}
 
 function VisualizersBuilder.Build(
 	world: WorldRoot,
 	combatSimulation: CombatSimulation,
-	combatRecorder: CombatRecorder
+	combatRecorder: CombatRecorder,
+	collisionQuery: DiagnosticCollisionQuery
 ): { VisualizerRenderer }
 	return {
+		VisualizerRenderer.new(world, VisualizerName.RKMNCollisionCast, function()
+			return visualizeRKMNCollisionCasts(collisionQuery)
+		end),
 		VisualizerRenderer.new(world, VisualizerName.Hurtbox, function()
 			return visualizeHurtboxes(combatSimulation.HurtboxRegistry)
 		end),

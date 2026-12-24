@@ -10,7 +10,6 @@ local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local DebuggerFolder = script.Parent
 local DebugInputHandler = require(DebuggerFolder.DebugInputHandler)
 local DebugUI = require(DebuggerFolder.DebugUI)
-local DebugWorldVisualizer = require(DebuggerFolder.DebugWorldVisualizer)
 local CombatRecorder = require(DebuggerFolder.CombatRecorder)
 local VisualizerRenderer = require(DebuggerFolder.Visualizer.VisualizerRenderer)
 local VisualizersBuilder = require(DebuggerFolder.Visualizer.VisualizersBuilder)
@@ -26,7 +25,6 @@ type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type DebugInputHandler = DebugInputHandler.InputHandler
 type DiagnosticCollisionQuery = DiagnosticCollisionQuery.DiagnosticCollisionQuery
 type DebugUI = DebugUI.DebugUI
-type DebugWorldVisualizer = DebugWorldVisualizer.DebugWorldVisualizer
 type CombatRecorder = CombatRecorder.CombatRecorder
 type VisualizerRenderer = VisualizerRenderer.VisualizerRenderer
 type CombatSimulation = CombatSimulation.CombatSimulation
@@ -48,7 +46,6 @@ type DebugFacadeData = {
 	_kinematicController: RKMNControllerFacade,
 	_inputHandler: DebugInputHandler,
 	_userInterface: DebugUI,
-	_worldVisualizer: DebugWorldVisualizer,
 	_combatRecorder: CombatRecorder,
 	_visualizers: { VisualizerRenderer },
 	_connections: {Connection},
@@ -86,8 +83,7 @@ function DebugFacade._instantiateSubModules(self: DebugFacade): ()
 	self._userInterface = DebugUI.new(self._layerCollector, self._kinematicController, self._combatSimulation, self._combatRecorder)
 
 	local collisionQuery: DiagnosticCollisionQuery = (self._kinematicController.CollisionQuery :: any) :: DiagnosticCollisionQuery
-	self._worldVisualizer = DebugWorldVisualizer.new(self._world, collisionQuery)
-	self._visualizers = VisualizersBuilder.Build(self._world, self._combatSimulation, self._combatRecorder)
+	self._visualizers = VisualizersBuilder.Build(self._world, self._combatSimulation, self._combatRecorder, collisionQuery)
 end
 
 function DebugFacade._handlePauseToggled(self: DebugFacade): ()
@@ -141,7 +137,6 @@ end
 
 function DebugFacade._enableSubmodules(self: DebugFacade): ()
 	self._userInterface:Enable()
-	self._worldVisualizer:Enable()
 end
 
 function DebugFacade._bindRenderStep(self: DebugFacade): ()
@@ -162,7 +157,6 @@ end
 
 function DebugFacade._disableSubmodules(self: DebugFacade): ()
 	self._userInterface:Disable()
-	self._worldVisualizer:Disable()
 	for _, visualizer in self._visualizers do
 		visualizer:Hide()
 	end
@@ -180,7 +174,6 @@ end
 
 function DebugFacade.Update(self: DebugFacade, dt: number): ()
 	self._userInterface:Render()
-	self._worldVisualizer:Render()
 	for _, visualizer in self._visualizers do
 		visualizer:Render()
 	end
@@ -191,7 +184,6 @@ function DebugFacade.Destroy(self: DebugFacade)
 	self:_unbindSignals()
 	self._inputHandler:Destroy()
 	self._userInterface:Destroy()
-	self._worldVisualizer:Destroy()
 	for _, visualizer in self._visualizers do
 		visualizer:Destroy()
 	end

@@ -97,12 +97,12 @@ describe("WallProbe", function()
 			expect(hasContact(probe:CheckContact(Direction.Right))).toBe(true)
 		end)
 
-		it("should record a cast volume as long as the distance it cast", function()
+		it("should record cast bounds as long as the distance it cast", function()
 			local castDistance = tolerances.WallCheckDistance + tolerances.SkinWidth
 
 			local result = probe:CheckContact(Direction.Right)
 
-			expect(result.CastVolume.Size.Z).toBeCloseTo(castDistance, 4)
+			expect(result.CastBounds.Size.X).toBeCloseTo(castDistance, 4)
 		end)
 
 		it("should return no contact for Direction.None", function()

@@ -17,9 +17,9 @@ local jest = JestGlobals.jest
 local function makeCastResultMock(success: boolean?)
 	local mock = MockerUtils.createMockClass(CastResult, {
 		Success = if success == nil then true else success,
-		CastVolume = {
-			Size = Vector3.new(0.2, 0.2, 10),
-			CFrame = CFrame.new(0, 0, -5),
+		CastBounds = {
+			Center = Vector2.new(5, 0),
+			Size = Vector2.new(10, 0.5),
 		},
 	})
 

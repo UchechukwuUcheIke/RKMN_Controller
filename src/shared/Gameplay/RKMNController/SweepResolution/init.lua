@@ -22,11 +22,11 @@ export type SweepResolution = typeof(setmetatable(
 	{} :: SweepResolutionData,
     {} :: SweepResolutionPrototype))
 
-function SweepResolution.new(castResult: CastResult?, safeDelta: Vector3?, surfaceHits: SurfaceHits?) : SweepResolution
+function SweepResolution.new(castResult: CastResult, safeDelta: Vector3?, surfaceHits: SurfaceHits?) : SweepResolution
     assert(castResult)
 
     local self = setmetatable({
-        CastResult = castResult or CastResult.new(false, {Size = Vector3.zero, CFrame = CFrame.new()}),
+        CastResult = castResult,
 	    SafeDelta = safeDelta or Vector3.zero,
         SurfaceHits = surfaceHits or SurfaceHits.new()
 	    }, SweepResolution)

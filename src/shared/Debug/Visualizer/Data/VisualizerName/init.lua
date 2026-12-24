@@ -7,6 +7,7 @@ local VisualizerName = {
 	Checkpoint = "CheckpointVisualizerFolder",
 	EnemySpawnZone = "EnemySpawnZoneVisualizerFolder",
 	CameraZone = "CameraZoneVisualizerFolder",
+	RKMNCollisionCast = "RKMNCollisionCastVisualizerFolder",
 }
 
 table.freeze(VisualizerName)
