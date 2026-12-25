@@ -26,8 +26,8 @@ export type CollisionQuerySnapshot = typeof(
 
 function CollisionQuerySnapshot.new(): CollisionQuerySnapshot
 	local self = setmetatable({}, CollisionQuerySnapshot)
-	self.GroundCheck = nil
-	self.WallContact = nil
+	self.GroundContactCheck = nil
+	self.WallContactCheck = nil
 	
 	self.SweepResolution = nil
 	
