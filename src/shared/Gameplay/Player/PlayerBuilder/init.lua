@@ -30,6 +30,8 @@ local ScreenFade = require(GameplayFolder.Respawn.ScreenFade)
 local SFXIDs = require(GameplayFolder.SFXEmitter.SFXIDs)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local SimulationLoop = require(GameplayFolder.SimulationLoop)
+local DebugBuilder = require(ReplicatedStorage.Debug.DebugBuilder)
+local DebugFacade = require(ReplicatedStorage.Debug.DebugFacade)
 local DebugInput = require(ReplicatedStorage.Debug.DebugInput)
 
 type Bounds = Bounds.Bounds
@@ -50,6 +52,7 @@ type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
 type RKMNControllerFacade = RKMNControllerFacade.RKMNControllerFacade
 type RespawnSequence = RespawnSequence.RespawnSequence
 type SimulationLoop = SimulationLoop.SimulationLoop
+type DebugFacade = DebugFacade.DebugFacade
 type DebugInput = DebugInput.DebugInput
 type TripwireCrossingDetector = TripwireCrossingDetector.TripwireCrossingDetector
 
@@ -91,8 +94,6 @@ local function buildController(
 		dependencies.KinematicSimulation,
 		dependencies.CombatSimulation,
 		dependencies.PauseRequester,
-		dependencies.DebugInput,
-		dependencies.Camera,
 		dialogue,
 		dependencies.Preferences
 	)
@@ -191,6 +192,27 @@ local function buildRespawn(
 	return respawn
 end
 
+local function mountDebugScreenGui(): ScreenGui
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "DebugScreenGui"
+	screenGui.Parent = Players.LocalPlayer.PlayerGui
+	return screenGui
+end
+
+local function buildDebugTool(dependencies: PlayerBuilderDependencies, controller: RKMNControllerFacade): DebugFacade
+	local debugTool = DebugBuilder.Build(
+		workspace,
+		mountDebugScreenGui(),
+		controller,
+		dependencies.CombatSimulation,
+		dependencies.Camera,
+		dependencies.DebugInput
+	)
+	debugTool:Enable()
+
+	return debugTool
+end
+
 function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character: Model): PlayerCharacter
 	local dialogue = buildDialogue(dependencies, character)
 	local controller = buildController(dependencies, character, dialogue)
@@ -221,6 +243,7 @@ function PlayerBuilder.Build(dependencies: PlayerBuilderDependencies, character:
 		Blink = buildBlink(character, hurtbox),
 		HealthBar = buildHealthBar(health),
 		DeathCutscene = deathCutscene,
+		DebugTool = buildDebugTool(dependencies, controller),
 	})
 end
 

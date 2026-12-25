@@ -5,14 +5,10 @@ local LocalPlayer = Players.LocalPlayer
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RKMNControllerFolder = ReplicatedStorage.Gameplay.RKMNController
 local DebugModuleFolder = ReplicatedStorage.Debug
-local DebugFacade = require(DebugModuleFolder.DebugFacade)
-local DebugBuilder = require(DebugModuleFolder.DebugBuilder)
 local RKMNControllerFacade = require(RKMNControllerFolder.RKMNControllerFacade)
 local KinematicSimulation = require(ReplicatedStorage.Gameplay.KinematicSimulation)
 local CombatSimulation = require(ReplicatedStorage.Gameplay.Combat.CombatSimulation)
 local PauseRequester = require(ReplicatedStorage.Gameplay.Pause.PauseRequester)
-local DebugInput = require(ReplicatedStorage.Debug.DebugInput)
-local RKMNCameraFacade = require(ReplicatedStorage.Gameplay.RKMNCamera.RKMNCameraFacade)
 local CollisionBody = require(RKMNControllerFolder.CollisionBody)
 local CollisionTolerances = require(RKMNControllerFolder.CollisionTolerances)
 local MovementStats = require(RKMNControllerFolder.MovementStats)
@@ -103,9 +99,6 @@ local RKMNControllerBuilder = {}
 type KinematicSimulation = KinematicSimulation.KinematicSimulation
 type CombatSimulation = CombatSimulation.CombatSimulation
 type PauseRequester = PauseRequester.PauseRequester
-type DebugInput = DebugInput.DebugInput
-type RKMNCameraFacade = RKMNCameraFacade.RKMNCameraFacade
-type DebugFacade = DebugFacade.DebugFacade
 type ScreenPauser = ScreenPauser.ScreenPauser
 type MainMenuPresenter = MainMenuPresenter.MainMenuPresenter
 type SettingsPresenter = SettingsPresenter.SettingsPresenter
@@ -331,7 +324,6 @@ local activeTouchGamepad: TouchGamepadPresenter? = nil
 local activeControlCustomization: ControlCustomizationUI? = nil
 local activeTouchLayoutEditing: TouchLayoutEditing? = nil
 local activeBugReport: BugReportPresenter? = nil
-local activeDebugFacade: DebugFacade? = nil
 local activeController: RKMNControllerFacade? = nil
 local activeScreenMediator: ExclusiveScreenMediator? = nil
 local activeScreenPauser: ScreenPauser? = nil
@@ -407,12 +399,8 @@ local function replaceTouchControls(deviceDetector: DeviceDetector, touchGamepad
     activeTouchGamepad = touchGamepad
 end
 
--- The debug tools read the controller, so they go first. The shared input is left clean for the next one.
+-- The shared input is left clean for the next one.
 local function destroyController(simulation: KinematicSimulation): ()
-    if activeDebugFacade then
-        activeDebugFacade:Destroy()
-        activeDebugFacade = nil
-    end
     if activeController then
         activeController:SetInputEnabled(false)
         simulation:UnregisterPlayer(activeController)
@@ -427,8 +415,6 @@ function RKMNControllerBuilder.Build(
     simulation: KinematicSimulation,
     combatSimulation: CombatSimulation,
     pauseRequester: PauseRequester,
-    debugInput: DebugInput,
-    camera: RKMNCameraFacade,
     dialogueEntryPoint: ExclusiveScreenMediator.EntryPoint,
     preferences: Preferences
 ): RKMNControllerFacade
@@ -438,7 +424,6 @@ function RKMNControllerBuilder.Build(
     destroyController(simulation)
 
     local screenGui = mountScreenGui("GameScreenGui")
-    local world = game.Workspace
 
     -- The detector loads the profile's scheme for the device in use into the mapper.
     local deviceDetector = DeviceDetector.new(UserInputService, inputMapper, controlProfile)
@@ -511,12 +496,8 @@ function RKMNControllerBuilder.Build(
         task.defer
     )
 
-    local debugScreenGui = mountScreenGui("DebugScreenGui")
-    local debugTool = DebugBuilder.Build(world, debugScreenGui, kinematicController, combatSimulation, camera, debugInput)
-    activeDebugFacade = debugTool
     simulation:RegisterPlayer(kinematicController)
     activeController = kinematicController
-    debugTool:Enable()
 
     return kinematicController
 end

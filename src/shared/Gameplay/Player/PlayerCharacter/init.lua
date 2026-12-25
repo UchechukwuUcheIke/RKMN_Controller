@@ -9,8 +9,10 @@ local PlayerCombatBuilder = require(GameplayFolder.Combat.PlayerCombatBuilder)
 local TripwireCrossingDetector = require(ReplicatedStorage.Core.TripwireCrossingDetector)
 local RespawnSequence = require(GameplayFolder.Respawn.RespawnSequence)
 local DeathCutscene = require(GameplayFolder.Respawn.DeathCutscene)
+local DebugFacade = require(ReplicatedStorage.Debug.DebugFacade)
 
 type DeathCutscene = DeathCutscene.DeathCutscene
+type DebugFacade = DebugFacade.DebugFacade
 type DialogueSession = DialogueSession.DialogueSession
 type PlayerCombat = PlayerCombatBuilder.PlayerCombat
 type PlayerHurtbox = PlayerHurtbox.PlayerHurtbox
@@ -31,6 +33,7 @@ export type PlayerCharacterParts = {
 	Blink: InvincibilityBlink,
 	HealthBar: HealthBar,
 	DeathCutscene: DeathCutscene,
+	DebugTool: DebugFacade,
 }
 
 type PlayerCharacterData = {
@@ -62,6 +65,7 @@ function PlayerCharacter.Step(self: PlayerCharacter, dt: number): ()
 end
 
 function PlayerCharacter.Destroy(self: PlayerCharacter): ()
+	self._parts.DebugTool:Destroy()
 	self._parts.Dialogue:Destroy()
 	self._parts.Combat:Destroy()
 	self._parts.Checkpoints:Destroy()

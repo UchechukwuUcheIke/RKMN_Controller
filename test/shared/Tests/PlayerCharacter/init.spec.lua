@@ -36,6 +36,7 @@ describe("PlayerCharacter", function()
 			Blink = makeRecorder(calls, "blink", { "Step", "Destroy" }),
 			HealthBar = makeRecorder(calls, "healthBar", { "Destroy" }),
 			DeathCutscene = makeRecorder(calls, "cutscene", { "Step", "Destroy" }),
+			DebugTool = makeRecorder(calls, "debugTool", { "Destroy" }),
 		})
 	end)
 
@@ -56,6 +57,7 @@ describe("PlayerCharacter", function()
 		playerCharacter:Destroy()
 
 		expect(calls).toEqual({
+			"debugTool.Destroy nil",
 			"dialogue.Destroy nil",
 			"combat.Destroy nil",
 			"checkpoints.Destroy nil",
